@@ -193,4 +193,22 @@
     <string name="line_bob_gg"></string>
     <string name="line_bob_hint"></string>
     <string name="line_bob_think"></string>
+    <string name="unlock_all_title">Tout débloquer</string>
+    <string name="unlock_all_help">Portez n’importe quel objet dès maintenant. Les autocollants s’obtiennent toujours en jouant.</string>
+    <string name="item_locked_title">%1$s est verrouillé</string>
+    <string name="item_locked_need">Obtenez l’autocollant %1$s : %2$s</string>
+    <string name="game_your_move">À toi de jouer. Amuse-toi bien !</string>
+    <string name="game_computer_played">L’ordinateur a joué %1$s. À toi de jouer.</string>
+    <string name="game_in_check">Ton roi est en échec ! Trouve un coup sûr.</string>
+    <string name="game_check_given">Échec ! Bien joué.</string>
+    <string name="game_capture">Belle prise !</string>
+    <string name="game_mistake">Hmm, ce coup a donné quelque chose. Continue !</string>
+    <string name="line_robot_nice"></string>
+    <string name="line_magnus_nice"></string>
+    <string name="line_girl_nice"></string>
+    <string name="line_princess_nice"></string>
+    <string name="line_monkey_nice"></string>
+    <string name="line_sloth_nice"></string>
+    <string name="line_bob_nice"></string>
+    <string name="recent_all_games">Toutes les parties ›</string>
 </resources>

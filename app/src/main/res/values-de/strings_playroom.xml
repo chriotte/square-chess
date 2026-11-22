@@ -193,4 +193,22 @@
     <string name="line_bob_gg"></string>
     <string name="line_bob_hint"></string>
     <string name="line_bob_think"></string>
+    <string name="unlock_all_title">Alle Sachen freischalten</string>
+    <string name="unlock_all_help">Jede Sache sofort tragen. Sticker werden weiter durch Spielen verdient.</string>
+    <string name="item_locked_title">%1$s ist gesperrt</string>
+    <string name="item_locked_need">Verdiene den Sticker %1$s: %2$s</string>
+    <string name="game_your_move">Du bist am Zug. Viel Spaß!</string>
+    <string name="game_computer_played">Der Computer hat %1$s gespielt. Du bist am Zug.</string>
+    <string name="game_in_check">Dein König steht im Schach! Finde einen sicheren Zug.</string>
+    <string name="game_check_given">Schach! Gut gemacht.</string>
+    <string name="game_capture">Gut geschlagen!</string>
+    <string name="game_mistake">Hmm, damit hast du etwas hergegeben. Weiter so!</string>
+    <string name="line_robot_nice"></string>
+    <string name="line_magnus_nice"></string>
+    <string name="line_girl_nice"></string>
+    <string name="line_princess_nice"></string>
+    <string name="line_monkey_nice"></string>
+    <string name="line_sloth_nice"></string>
+    <string name="line_bob_nice"></string>
+    <string name="recent_all_games">Alle Partien ›</string>
 </resources>

@@ -193,4 +193,22 @@
     <string name="line_bob_gg"></string>
     <string name="line_bob_hint"></string>
     <string name="line_bob_think"></string>
+    <string name="unlock_all_title">Desbloquear todo</string>
+    <string name="unlock_all_help">Ponte cualquier cosa ya. Las pegatinas se siguen consiguiendo jugando.</string>
+    <string name="item_locked_title">%1$s está bloqueado</string>
+    <string name="item_locked_need">Consigue la pegatina %1$s: %2$s</string>
+    <string name="game_your_move">Te toca. ¡Diviértete!</string>
+    <string name="game_computer_played">El ordenador jugó %1$s. Te toca.</string>
+    <string name="game_in_check">¡Tu rey está en jaque! Busca una jugada segura.</string>
+    <string name="game_check_given">¡Jaque! Muy bien.</string>
+    <string name="game_capture">¡Buena captura!</string>
+    <string name="game_mistake">Mmm, con esa jugada regalaste algo. ¡Sigue adelante!</string>
+    <string name="line_robot_nice"></string>
+    <string name="line_magnus_nice"></string>
+    <string name="line_girl_nice"></string>
+    <string name="line_princess_nice"></string>
+    <string name="line_monkey_nice"></string>
+    <string name="line_sloth_nice"></string>
+    <string name="line_bob_nice"></string>
+    <string name="recent_all_games">Todas las partidas ›</string>
 </resources>
