@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.sp
     val scroll=rememberScrollState()
     // A note ("No puzzles are due for review") is at the top: bring it into view.
     LaunchedEffect(ui.note) { if(ui.note!=PuzzleNote.NONE) scroll.scrollTo(0) }
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=24.dp,vertical=16.dp),
+    Column(Modifier.pageWidth().verticalScroll(scroll).padding(horizontal=24.dp,vertical=16.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
         TextButton(onClick=onHome,contentPadding=PaddingValues(0.dp)) { Text(stringResource(R.string.home_back)) }
         Text(stringResource(R.string.puzzles),fontFamily=FontFamily.Serif,fontSize=30.sp)
@@ -258,7 +258,7 @@ private val NOTE_MIN=100.dp
     val firstTry=ui.quick.count { it.result==AttemptResult.FIRST_TRY }
     val afterMistake=ui.quick.count { it.result==AttemptResult.WITH_HELP && !it.hint }
     val hints=ui.quick.count { it.hint }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.quick_done_title),fontFamily=FontFamily.Serif,fontSize=28.sp)
         Text(pluralStringResource(R.plurals.quick_puzzles,ui.quick.size,ui.quick.size),fontWeight=FontWeight.Medium)
         Text(stringResource(R.string.quick_first_try,firstTry))

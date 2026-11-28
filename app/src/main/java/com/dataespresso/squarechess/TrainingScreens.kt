@@ -37,10 +37,10 @@ import androidx.compose.ui.text.drawText
  */
 
 /** A page under Puzzles: "‹ Puzzles", a title, then scrolling content. */
-@Composable private fun TrainingPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=24.dp,vertical=16.dp),
+@Composable private fun TrainingPage(title: String, onBack: () -> Unit, backTo: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(horizontal=24.dp,vertical=16.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick=onBack,contentPadding=PaddingValues(0.dp)) { Text("‹ "+stringResource(R.string.puzzles)) }
+        TextButton(onClick=onBack,contentPadding=PaddingValues(0.dp)) { Text("‹ "+(backTo ?: stringResource(R.string.puzzles))) }
         Text(title,fontFamily=FontFamily.Serif,fontSize=30.sp,modifier=Modifier.semantics { heading() })
         content()
     }
@@ -156,7 +156,8 @@ import androidx.compose.ui.text.drawText
     val status=chapterStatus(chapter,ui.progress)
     val following=ui.course.getOrNull(ui.course.indexOf(chapter)+1)
     val roundClean=done.round.count { it==AttemptResult.FIRST_TRY }
-    TrainingPage(stringResource(R.string.course_title),onBack) {
+    // Back goes to the course, so the link says so.
+    TrainingPage(stringResource(R.string.course_title),onBack,backTo=stringResource(R.string.course_title)) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.course_chapter_n,chapter.number),color=palette.muted)
             Text(stringResource(if(status.done) R.string.course_done_title else chapterName(chapter.id)),fontFamily=FontFamily.Serif,fontSize=24.sp,

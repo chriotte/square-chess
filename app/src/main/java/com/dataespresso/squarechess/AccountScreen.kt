@@ -94,7 +94,7 @@ interface BackupFiles {
     // The account was deleted: say so once the confirmation closes.
     LaunchedEffect(account.deleted) { if (account.deleted) { confirmDelete = false; password = "" } }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = onExit) { Text("‹ " + stringResource(R.string.help_back)) }
         Text(stringResource(R.string.sync_title), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
         val status = when {

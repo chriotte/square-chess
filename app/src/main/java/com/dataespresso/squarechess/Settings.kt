@@ -122,7 +122,7 @@ class SettingsStore(context: Context) {
                                language: AppLanguage? = null, onLanguage: (String) -> Unit = {},
                                account: AccountUi? = null, onAccount: () -> Unit = {}) {
     var languageDialog by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TextButton(onClick = onExit) { Text(stringResource(R.string.home_back)) }
         Text(stringResource(R.string.settings_title), fontFamily = FontFamily.Serif, fontSize = 30.sp)
         Spacer(Modifier.height(12.dp))

@@ -364,7 +364,7 @@ class MainActivity: ComponentActivity() {
                                 LaunchedEffect(earned) { if(!settings.seenStickers.containsAll(earned)) saveSettings(settings.copy(seenStickers=settings.seenStickers+earned)) }
                                 BuddyScreen(settings,earned,onChange={ saveSettings(it) },onExit={screen="home"})
                             }
-                            "history" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                            "history" -> Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
                                 BackHandler { screen="home" }
                                 val history by vm.history.collectAsState(initial=emptyList())
                                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -492,7 +492,9 @@ class MainActivity: ComponentActivity() {
                                     val capturesInGutters=gutter>=CAPTURED_GUTTER_MIN
                                     val capturesBelow=!capturesInGutters && spareBelow-(if(reviewPly!=null && barBelow) REVIEW_BAR_HEIGHT else 0.dp)-
                                         (if(stripBelow) MOVE_STRIP_HEIGHT else 0.dp)>=CAPTURED_ROW_HEIGHT*2
-                                    SideEffect { reviewBarBelow=barBelow; moveStripShown=stripBelow }
+                                    // Large screens: a move list beside the board (wide) or in the room below it (tall).
+                                    val panelBeside=gutter>=MOVE_PANEL_GUTTER_MIN && !(prefs.playful && s.game?.mode==GameMode.COMPUTER.name &&
+                                        reviewPly==null && gutter>=BUDDY_GAME_GUTTER_MIN && side>=BUDDY_GAME_SIDE_MIN)
                                     // The buddy (computer games, Playful extras) only takes what is left after the
                                     // rows above: beside the board on wide screens, below it on tall ones, else nowhere.
                                     val buddyOn=prefs.playful && s.game?.mode==GameMode.COMPUTER.name && reviewPly==null
@@ -500,6 +502,10 @@ class MainActivity: ComponentActivity() {
                                         (if(stripBelow) MOVE_STRIP_HEIGHT else 0.dp)-(if(capturesBelow) CAPTURED_ROW_HEIGHT*2 else 0.dp)
                                     val buddyBeside=buddyOn && gutter>=BUDDY_GAME_GUTTER_MIN && side>=BUDDY_GAME_SIDE_MIN
                                     val buddyBelow=buddyOn && !buddyBeside && buddyLeft>=BUDDY_GAME_ROW_MIN
+                                    // The strip's height plus what is left, when the buddy is not using it.
+                                    val panelRoom=buddyLeft+(if(stripBelow) MOVE_STRIP_HEIGHT else 0.dp)
+                                    val panelBelow=!panelBeside && !buddyBelow && panelRoom>=MOVE_PANEL_MIN
+                                    SideEffect { reviewBarBelow=barBelow; moveStripShown=stripBelow || panelBeside || panelBelow }
                                     val display=remember(s,reviewPly) {
                                         reviewPly?.let { s.copy(position=ChessPosition(s.position.initialFen,s.position.moves.take(it)),busy=true,highlightMove=null) } ?: s
                                     }
@@ -508,11 +514,14 @@ class MainActivity: ComponentActivity() {
                                     fun takenBy(white: Boolean)=if(white) taken.byWhite else taken.byBlack
                                     fun leadOf(white: Boolean)=if(white) taken.whiteLead else -taken.whiteLead
                                     if(capturesInGutters) {
+                                        // With the move panel on the right, both sides' captures share the left gutter.
                                         CapturedColumn(takenBy(topWhite),leadOf(topWhite),stringResource(if(topWhite) R.string.white else R.string.black),gutter,fromBottom=false,
-                                            modifier=Modifier.align(Alignment.TopStart).height(side))
+                                            modifier=Modifier.align(Alignment.TopStart).height(if(panelBeside) side/2 else side))
                                         CapturedColumn(takenBy(!topWhite),leadOf(!topWhite),stringResource(if(topWhite) R.string.black else R.string.white),gutter,fromBottom=true,
-                                            modifier=Modifier.align(Alignment.TopEnd).height(side))
+                                            modifier=(if(panelBeside) Modifier.align(Alignment.TopStart).padding(top=side/2) else Modifier.align(Alignment.TopEnd)).height(if(panelBeside) side/2 else side))
                                     }
+                                    if(panelBeside) MovePanel(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},
+                                        modifier=Modifier.align(Alignment.TopEnd).padding(end=12.dp).width(gutter-24.dp).heightIn(max=side))
                                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
                                     if(capturesBelow) CapturedRow(takenBy(topWhite),leadOf(topWhite),stringResource(if(topWhite) R.string.white else R.string.black),Modifier.width(side))
                                     Box(Modifier.size(side).then(if(reviewPly!=null) Modifier.pointerInput(s.position.moves.size) {
@@ -542,7 +551,9 @@ class MainActivity: ComponentActivity() {
                                     if(reviewPly!=null && barBelow) ReviewBar(reviewPly!!,s.position.moves.size,
                                         onFirst={stepReview(0)},onPrevious={stepReview(reviewPly!!-1)},onMoves={dialog="history"},
                                         onNext={stepReview(reviewPly!!+1)},onLast={stepReview(s.position.moves.size)},modifier=Modifier.width(side))
-                                    if(stripBelow) MoveStrip(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},modifier=Modifier.width(side))
+                                    if(panelBelow) MovePanel(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},
+                                        modifier=Modifier.padding(top=8.dp).width(side).heightIn(max=panelRoom-8.dp))
+                                    else if(stripBelow && !panelBeside) MoveStrip(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},modifier=Modifier.width(side))
                                     if(buddyBelow) {
                                         val large=buddyLeft>=BUDDY_GAME_LARGE_BELOW
                                         GameBuddy(s,prefs,earned,Modifier.padding(top=8.dp).width(if(large) minOf(side,280.dp) else side),large,maxHeight=buddyLeft-8.dp)
@@ -1049,6 +1060,10 @@ class MainActivity: ComponentActivity() {
         Text("›",color=palette.accent,fontSize=24.sp)
     }
 }
+
+/** Pages of text and lists: full width on phones, at most 760 dp and centred on tablets, so lines stay readable. */
+internal fun Modifier.pageWidth(): Modifier =
+    fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max=760.dp).fillMaxWidth()
 
 /** A card: filled in the standard colours, outlined on e-ink where fills disappear. */
 internal fun Modifier.card(palette: Palette): Modifier =

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -119,6 +121,44 @@ private fun describe(res: android.content.res.Resources, pieces: List<Piece>, le
             val current = currentPly?.let { it == ply + 1 } ?: (ply == san.lastIndex)
             Text(label, fontSize = 13.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
                 modifier = Modifier.padding(end = 8.dp).clearAndSetSemantics {})
+        }
+    }
+}
+
+/** Below this the move panel is not worth showing; the one-line strip is used instead. */
+val MOVE_PANEL_MIN = 140.dp
+/** Beside the board, the move panel needs at least this much width. */
+val MOVE_PANEL_GUTTER_MIN = 170.dp
+
+/**
+ * The moves as a list, one full move per row, for large screens with room below or beside the
+ * board. The newest move stays in view; tapping opens the full move list, as the strip does.
+ */
+@Composable fun MovePanel(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean, currentPly: Int?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val scroll = rememberScrollState()
+    LaunchedEffect(san.size, currentPly) { if (palette.eink) scroll.scrollTo(scroll.maxValue) else scroll.animateScrollTo(scroll.maxValue) }
+    val description = pluralStringResource(R.plurals.move_strip_description, san.size, san.size)
+    // Rows of full moves; a game that starts with Black to move has an empty first White cell.
+    val cells = (if (whiteFirst) emptyList() else listOf<String?>(null)) + san
+    val rows = cells.chunked(2)
+    Column(modifier.clip(RoundedCornerShape(12.dp)).card(palette).clickable(role = Role.Button, onClick = onOpen)
+        .semantics { contentDescription = description }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(stringResource(R.string.moves_title), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = palette.muted,
+            modifier = Modifier.padding(bottom = 4.dp).clearAndSetSemantics {})
+        if (san.isEmpty()) Text(stringResource(R.string.move_strip_empty), fontSize = 14.sp, color = palette.muted, modifier = Modifier.clearAndSetSemantics {})
+        Column(Modifier.weight(1f, fill = false).verticalScroll(scroll).clearAndSetSemantics {}) {
+            rows.forEachIndexed { r, pair ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                    Text("${firstMoveNumber + r}.", fontSize = 15.sp, color = palette.muted, modifier = Modifier.width(40.dp))
+                    pair.forEachIndexed { i, move ->
+                        val ply = r * 2 + i - if (whiteFirst) 0 else 1
+                        val current = move != null && (currentPly?.let { it == ply + 1 } ?: (ply == san.lastIndex))
+                        Text(move ?: "…", fontSize = 15.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
+                            color = if (current && !palette.eink) palette.accent else palette.text, modifier = Modifier.width(88.dp))
+                    }
+                }
+            }
         }
     }
 }

@@ -50,7 +50,10 @@ class TrainingDeviceTest {
             if(++attempts%15==0) scrollForward()
             SystemClock.sleep(100)
         }
-        error("Missing UI node: $description")
+        val seen=ArrayList<String>()
+        fun walk(n: AccessibilityNodeInfo?) { if(n==null) return; n.text?.let { seen+=it.toString() }; n.contentDescription?.let { seen+=it.toString() }; for(i in 0 until n.childCount) walk(n.getChild(i)) }
+        walk(activeRoot())
+        error("Missing UI node: $description. On screen: ${seen.take(25).joinToString(" | ")}")
     }
     private fun node(text: String)=node(text) { it==text }
     private fun nodeWith(part: String, timeoutMs: Long=10_000)=node(part,timeoutMs) { it.contains(part) }
@@ -127,6 +130,7 @@ class TrainingDeviceTest {
             node("2 of 3 stars")
             node("Solved without a mistake or a hint: 9 of 10")
             tap("Back to the course")
+            node("Continue the course")
             tap("‹ Puzzles")
             node("Daily goal reached")
             nodeWith("1 day in a row")

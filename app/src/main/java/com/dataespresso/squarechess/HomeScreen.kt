@@ -50,7 +50,8 @@ class HomeActions(
     val drawn = LocalWorld.current != World.CLASSIC
     val onCard = if (drawn) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val wide = maxWidth >= 900.dp
+        // Two columns only when the second has something in it: the buddy or recent games.
+        val wide = maxWidth >= 900.dp && (settings.playful || recent.isNotEmpty())
         Column(Modifier.fillMaxHeight().widthIn(max = if (wide) 1100.dp else 640.dp).fillMaxWidth().padding(horizontal = 20.dp)) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {

@@ -1,6 +1,7 @@
 package com.dataespresso.squarechess
 
 import androidx.compose.material3.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -184,6 +185,7 @@ private val InvisibleRipple = RippleConfiguration(Color.Transparent, androidx.co
             LocalPalette provides if (eink) EinkPalette else worldPalette(shown),
             LocalWorld provides shown,
             LocalRippleConfiguration provides if (eink) InvisibleRipple else VisibleRipple,
+            LocalDensity provides largeScreenDensity(),
             content = content
         )
     }
@@ -239,3 +241,15 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.cornerMarks() {
 /** The outline for drop-down menus in e-ink mode, for the same reason. */
 @Composable fun menuBorder(): androidx.compose.foundation.BorderStroke? =
     if (LocalPalette.current.eink) androidx.compose.foundation.BorderStroke(2.dp, Color.Black) else null
+
+/**
+ * Large tablets (smallest width 720 dp and up, such as 12-inch screens) draw everything a little
+ * larger, up to 1.4×, so text, buttons and tiles suit the screen instead of looking like a phone
+ * layout spread out. The board still fills the space it has, so its size does not change.
+ */
+@Composable private fun largeScreenDensity(): androidx.compose.ui.unit.Density {
+    val base = androidx.compose.ui.platform.LocalDensity.current
+    val smallest = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp
+    val scale = if (smallest >= 720) (smallest / 660f).coerceIn(1f, 1.4f) else 1f
+    return androidx.compose.ui.unit.Density(base.density * scale, base.fontScale)
+}

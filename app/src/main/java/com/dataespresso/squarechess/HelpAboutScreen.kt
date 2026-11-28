@@ -71,7 +71,7 @@ import kotlinx.coroutines.withContext
         "gpl"->R.string.licence_gpl; "chesslib"->R.string.licence_chesslib; "art"->R.string.licence_art
         else->R.string.help_title
     }
-    Column(Modifier.fillMaxSize().padding(horizontal=16.dp)) {
+    Column(Modifier.pageWidth().padding(horizontal=16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
             TextButton(onClick={back()},modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.help_back)) }
             Text(stringResource(title),fontSize=20.sp,fontWeight=FontWeight.Medium,
