@@ -42,4 +42,10 @@
     <string name="backup_failed">The backup could not be saved: %1$s</string>
     <string name="backup_restore_failed">This file could not be restored: %1$s</string>
     <string name="backup_not_backup">It is not a Square Chess backup.</string>
+    <string name="sync_replace_title">Replace this device\'s games and progress?</string>
+    <string name="sync_replace_text">This account was set up by a club. Signing in replaces the games, puzzle progress, ratings and buddy on this device with the account\'s. Nothing from this device is added to the account.</string>
+    <string name="sync_replace">Replace</string>
+    <string name="sync_club_sign_out_text">Remove this account\'s games and progress from this device? Choose Remove on a device that others use too.</string>
+    <string name="sync_club_sign_out_remove">Remove</string>
+    <string name="sync_club_sign_out_keep">Keep</string>
 </resources>

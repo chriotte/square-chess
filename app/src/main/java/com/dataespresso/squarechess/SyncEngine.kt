@@ -42,6 +42,14 @@ interface SyncStore {
     fun tombstones(): Map<String, Long>
     fun setTombstones(tombstones: Map<String, Long>)
     suspend fun bases(): Map<String, SyncRecord>
+    /** Whether the device has synced data of its own: games, puzzle progress, ratings or day counts. */
+    suspend fun hasLocalData(): Boolean =
+        gameStamps().isNotEmpty() || puzzleStamps().isNotEmpty() || gameRating() != null || puzzleDays().isNotEmpty()
+    /**
+     * Removes everything sync covers from the device (games, puzzle progress, training values,
+     * ratings and the Playroom choices), so a club account starts clean. Returns the removed game ids.
+     */
+    suspend fun clearLocalData(): Set<String>
     suspend fun saveBase(record: SyncRecord)
 }
 

@@ -41,4 +41,10 @@
     <string name="backup_failed">Sikkerhetskopien kunne ikke lagres: %1$s</string>
     <string name="backup_restore_failed">Denne filen kunne ikke gjenopprettes: %1$s</string>
     <string name="backup_not_backup">Det er ikke en sikkerhetskopi fra Square Chess.</string>
+    <string name="sync_replace_title">Erstatte partiene og fremgangen på denne enheten?</string>
+    <string name="sync_replace_text">Denne kontoen ble satt opp av en klubb. Når du logger inn, erstattes partiene, oppgavefremgangen, ratingene og kompisen på denne enheten med kontoens. Ingenting fra enheten legges til kontoen.</string>
+    <string name="sync_replace">Erstatt</string>
+    <string name="sync_club_sign_out_text">Fjerne partiene og fremgangen til denne kontoen fra enheten? Velg Fjern på en enhet som andre også bruker.</string>
+    <string name="sync_club_sign_out_remove">Fjern</string>
+    <string name="sync_club_sign_out_keep">Behold</string>
 </resources>

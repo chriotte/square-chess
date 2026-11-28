@@ -178,4 +178,10 @@
     <plurals name="rating_games_record"><item quantity="one">%1$d ratet parti · %2$d vunnet · %3$d remis · %4$d tapt</item><item quantity="other">%1$d ratede partier · %2$d vunnet · %3$d remis · %4$d tapt</item></plurals>
     <string name="rating_help_title">Ratinger</string>
     <string name="rating_help_text">Square Chess har to ratinger: én for oppgaver og én for partier mot datamaskinen. Begge bruker Elo-formelen som sjakkforbund bruker: du vinner mer ved å slå en sterkere motstander og taper mer mot en svakere. Hvert datamaskinnivå har en fast rating, fra 400 på nivå 1 til 2400 på nivå 10. Dette er anslag, så partiratingen din er en Square Chess-rating og kan avvike fra en FIDE- eller nettrating. Et parti teller når du spiller mot datamaskinen fra vanlig utgangsstilling, uten evaluering, tips eller tilbaketrekk. Å gi opp teller som tap.</string>
+    <string name="web_code_login" tools:ignore="UnusedResources">Logg inn med en kode fra treneren eller klubben din</string>
+    <string name="web_managed_note">Denne kontoen ble satt opp for deg. For å endre passordet eller slette kontoen, spør personen som satte den opp.</string>
+    <string name="web_unlock_club_off">Klubben din har bestemt at ting låses opp ved å tjene klistremerker.</string>
+    <string name="web_club_items" tools:ignore="UnusedResources">Fra klubben din</string>
+    <string name="web_clubs_title" tools:ignore="UnusedResources">Klubber og grupper</string>
+    <string name="web_clubs_text" tools:ignore="UnusedResources">Driv en sjakklubb eller gruppe: start en klubb, legg til grupper, følg spillernes fremgang og gi oppgaver. Eller bli med i en gruppe med en kode fra treneren eller klubben din.</string>
 </resources>

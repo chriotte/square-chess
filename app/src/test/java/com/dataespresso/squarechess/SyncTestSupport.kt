@@ -41,6 +41,12 @@ class MemorySyncStore : SyncStore {
     var history: RatingDays = emptyMap()
     override fun gameRating() = game
     override fun setGameRating(rating: GameRating) { game = rating }
+    override suspend fun clearLocalData(): Set<String> {
+        val ids = games.keys.toSet()
+        games.clear(); puzzles.clear(); level = null; goal = null; days = emptyMap(); repeat = null; game = null
+        history = emptyMap(); choices = AppSettings().playroom; tombs = emptyMap(); kvStamps.clear()
+        return ids
+    }
     override fun ratingDays() = history
     override fun setRatingDays(days: RatingDays) { history = days }
     override fun kvUpdated(key: String) = kvStamps[key] ?: 0
@@ -99,6 +105,9 @@ class FakeSyncServer(private val pageSize: Int = 2000) : AutoCloseable {
     val codes = mutableMapOf<String, Pair<String, Long>>()
     val tokens = mutableSetOf<String>()
     var username = "tester"
+    /** A club account, and whether its club turned "Unlock all items" off. */
+    var managed = false
+    var unlockOff = false
     var password = "correct horse"
     var now: () -> Long = System::currentTimeMillis
     val requests = mutableListOf<String>()
@@ -142,7 +151,8 @@ class FakeSyncServer(private val pageSize: Int = 2000) : AutoCloseable {
                     form["client_id"] != "square-chess-android" || form["redirect_uri"] != "org.squarechess.app:/oauth") fail(400, "invalid_grant")
                 else ok(JSONObject().put("access_token", newToken()).put("token_type", "Bearer").put("expires_in", 31536000))
             }
-            "GET me" -> ok(JSONObject().put("user", if (bearer == null) JSONObject.NULL else JSONObject().put("username", username)))
+            "GET me" -> ok(JSONObject().put("user", if (bearer == null) JSONObject.NULL else JSONObject().put("username", username).put("managed", managed)
+                .apply { if (unlockOff) put("policy", JSONObject().put("unlockAll", false)) }))
             "POST logout" -> { bearer?.let { tokens -= it }; ok() }
             "POST delete" -> when {
                 bearer == null -> fail(401, "signed_out")

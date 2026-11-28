@@ -41,4 +41,10 @@
     <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden: %1$s</string>
     <string name="backup_restore_failed">Diese Datei konnte nicht wiederhergestellt werden: %1$s</string>
     <string name="backup_not_backup">Das ist keine Sicherung von Square Chess.</string>
+    <string name="sync_replace_title">Partien und Fortschritt auf diesem Gerät ersetzen?</string>
+    <string name="sync_replace_text">Dieses Konto wurde von einem Verein eingerichtet. Beim Anmelden werden die Partien, der Aufgabenfortschritt, die Wertungen und der Kumpel auf diesem Gerät durch die des Kontos ersetzt. Vom Gerät wird nichts zum Konto hinzugefügt.</string>
+    <string name="sync_replace">Ersetzen</string>
+    <string name="sync_club_sign_out_text">Partien und Fortschritt dieses Kontos von diesem Gerät entfernen? Wähle Entfernen auf einem Gerät, das auch andere benutzen.</string>
+    <string name="sync_club_sign_out_remove">Entfernen</string>
+    <string name="sync_club_sign_out_keep">Behalten</string>
 </resources>

@@ -178,4 +178,10 @@
     <plurals name="rating_games_record"><item quantity="one">%1$d partie classée · %2$d gagnées · %3$d nulles · %4$d perdues</item><item quantity="many">%1$d parties classées · %2$d gagnées · %3$d nulles · %4$d perdues</item><item quantity="other">%1$d parties classées · %2$d gagnées · %3$d nulles · %4$d perdues</item></plurals>
     <string name="rating_help_title">Classements</string>
     <string name="rating_help_text">Square Chess tient deux classements : un pour les problèmes et un pour les parties contre l\'ordinateur. Tous deux utilisent la formule Elo des fédérations d\'échecs : vous gagnez plus en battant un adversaire plus fort et perdez plus contre un plus faible. Chaque niveau de l\'ordinateur a un classement fixe, de 400 au niveau 1 à 2400 au niveau 10. Ce sont des estimations : votre classement parties est un classement Square Chess et peut différer d\'un classement FIDE ou en ligne. Une partie compte quand vous jouez contre l\'ordinateur depuis la position de départ normale, sans l\'évaluation, sans indice et sans reprendre de coup. Abandonner compte comme une défaite.</string>
+    <string name="web_code_login" tools:ignore="UnusedResources">Se connecter avec un code de votre entraîneur ou club</string>
+    <string name="web_managed_note">Ce compte a été créé pour vous. Pour changer le mot de passe ou supprimer le compte, demandez à la personne qui l\'a créé.</string>
+    <string name="web_unlock_club_off">Votre club a choisi que les objets se débloquent en gagnant des autocollants.</string>
+    <string name="web_club_items" tools:ignore="UnusedResources">De votre club</string>
+    <string name="web_clubs_title" tools:ignore="UnusedResources">Clubs et groupes</string>
+    <string name="web_clubs_text" tools:ignore="UnusedResources">Animez un club ou un groupe d\'échecs : créez un club, ajoutez des groupes, suivez la progression de vos joueurs et donnez du travail. Ou rejoignez un groupe avec un code de votre entraîneur ou club.</string>
 </resources>

@@ -178,4 +178,10 @@
     <plurals name="rating_games_record"><item quantity="other">计分对局 %1$d 局 · 胜 %2$d · 和 %3$d · 负 %4$d</item></plurals>
     <string name="rating_help_title">等级分</string>
     <string name="rating_help_text">Square Chess 有两个等级分：一个用于谜题，一个用于与电脑的对局。两者都使用国际象棋协会采用的 Elo 公式：战胜更强的对手得分更多，输给更弱的对手失分更多。每个电脑级别都有固定的等级分，从 1 级的 400 到 10 级的 2400。这些只是估计值，所以你的对局等级分是 Square Chess 等级分，可能与 FIDE 或网络等级分不同。只有从标准初始局面与电脑对弈、且不使用评估、提示或悔棋时，对局才计分。认输算作输棋。</string>
+    <string name="web_code_login" tools:ignore="UnusedResources">用教练或俱乐部给你的代码登录</string>
+    <string name="web_managed_note">这个账号是为你创建的。如需修改密码或删除账号，请联系创建它的人。</string>
+    <string name="web_unlock_club_off">你的俱乐部选择通过赢得贴纸来解锁物品。</string>
+    <string name="web_club_items" tools:ignore="UnusedResources">来自你的俱乐部</string>
+    <string name="web_clubs_title" tools:ignore="UnusedResources">俱乐部和小组</string>
+    <string name="web_clubs_text" tools:ignore="UnusedResources">管理国际象棋俱乐部或小组：创建俱乐部、添加小组、关注棋手的进度并布置任务。或者用教练或俱乐部给你的代码加入小组。</string>
 </resources>

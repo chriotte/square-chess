@@ -362,7 +362,8 @@ class MainActivity: ComponentActivity() {
                                 BackHandler { screen="home" }
                                 // Opening the buddy screen shows every sticker, so none is new any more.
                                 LaunchedEffect(earned) { if(!settings.seenStickers.containsAll(earned)) saveSettings(settings.copy(seenStickers=settings.seenStickers+earned)) }
-                                BuddyScreen(settings,earned,onChange={ saveSettings(it) },onExit={screen="home"})
+                                BuddyScreen(settings,earned,onChange={ saveSettings(it) },onExit={screen="home"},
+                                    clubUnlockOff=remember(settings) { SyncManager.get(this@MainActivity).clubUnlockOff })
                             }
                             "history" -> Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
                                 BackHandler { screen="home" }

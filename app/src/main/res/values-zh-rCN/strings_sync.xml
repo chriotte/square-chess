@@ -41,4 +41,10 @@
     <string name="backup_failed">无法保存备份：%1$s</string>
     <string name="backup_restore_failed">无法恢复此文件：%1$s</string>
     <string name="backup_not_backup">这不是 Square Chess 的备份。</string>
+    <string name="sync_replace_title">要替换本设备上的对局和进度吗？</string>
+    <string name="sync_replace_text">这个账号由俱乐部创建。登录后，本设备上的对局、谜题进度、等级分和小伙伴将被替换为该账号的内容。本设备上的内容不会添加到账号中。</string>
+    <string name="sync_replace">替换</string>
+    <string name="sync_club_sign_out_text">要从本设备移除这个账号的对局和进度吗？如果其他人也使用这台设备，请选择“移除”。</string>
+    <string name="sync_club_sign_out_remove">移除</string>
+    <string name="sync_club_sign_out_keep">保留</string>
 </resources>

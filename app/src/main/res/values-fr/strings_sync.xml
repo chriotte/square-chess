@@ -41,4 +41,10 @@
     <string name="backup_failed">La sauvegarde n’a pas pu être enregistrée : %1$s</string>
     <string name="backup_restore_failed">Ce fichier n’a pas pu être restauré : %1$s</string>
     <string name="backup_not_backup">Ce n’est pas une sauvegarde de Square Chess.</string>
+    <string name="sync_replace_title">Remplacer les parties et la progression de cet appareil ?</string>
+    <string name="sync_replace_text">Ce compte a été créé par un club. La connexion remplace les parties, la progression dans les problèmes, les classements et le compagnon de cet appareil par ceux du compte. Rien de cet appareil n\'est ajouté au compte.</string>
+    <string name="sync_replace">Remplacer</string>
+    <string name="sync_club_sign_out_text">Retirer de cet appareil les parties et la progression de ce compte ? Choisissez Retirer sur un appareil que d\'autres utilisent aussi.</string>
+    <string name="sync_club_sign_out_remove">Retirer</string>
+    <string name="sync_club_sign_out_keep">Garder</string>
 </resources>

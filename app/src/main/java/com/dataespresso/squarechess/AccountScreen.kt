@@ -72,6 +72,17 @@ interface BackupFiles {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmClubSignOut by remember { mutableStateOf(false) }
+    if (account.confirmReplace) AppAlertDialog(onDismissRequest = { sync.answerReplace(false) },
+        title = { Text(stringResource(R.string.sync_replace_title)) },
+        text = { Text(stringResource(R.string.sync_replace_text)) },
+        confirmButton = { TextButton(onClick = { sync.answerReplace(true) }) { Text(stringResource(R.string.sync_replace)) } },
+        dismissButton = { TextButton(onClick = { sync.answerReplace(false) }) { Text(stringResource(R.string.cancel)) } })
+    if (confirmClubSignOut) AppAlertDialog(onDismissRequest = { confirmClubSignOut = false },
+        title = { Text(stringResource(R.string.sync_sign_out)) },
+        text = { Text(stringResource(R.string.sync_club_sign_out_text)) },
+        confirmButton = { TextButton(onClick = { confirmClubSignOut = false; sync.signOut(removeData = true) }) { Text(stringResource(R.string.sync_club_sign_out_remove)) } },
+        dismissButton = { TextButton(onClick = { confirmClubSignOut = false; sync.signOut() }) { Text(stringResource(R.string.sync_club_sign_out_keep)) } })
     var password by remember { mutableStateOf("") }
     var backupMessage by remember { mutableStateOf<String?>(null) }
     fun open(url: String) = runCatching {
@@ -110,12 +121,18 @@ interface BackupFiles {
                     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(account.lastSync)))
                 else stringResource(R.string.sync_never), color = LocalPalette.current.muted)
             AccountButton(R.string.sync_now, enabled = account.status != SyncStatus.SYNCING) { sync.syncNow() }
-            AccountButton(R.string.sync_sign_out) { sync.signOut() }
+            // A club account is often on a shared club device: signing out offers to remove its data.
+            AccountButton(R.string.sync_sign_out) { if (account.managed) confirmClubSignOut = true else sync.signOut() }
             Text(stringResource(R.string.sync_sign_out_help), fontSize = 12.sp, color = LocalPalette.current.muted)
             HorizontalDivider()
-            Text(stringResource(R.string.sync_delete), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.sync_delete_help), fontSize = 12.sp, color = LocalPalette.current.muted)
-            AccountButton(R.string.sync_delete_open) { sync.clearProblem(); password = ""; confirmDelete = true }
+            if (account.managed) {
+                // Set up by a club: the password, email and deletion belong to whoever set it up.
+                Text(stringResource(R.string.web_managed_note))
+            } else {
+                Text(stringResource(R.string.sync_delete), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.sync_delete_help), fontSize = 12.sp, color = LocalPalette.current.muted)
+                AccountButton(R.string.sync_delete_open) { sync.clearProblem(); password = ""; confirmDelete = true }
+            }
         } else {
             Text(stringResource(R.string.sync_intro))
             if (account.status == SyncStatus.SIGNING_IN) {

@@ -50,8 +50,11 @@ class LocalizationDeviceTest {
                 assertTrue("${language.tag}: $name is empty", text.isNotBlank())
             }
             for (id in plurals) for (n in listOf(1, 2, 5, 21)) {
+                // The count comes first; a plural such as "3 rated games · 1 won · …" takes more numbers after it.
+                val count = Regex("%(\\d)\\$").findAll(english.getQuantityText(id, 5)).map { it.groupValues[1].toInt() }.maxOrNull() ?: 1
+                val args = Array<Any>(count) { if (it == 0) n else 7 }
                 assertTrue("${language.tag}: plural ${english.getResourceEntryName(id)}",
-                    res.getQuantityString(id, n, n).contains(n.toString()))
+                    res.getQuantityString(id, n, *args).contains(n.toString()))
             }
             if (language.tag != "en") {
                 assertNotEquals("${language.tag} has its own Settings title",

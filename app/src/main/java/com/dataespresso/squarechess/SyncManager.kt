@@ -35,6 +35,14 @@ class AccountStore(private val prefs: SharedPreferences) : SyncSession {
             .remove(TOMBSTONES).remove(PENDING).apply()
     }
     fun setUsername(username: String) { prefs.edit().putString(USERNAME, username).apply() }
+    /** Set up by a club (a club account): no email, password or deletion from the app. */
+    var managed: Boolean
+        get() = prefs.getBoolean(MANAGED, false)
+        set(value) { prefs.edit().putBoolean(MANAGED, value).apply() }
+    /** One of the account's clubs has chosen that items are unlocked only by earning stickers. */
+    var clubUnlockOff: Boolean
+        get() = prefs.getBoolean(CLUB_UNLOCK_OFF, false)
+        set(value) { prefs.edit().putBoolean(CLUB_UNLOCK_OFF, value).apply() }
     /** Forgets the token and the sync position. Games, puzzles and settings on the device stay. */
     fun signOut() { prefs.edit().clear().apply() }
 
@@ -60,6 +68,8 @@ class AccountStore(private val prefs: SharedPreferences) : SyncSession {
     private companion object {
         const val TOKEN = "token"
         const val USERNAME = "username"
+        const val MANAGED = "managed"
+        const val CLUB_UNLOCK_OFF = "club.unlockOff"
         const val CURSOR = "cursor"
         const val LAST_SYNC = "lastSync"
         const val TOMBSTONES = "tombstones"
@@ -118,6 +128,16 @@ class AppSyncStore(private val db: ChessDatabase, private val settings: Settings
                 puzzlePrefs.edit().putLong(key + TrainingPrefs.UPDATED, updated).apply()
         }
     }
+    override suspend fun clearLocalData(): Set<String> {
+        val ids = db.games().stamps().mapTo(HashSet()) { it.id }
+        db.games().deleteAll()
+        db.puzzleProgress().deleteAll()
+        // The training level (puzzle rating), goal, day counts, repeat set, ratings and their change times.
+        puzzlePrefs.edit().clear().commit()
+        settings.save(settings.load().withPlayroom(AppSettings().playroom), playroomUpdated = 0)
+        account.tombstones = emptyMap()
+        return ids
+    }
     override fun tombstones() = account.tombstones
     override fun setTombstones(tombstones: Map<String, Long>) { account.tombstones = tombstones }
     override suspend fun bases() = db.syncBase().all().associate {
@@ -138,7 +158,11 @@ data class AccountUi(
     val problem: AccountProblem? = null,
     /** Deleting the account: the confirmation shows progress and then closes. */
     val deleting: Boolean = false,
-    val deleted: Boolean = false
+    val deleted: Boolean = false,
+    /** A club account: the account screen hides deletion and says who manages it. */
+    val managed: Boolean = false,
+    /** A club account signed in on a device with games of its own: replace them, or sign out. */
+    val confirmReplace: Boolean = false,
 ) {
     val signedIn: Boolean get() = username != null && status != SyncStatus.SIGNED_OUT && status != SyncStatus.SIGNING_IN
 }
@@ -175,7 +199,20 @@ class SyncManager internal constructor(
     /** What a sync changed here; open screens reload. */
     val changes: SharedFlow<SyncChanges> = _changes
 
-    private fun initialState() = if (account.signedIn) AccountUi(SyncStatus.IDLE, account.username, account.lastSync) else AccountUi()
+    private fun initialState() = if (account.signedIn) AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed) else AccountUi()
+    private fun idle() = AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed)
+
+    /** Whether "Unlock all items" is turned off by the account's club. */
+    val clubUnlockOff: Boolean get() = account.signedIn && account.clubUnlockOff
+
+    private fun remember(info: AccountInfo) {
+        account.setUsername(info.username)
+        account.managed = info.managed
+        account.clubUnlockOff = info.clubUnlockOff
+        if (info.clubUnlockOff && turnUnlockAllOff()) _changes.tryEmit(SyncChanges(playroom = true))
+    }
+    /** Turns the app's "Unlock all items" off when the club has; true when it was on. */
+    internal var turnUnlockAllOff: () -> Boolean = { false }
 
     /** Remembers the sign-in and returns the website address to open in the browser. */
     fun startSignIn(): String {
@@ -197,12 +234,19 @@ class SyncManager internal constructor(
                 _state.value = AccountUi(SyncStatus.SIGNING_IN)
                 try {
                     val token = api.token(result.code, pending!!.verifier, device)
-                    val name = api.username(token)
-                    account.signIn(token, name)
+                    val info = api.me(token)
+                    account.signIn(token, info.username)
+                    remember(info)
                     // As on the website: the account's saved Playroom wins over this device's;
                     // with none saved, this device's goes up (keepLocalValuesIfAccountHasNone).
                     playroomReset()
-                    _state.value = AccountUi(SyncStatus.SYNCING, name)
+                    // A club account, often on a shared club tablet, must not take this device's games:
+                    // the player first chooses to replace them (or signs out again).
+                    if (info.managed && store.hasLocalData()) {
+                        _state.value = AccountUi(SyncStatus.SIGNING_IN, info.username, managed = true, confirmReplace = true)
+                        return@withLock
+                    }
+                    _state.value = AccountUi(SyncStatus.SYNCING, info.username, managed = info.managed)
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
                     Log.w("SquareChess", "Sign-in failed: ${e.message}")
@@ -212,6 +256,20 @@ class SyncManager internal constructor(
                 }
                 syncLocked(first = true)
             }
+        }
+    }
+
+    /**
+     * A club account's answer to "Replace this device's games and progress with this account's?":
+     * clear what is on the device, then download the account; or sign out again.
+     */
+    fun answerReplace(replace: Boolean): Job = scope.launch {
+        if (!replace) { signOutNow(removeData = false); return@launch }
+        lock.withLock {
+            val cleared = store.clearLocalData()
+            _changes.tryEmit(SyncChanges(games = cleared, puzzles = true, trainingLevel = true, playroom = true, training = true))
+            _state.value = AccountUi(SyncStatus.SYNCING, account.username, managed = true)
+            syncLocked(first = true)
         }
     }
 
@@ -245,10 +303,13 @@ class SyncManager internal constructor(
         if (!account.signedIn) return
         _state.value = _state.value.copy(status = SyncStatus.SYNCING, problem = null)
         try {
+            // The club can change "Unlock all items" (and an account's status) at any time.
+            account.token?.let { remember(api.me(it)) }
             var changes = engine.run()
-            if (first && engine.keepLocalValuesIfAccountHasNone(now())) changes += engine.run()
+            // A club account never sends up what was on the device before it signed in.
+            if (first && !account.managed && engine.keepLocalValuesIfAccountHasNone(now())) changes += engine.run()
             account.lastSync = now()
-            _state.value = AccountUi(SyncStatus.IDLE, account.username, account.lastSync)
+            _state.value = idle()
             if (changes.any) _changes.tryEmit(changes)
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) {
@@ -258,11 +319,22 @@ class SyncManager internal constructor(
         }
     }
 
-    /** Signs out here and revokes the token on the server; the data on this device stays. */
-    fun signOut(): Job = scope.launch {
+    /**
+     * Signs out here and revokes the token on the server. The data on this device stays, unless
+     * [removeData] (offered for a club account on a shared device) removes the synced games and progress.
+     */
+    fun signOut(removeData: Boolean = false): Job = scope.launch { signOutNow(removeData) }
+
+    private suspend fun signOutNow(removeData: Boolean) {
         val token = account.token
         scheduled?.cancel()
-        lock.withLock { forget() }
+        lock.withLock {
+            forget()
+            if (removeData) {
+                val cleared = store.clearLocalData()
+                _changes.tryEmit(SyncChanges(games = cleared, puzzles = true, trainingLevel = true, playroom = true, training = true))
+            }
+        }
         _state.value = AccountUi()
         // Best effort: an unreachable server still leaves this device signed out.
         if (token != null) runCatching { api.logout(token) }.onFailure { Log.w("SquareChess", "Logout not confirmed: ${it.message}") }
@@ -311,6 +383,11 @@ class SyncManager internal constructor(
             val manager = SyncManager(account, AppSyncStore(db, settings, puzzlePrefs, account), SyncApi(),
                 CoroutineScope(SupervisorJob() + Dispatchers.IO), playroomReset = { settings.setPlayroomUpdated(0) })
             manager.clearBases = { db.syncBase().clear() }
+            // The server keeps unlockAll off for such a club's accounts; the switch follows it here.
+            manager.turnUnlockAllOff = {
+                val current = settings.load()
+                if (current.unlockAll) { settings.save(current.copy(unlockAll = false), playroomUpdated = settings.playroomUpdated); true } else false
+            }
             // Any saved game or puzzle result, and a new training level or Playroom choice, asks for a sync.
             db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("games", "puzzle_progress")) {
                 override fun onInvalidated(tables: Set<String>) = manager.requestSync()

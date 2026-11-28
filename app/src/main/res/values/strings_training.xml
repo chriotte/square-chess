@@ -178,4 +178,10 @@
     <plurals name="rating_games_record"><item quantity="one">%1$d rated game · %2$d won · %3$d drawn · %4$d lost</item><item quantity="other">%1$d rated games · %2$d won · %3$d drawn · %4$d lost</item></plurals>
     <string name="rating_help_title">Ratings</string>
     <string name="rating_help_text">Square Chess keeps two ratings: one for puzzles and one for games against the computer. Both use the Elo formula that chess federations use: you gain more for beating a stronger opponent and lose more against a weaker one. Every computer level has a fixed rating, from 400 at level 1 to 2400 at level 10. These are estimates, so your game rating is a Square Chess rating and can differ from a FIDE or online rating. A game counts when you play the computer from the normal starting position, without the evaluation, hints or taking back moves. Resigning counts as a loss.</string>
+    <string name="web_code_login" tools:ignore="UnusedResources">Log in with a code from your coach or club</string>
+    <string name="web_managed_note">This account was set up for you. To change the password or delete the account, ask the person who set it up.</string>
+    <string name="web_unlock_club_off">Your club has chosen that items are unlocked by earning stickers.</string>
+    <string name="web_club_items" tools:ignore="UnusedResources">From your club</string>
+    <string name="web_clubs_title" tools:ignore="UnusedResources">Clubs and groups</string>
+    <string name="web_clubs_text" tools:ignore="UnusedResources">Run a chess club or group: start a club, add groups, follow your players\' progress and set work. Or join a group with a code from your coach or club.</string>
 </resources>

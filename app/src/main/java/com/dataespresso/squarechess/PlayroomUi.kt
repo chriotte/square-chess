@@ -321,7 +321,8 @@ private fun stageFrame(world: World): Color = when (world) {
  * Choose the buddy, dress it, and see the sticker book. Locked items say which sticker opens
  * them; nothing here can be lost or bought.
  */
-@Composable fun BuddyScreen(settings: AppSettings, earned: Set<Sticker>, onChange: (AppSettings) -> Unit, onExit: () -> Unit) {
+@Composable fun BuddyScreen(settings: AppSettings, earned: Set<Sticker>, onChange: (AppSettings) -> Unit, onExit: () -> Unit,
+                            clubUnlockOff: Boolean = false) {
     val palette = LocalPalette.current
     val wearable = settings.wearable(earned)
     val outfit = settings.outfit.allowed(wearable)
@@ -366,7 +367,9 @@ private fun stageFrame(world: World): Color = when (world) {
             MenuSection(stringResource(R.string.buddy_hair))
             ColourChips(HairColour.entries, outfit.hair, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(hair = it))) }
         }
-        SettingSwitch(stringResource(R.string.unlock_all_title), stringResource(R.string.unlock_all_help), settings.unlockAll) {
+        // A club can choose that its club accounts earn items with stickers; the switch is then theirs.
+        if (clubUnlockOff) Text(stringResource(R.string.web_unlock_club_off), fontSize = 13.sp, color = LocalPalette.current.muted)
+        else SettingSwitch(stringResource(R.string.unlock_all_title), stringResource(R.string.unlock_all_help), settings.unlockAll) {
             onChange(settings.copy(unlockAll = it))
         }
         Slot.entries.forEach { slot ->

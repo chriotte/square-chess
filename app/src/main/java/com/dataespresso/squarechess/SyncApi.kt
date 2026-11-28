@@ -43,9 +43,15 @@ class SyncApi(private val server: String = SignInConfig.server, private val time
     }
 
     /** The account's user name; [SyncError.SignedOut] when the token is not valid. */
-    fun username(token: String): String {
+    fun username(token: String): String = me(token).username
+
+    /**
+     * Who is signed in: the user name, whether a club set the account up (`managed`), and whether
+     * one of its clubs has turned "Unlock all items" off (`policy.unlockAll: false`).
+     */
+    fun me(token: String): AccountInfo {
         val user = call("GET", "me", token).optJSONObject("user") ?: throw SyncError.SignedOut()
-        return user.optString("username")
+        return accountInfoFrom(user)
     }
 
     fun sync(token: String, cursor: Long, records: List<SyncRecord>): SyncReply {
@@ -107,3 +113,12 @@ class SyncApi(private val server: String = SignInConfig.server, private val time
         } finally { connection.disconnect() }
     }
 }
+
+/** The signed-in account as `/api/me` describes it. */
+data class AccountInfo(val username: String, val managed: Boolean = false, val clubUnlockOff: Boolean = false)
+
+fun accountInfoFrom(user: JSONObject): AccountInfo = AccountInfo(
+    username = user.optString("username"),
+    managed = user.optBoolean("managed", false),
+    clubUnlockOff = user.optJSONObject("policy")?.let { it.has("unlockAll") && !it.optBoolean("unlockAll", true) } ?: false
+)

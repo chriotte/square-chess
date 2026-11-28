@@ -58,6 +58,7 @@ data class SavedGame(
     /** Changes only the evaluations, so a running clock's saved state is not touched. */
     @Query("UPDATE games SET evaluations = :evaluations WHERE id = :id") suspend fun setEvaluations(id: String, evaluations: String)
     @Query("DELETE FROM games WHERE id = :id") suspend fun delete(id: String)
+    @Query("DELETE FROM games") suspend fun deleteAll()
     @Query("SELECT * FROM games WHERE id = :id") suspend fun get(id: String): SavedGame?
     /** Each game's last change, for sync; cheaper than loading every game. */
     @Query("SELECT id, updated FROM games") suspend fun stamps(): List<RecordStamp>
