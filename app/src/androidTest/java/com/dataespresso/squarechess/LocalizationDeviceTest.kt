@@ -47,7 +47,9 @@ class LocalizationDeviceTest {
                 val count = Regex("%(\\d)\\$").findAll(english.getString(id)).map { it.groupValues[1].toInt() }.maxOrNull() ?: 0
                 val args = Array<Any>(count) { if (english.getString(id).contains("%${it + 1}\$d")) 7 else "x" }
                 val text = if (count > 0) res.getString(id, *args) else template
-                assertTrue("${language.tag}: $name is empty", text.isNotBlank())
+                // The open source build's stand-ins for the buddies' lines are empty on purpose.
+                val standIn = !BUDDY_ART && (name.startsWith("line_") || name == "licence_buddy_art" || (name.startsWith("buddy_") && name.endsWith("_intro")))
+                assertTrue("${language.tag}: $name is empty", standIn || text.isNotBlank())
             }
             for (id in plurals) for (n in listOf(1, 2, 5, 21)) {
                 // The count comes first; a plural such as "3 rated games · 1 won · …" takes more numbers after it.

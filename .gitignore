@@ -16,3 +16,5 @@ standalone.properties
 # KOReader plugin: engine binaries and zips are build outputs (koreader/tools/).
 koreader/squarechess.koplugin/bin/
 koreader/dist/
+# Copy of the private buddies' artwork for the Play Store build (app/build.gradle.kts)
+app/.privateArt/

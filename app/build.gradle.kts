@@ -30,6 +30,10 @@ val privateArt = file(providers.gradleProperty("privateArt").orNull
     ?: System.getenv("SQUARECHESS_PRIVATE_ART")
     ?: "${rootDir}/../../squarechess-web/private/android")
 val buddyArt = providers.gradleProperty("openSource").orNull != "true" && privateArt.isDirectory
+// Built from a copy inside the project (git-ignored): lint's Kotlin analysis fails on source folders
+// outside the project directory.
+val privateCopy = file("${projectDir}/.privateArt")
+if (buddyArt) sync { from(privateArt); into(privateCopy) } else if (privateCopy.exists()) delete(privateCopy)
 logger.lifecycle(if (buddyArt) "Square Chess: with the buddies' artwork ($privateArt)" else "Square Chess: open source build (no buddies' artwork, offline)")
 android {
     namespace = "com.dataespresso.squarechess"
@@ -92,7 +96,7 @@ android {
     if (r8Test) sourceSets.getByName("androidTest").java.setSrcDirs(listOf("src/r8Test/java"))
     sourceSets.getByName("main") {
         if (buddyArt) {
-            java.srcDir(privateArt.resolve("java")); res.srcDir(privateArt.resolve("res")); assets.srcDir(privateArt.resolve("assets"))
+            java.srcDir(privateCopy.resolve("java")); res.srcDir(privateCopy.resolve("res")); assets.srcDir(privateCopy.resolve("assets"))
         } else {
             java.srcDir("src/publicArt/java"); res.srcDir("src/publicArt/res")
         }

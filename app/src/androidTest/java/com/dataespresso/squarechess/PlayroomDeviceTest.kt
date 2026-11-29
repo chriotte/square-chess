@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assume.assumeTrue
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -19,7 +20,9 @@ class PlayroomDeviceTest {
     private val context get()=instrumentation.targetContext
     private lateinit var before: AppSettings
 
+    // The Playroom shows only with the buddies' artwork (the Play Store edition).
     @Before fun clean() {
+        assumeTrue(BUDDY_ART)
         check(isIsolatedTestPackage(context.packageName))
         before=SettingsStore(context).load()
         openChessDatabase(context).apply {
@@ -31,7 +34,7 @@ class PlayroomDeviceTest {
             close()
         }
     }
-    @After fun restore() { SettingsStore(context).save(before) }
+    @After fun restore() { if (::before.isInitialized) SettingsStore(context).save(before) }
 
     private fun find(node: AccessibilityNodeInfo?, text: String): AccessibilityNodeInfo? {
         if(node==null || !node.refresh()) return null
