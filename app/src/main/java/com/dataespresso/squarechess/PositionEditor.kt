@@ -197,7 +197,7 @@ private val PALETTE_BLACK = listOf(Piece.BLACK_KING, Piece.BLACK_QUEEN, Piece.BL
                         .clearAndSetSemantics { contentDescription = label; role = Role.Button },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (piece != null) Image(painterResource(pieceDrawable(piece)), null, Modifier.fillMaxSize(0.9f))
+                    if (piece != null) Image(piecePainter(piece), null, Modifier.fillMaxSize(0.9f))
                 }
             }
         }
@@ -213,7 +213,7 @@ private fun Modifier.drawHatch() = this.drawBehind { hatch() }
         listOf(PALETTE_WHITE, PALETTE_BLACK).forEachIndexed { row, pieces ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 pieces.forEach { piece -> PaletteButton(tool == piece, stringResource(squarePieceName(piece)), { onPick(piece) }) {
-                    Image(painterResource(pieceDrawable(piece)), null, Modifier.fillMaxSize(0.85f))
+                    Image(piecePainter(piece), null, Modifier.fillMaxSize(0.85f))
                 } }
                 if (row == 0) PaletteButton(tool == Piece.NONE, stringResource(R.string.editor_eraser), { onPick(Piece.NONE) }) {
                     // An X for "empty this square".

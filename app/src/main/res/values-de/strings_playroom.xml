@@ -244,4 +244,7 @@
     <string name="hair_grey">Grau</string>
     <string name="hair_pink">Rosa</string>
     <string name="hair_blue">Blau</string>
+    <string name="pieces_title">Figuren</string>
+    <string name="pieces_classic">Klassisch</string>
+    <string name="pieces_buddies">Kumpel</string>
 </resources>

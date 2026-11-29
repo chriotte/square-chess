@@ -27,3 +27,5 @@ The app shows these licences offline in **Help & About → Third-party licences*
 ## Former engine
 
 Stockfish 19 was used before September 2026 and is no longer part of the source tree or any build. Its provenance (release, commit, NNUE network and checksum) is recorded in [docs/engine/stockfish19-baseline.md](docs/engine/stockfish19-baseline.md).
+
+The Buddy chess pieces (`app/src/main/assets/pieces/buddy/` and `buddy-eink/`, rasterised to `piece_buddy_*.png`) are original Square Chess artwork, not third-party material. They are licensed GPL-3.0-or-later like the app.

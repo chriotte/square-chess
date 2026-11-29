@@ -244,4 +244,7 @@
     <string name="hair_grey">Grått</string>
     <string name="hair_pink">Rosa</string>
     <string name="hair_blue">Blått</string>
+    <string name="pieces_title">Brikker</string>
+    <string name="pieces_classic">Klassisk</string>
+    <string name="pieces_buddies">Kompiser</string>
 </resources>

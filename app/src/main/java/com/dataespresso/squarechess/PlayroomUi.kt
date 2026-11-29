@@ -262,7 +262,7 @@ private fun stageFrame(world: World): Color = when (world) {
             Square.entries.filter { it != Square.NONE }.mapNotNull { sq -> board.getPiece(sq).takeIf { it != Piece.NONE }?.let { sq to it } }
         }.getOrDefault(emptyList())
     }
-    val painters = Piece.entries.filter { it != Piece.NONE }.associateWith { painterResource(pieceDrawable(it)) }
+    val painters = Piece.entries.filter { it != Piece.NONE }.associateWith { piecePainter(it) }
     val palette = LocalPalette.current
     val eink = palette.eink
     val light = if (eink) Color.White else prefs.lightSquare

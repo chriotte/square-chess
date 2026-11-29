@@ -244,4 +244,7 @@
     <string name="hair_grey">灰色</string>
     <string name="hair_pink">粉色</string>
     <string name="hair_blue">蓝色</string>
+    <string name="pieces_title">棋子</string>
+    <string name="pieces_classic">经典</string>
+    <string name="pieces_buddies">小伙伴</string>
 </resources>

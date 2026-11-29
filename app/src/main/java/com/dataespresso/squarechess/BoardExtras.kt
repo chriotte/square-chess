@@ -78,7 +78,7 @@ private fun describe(res: android.content.res.Resources, pieces: List<Piece>, le
     Row(modifier.height(CAPTURED_ROW_HEIGHT).semantics(mergeDescendants = true) {
         contentDescription = description
     }, verticalAlignment = Alignment.CenterVertically) {
-        pieces.forEach { Image(painterResource(pieceDrawable(it)), null, Modifier.size(18.dp).offset(x = 0.dp)) }
+        pieces.forEach { Image(piecePainter(it), null, Modifier.size(18.dp).offset(x = 0.dp)) }
         if (lead > 0) Text("+$lead", fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
     }
 }
@@ -92,7 +92,7 @@ private fun describe(res: android.content.res.Resources, pieces: List<Piece>, le
     }, horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (fromBottom) Arrangement.Bottom else Arrangement.Top) {
         val content = @Composable {
-            pieces.forEach { Image(painterResource(pieceDrawable(it)), null, Modifier.size(icon)) }
+            pieces.forEach { Image(piecePainter(it), null, Modifier.size(icon)) }
             if (lead > 0) Text("+$lead", fontSize = 11.sp)
         }
         content()
@@ -201,7 +201,7 @@ fun lastMoveText(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean): 
                         color = if (LocalPalette.current.eink) Color.White else Color(0xFFF2E7CF),
                         border = if (LocalPalette.current.eink) androidx.compose.foundation.BorderStroke(1.5.dp, Color.Black) else null,
                         modifier = Modifier.size(56.dp).semantics { contentDescription = name }) {
-                        Image(painterResource(pieceDrawable(Piece.make(if (white) Side.WHITE else Side.BLACK, type))), null, Modifier.padding(4.dp))
+                        Image(piecePainter(Piece.make(if (white) Side.WHITE else Side.BLACK, type)), null, Modifier.padding(4.dp))
                     }
                 }
         }

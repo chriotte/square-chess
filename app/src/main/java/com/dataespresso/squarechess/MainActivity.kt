@@ -125,7 +125,7 @@ class MainActivity: ComponentActivity() {
         }
         hideSystemBars()
         setContent {
-            SquareChessTheme(eink=settings.eink,world=settings.world) {
+            SquareChessTheme(eink=settings.eink,world=settings.world) { CompositionLocalProvider(LocalPieceSet provides settings.shownPieceSet) {
                 val palette=LocalPalette.current
                 val world=LocalWorld.current
                 val s by vm.state.collectAsState()
@@ -779,7 +779,7 @@ class MainActivity: ComponentActivity() {
                         dismissButton={TextButton(onClick={resultDialog=null;vm.acknowledgeResult();screen="home";vm.pauseForNavigation()}) { Text(stringResource(R.string.save_home)) }}
                     )
                 }
-            }
+            } }
         }
     }
     /** A board screen is shown: the game or a puzzle. */
@@ -1144,6 +1144,47 @@ internal fun historyDate(millis: Long): String =
 @Composable private fun presetText(label: String): String =
     if(label=="Untimed") stringResource(R.string.untimed) else label
 
+/** The piece set the board and other game screens use, provided from the settings near the theme. */
+val LocalPieceSet = androidx.compose.runtime.staticCompositionLocalOf { PieceSet.CHESSNUT }
+
+/** A game piece in the chosen set (the e-ink version on e-ink). The buddies' own pets stay Chessnut. */
+@Composable fun piecePainter(piece: Piece): androidx.compose.ui.graphics.painter.Painter =
+    painterResource(pieceDrawable(piece, LocalPieceSet.current, LocalPalette.current.eink))
+
+fun pieceDrawable(piece: Piece, set: PieceSet, eink: Boolean): Int = when (set) {
+    PieceSet.CHESSNUT -> pieceDrawable(piece)
+    PieceSet.BUDDY -> buddyDrawable(piece, eink)
+}
+
+fun buddyDrawable(piece: Piece, eink: Boolean): Int = if (eink) when (piece) {
+    Piece.WHITE_KING -> R.drawable.piece_buddy_eink_wk
+    Piece.WHITE_QUEEN -> R.drawable.piece_buddy_eink_wq
+    Piece.WHITE_ROOK -> R.drawable.piece_buddy_eink_wr
+    Piece.WHITE_BISHOP -> R.drawable.piece_buddy_eink_wb
+    Piece.WHITE_KNIGHT -> R.drawable.piece_buddy_eink_wn
+    Piece.BLACK_KING -> R.drawable.piece_buddy_eink_bk
+    Piece.BLACK_QUEEN -> R.drawable.piece_buddy_eink_bq
+    Piece.BLACK_ROOK -> R.drawable.piece_buddy_eink_br
+    Piece.BLACK_BISHOP -> R.drawable.piece_buddy_eink_bb
+    Piece.BLACK_KNIGHT -> R.drawable.piece_buddy_eink_bn
+    Piece.BLACK_PAWN -> R.drawable.piece_buddy_eink_bp
+    else -> R.drawable.piece_buddy_eink_wp
+} else when (piece) {
+    Piece.WHITE_KING -> R.drawable.piece_buddy_wk
+    Piece.WHITE_QUEEN -> R.drawable.piece_buddy_wq
+    Piece.WHITE_ROOK -> R.drawable.piece_buddy_wr
+    Piece.WHITE_BISHOP -> R.drawable.piece_buddy_wb
+    Piece.WHITE_KNIGHT -> R.drawable.piece_buddy_wn
+    Piece.BLACK_KING -> R.drawable.piece_buddy_bk
+    Piece.BLACK_QUEEN -> R.drawable.piece_buddy_bq
+    Piece.BLACK_ROOK -> R.drawable.piece_buddy_br
+    Piece.BLACK_BISHOP -> R.drawable.piece_buddy_bb
+    Piece.BLACK_KNIGHT -> R.drawable.piece_buddy_bn
+    Piece.BLACK_PAWN -> R.drawable.piece_buddy_bp
+    else -> R.drawable.piece_buddy_wp
+}
+
+/** The Chessnut picture of [piece]; also used inside the buddy art (pets, the thinking knight). */
 internal fun pieceDrawable(piece: Piece): Int = when (piece) {
     Piece.WHITE_KING -> R.drawable.piece_wk
     Piece.WHITE_QUEEN -> R.drawable.piece_wq

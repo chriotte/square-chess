@@ -151,15 +151,15 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
                     if(piece!=Piece.NONE) {
                         // On hatched squares a white halo keeps the piece outline apart from the lines.
                         if(hatched && !lightCell) Image(
-                            painter = painterResource(pieceDrawable(piece)),
+                            painter = piecePainter(piece),
                             contentDescription = null,
                             colorFilter = ColorFilter.tint(Color.White),
                             modifier = Modifier.fillMaxSize().padding(3.dp).then(turned(piece)).graphicsLayer(scaleX=1.14f,scaleY=1.14f)
                                 .alpha(if(dragFrom==square) 0.3f else 1f)
                         )
-                        // Chessnut uses simple silhouettes and contrasting internal lines.
+                        // Both sets use simple silhouettes and contrasting internal lines.
                         Image(
-                            painter = painterResource(pieceDrawable(piece)),
+                            painter = piecePainter(piece),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize().padding(3.dp).then(turned(piece)).alpha(if(dragFrom==square) 0.3f else 1f)
                         )
@@ -203,7 +203,7 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
         if(piece!=Piece.NONE) {
             val size=cellDp*1.2f
             val density=LocalDensity.current
-            Image(painterResource(pieceDrawable(piece)),null,Modifier.size(size).offset {
+            Image(piecePainter(piece),null,Modifier.size(size).offset {
                 val half=with(density) { size.toPx() }/2f
                 IntOffset((dragPosition.x-half).roundToInt(),(dragPosition.y-half).roundToInt())
             }.then(turned(piece)))

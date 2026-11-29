@@ -1,5 +1,9 @@
 package com.dataespresso.squarechess
 
+import androidx.compose.ui.draw.clip
+import com.github.bhlangonijr.chesslib.Piece
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,6 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.selection.selectable
 import androidx.annotation.StringRes
 
+/** The chess piece pictures. Buddies is shown only in the dev app while it is being tried out. */
+enum class PieceSet(@StringRes val label: Int) { CHESSNUT(R.string.pieces_classic), BUDDY(R.string.pieces_buddies) }
+
 enum class BoardTheme(@StringRes val label: Int, val light: Color, val dark: Color) {
     GREEN(R.string.theme_green, Color(0xFFF2E7CF), Color(0xFF526D62)),
     WALNUT(R.string.theme_walnut, Color(0xFFF0D9B5), Color(0xFFB58863)),
@@ -41,6 +48,8 @@ data class AppSettings(
     val coordinates: Boolean = true,
     val legalMoves: Boolean = true,
     val boardTheme: BoardTheme = BoardTheme.GREEN,
+    /** A device choice like the board colours: not synced. */
+    val pieceSet: PieceSet = PieceSet.CHESSNUT,
     val eink: Boolean = false,
     /** E-ink dark squares: grey instead of lines. Lines stay sharp in 1-bit fast refresh modes. */
     val einkGreySquares: Boolean = false,
@@ -64,6 +73,8 @@ data class AppSettings(
 fun AppSettings.wearable(earned: Set<Sticker>): Set<Sticker> = if (unlockAll) Sticker.entries.toSet() else earned
 
 /** The board's square colours: the world's own, or the chosen board colours in Classic. */
+/** The set the board uses: a release build always shows Chessnut, whatever a dev build saved on the device. */
+val AppSettings.shownPieceSet: PieceSet get() = if (BuildConfig.DEV_BUILD) pieceSet else PieceSet.CHESSNUT
 val AppSettings.lightSquare: Color get() = if (world == World.CLASSIC) boardTheme.light else world.light
 val AppSettings.darkSquare: Color get() = if (world == World.CLASSIC) boardTheme.dark else world.dark
 
@@ -76,6 +87,7 @@ class SettingsStore(context: Context) {
         coordinates = prefs.getBoolean("coordinates", true),
         legalMoves = prefs.getBoolean("legalMoves", true),
         boardTheme = BoardTheme.entries.firstOrNull { it.name == prefs.getString("boardTheme", null) } ?: BoardTheme.GREEN,
+        pieceSet = PieceSet.entries.firstOrNull { it.name == prefs.getString("pieceSet", null) } ?: PieceSet.CHESSNUT,
         eink = prefs.getBoolean("eink", isKnownEinkDevice()),
         einkGreySquares = prefs.getBoolean("einkGreySquares", false),
         faceToFace = prefs.getBoolean("faceToFace", true),
@@ -103,6 +115,7 @@ class SettingsStore(context: Context) {
             .putBoolean("coordinates", settings.coordinates)
             .putBoolean("legalMoves", settings.legalMoves)
             .putString("boardTheme", settings.boardTheme.name)
+            .putString("pieceSet", settings.pieceSet.name)
             .putBoolean("eink", settings.eink)
             .putBoolean("einkGreySquares", settings.einkGreySquares)
             .putBoolean("faceToFace", settings.faceToFace)
@@ -176,6 +189,15 @@ class SettingsStore(context: Context) {
                 }
             }
         }
+        // The Buddy pieces are tried out in the dev app first.
+        if (BuildConfig.DEV_BUILD) {
+            Text(stringResource(R.string.pieces_title), fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+            Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PieceSet.entries.forEach { set ->
+                    PieceSetSwatch(set, settings.pieceSet == set) { onChange(settings.copy(pieceSet = set)) }
+                }
+            }
+        }
         SettingSwitch(stringResource(R.string.face_to_face), stringResource(R.string.face_to_face_help), settings.faceToFace) { onChange(settings.copy(faceToFace = it)) }
         SettingSwitch(stringResource(R.string.spoken_moves_words), stringResource(R.string.spoken_moves_words_help), settings.spokenMovesInWords) { onChange(settings.copy(spokenMovesInWords = it)) }
         // Optional account and backups. Here in Settings, away from the Playroom screens children use.
@@ -209,6 +231,25 @@ class SettingsStore(context: Context) {
         confirmButton = { TextButton(onClick = { languageDialog = false }) { Text(stringResource(R.string.cancel)) } })
 }
 /** A 2 × 2 board sample; [dark] null shows the e-ink line pattern. */
+/** A piece set: its white knight and black king, with its name. */
+@Composable private fun PieceSetSwatch(set: PieceSet, selected: Boolean, onSelect: () -> Unit) {
+    val label = stringResource(set.label)
+    val description = label + if (selected) stringResource(R.string.selected_suffix) else ""
+    Column(Modifier.clickable(role = Role.RadioButton, onClick = onSelect).semantics { contentDescription = description }.padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(8.dp))
+            .padding(4.dp).clip(RoundedCornerShape(6.dp))
+            // A light square behind both sets, so dark pieces show on any theme.
+            .background(if (LocalPalette.current.eink) Color.White else BoardTheme.GREEN.light)) {
+            val eink = LocalPalette.current.eink
+            listOf(Piece.WHITE_KNIGHT, Piece.BLACK_KING).forEach {
+                Image(painterResource(pieceDrawable(it, set, eink)), null, Modifier.size(44.dp).padding(2.dp))
+            }
+        }
+        Text(label, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
 @Composable private fun BoardSwatch(label: String, selected: Boolean, light: Color, dark: Color?, onSelect: () -> Unit) {
     val description = stringResource(R.string.board_theme_description, label) +
         if (selected) stringResource(R.string.selected_suffix) else ""

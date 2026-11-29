@@ -37,6 +37,8 @@ android {
         applicationId = "com.dataespresso.squarechess"
         applicationIdSuffix = if (devBuild) ".dev" else null
         manifestPlaceholders["appLabel"] = if (devBuild) "Square Chess Dev" else "Square Chess"
+        // Features still being tried out (the Buddy pieces) show only in the dev app.
+        buildConfigField("boolean", "DEV_BUILD", devBuild.toString())
         minSdk = 26
         targetSdk = 36
         versionCode = 18

@@ -68,7 +68,7 @@ import kotlinx.coroutines.withContext
         "bug"->R.string.report_bug; "feature"->R.string.suggest_feature; "preview"->R.string.review_message
         "about"->R.string.about_title; "howto"->R.string.how_to_play; "privacy"->R.string.privacy_title; "info"->R.string.app_information
         "licences"->R.string.licences_title; "notices"->R.string.licence_notices
-        "gpl"->R.string.licence_gpl; "chesslib"->R.string.licence_chesslib; "art"->R.string.licence_art
+        "gpl"->R.string.licence_gpl; "chesslib"->R.string.licence_chesslib; "art"->R.string.licence_art; "buddyart"->R.string.licence_buddy_art
         else->R.string.help_title
     }
     Column(Modifier.pageWidth().padding(horizontal=16.dp)) {
@@ -126,9 +126,11 @@ import kotlinx.coroutines.withContext
                         HelpAction(R.string.licence_gpl) {page="gpl"}
                         HelpAction(R.string.licence_chesslib) {page="chesslib"}
                         HelpAction(R.string.licence_art) {page="art"}
+                        HelpAction(R.string.licence_buddy_art) {page="buddyart"}
                     }
-                    "notices","gpl","chesslib","art" -> {
-                        val path=when(page) { "gpl"->"licences/GPLv3.txt"; "chesslib"->"licences/Chesslib-Apache-2.0.txt"; "art"->"pieces/LICENSE.txt"; else->"licences/NOTICES.txt" }
+                    "notices","gpl","chesslib","art","buddyart" -> {
+                        val path=when(page) { "gpl"->"licences/GPLv3.txt"; "chesslib"->"licences/Chesslib-Apache-2.0.txt"; "art"->"pieces/LICENSE.txt"
+                            "buddyart"->"pieces/README.txt"; else->"licences/NOTICES.txt" }
                         val contents by produceState("",path) {
                             value=withContext(Dispatchers.IO) { context.assets.open(path).bufferedReader().use { it.readText() } }
                         }

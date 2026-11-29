@@ -259,4 +259,7 @@
     <string name="hair_grey">Grey</string>
     <string name="hair_pink">Pink</string>
     <string name="hair_blue">Blue</string>
+    <string name="pieces_title">Pieces</string>
+    <string name="pieces_classic">Classic</string>
+    <string name="pieces_buddies">Buddies</string>
 </resources>

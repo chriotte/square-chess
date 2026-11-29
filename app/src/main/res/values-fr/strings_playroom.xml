@@ -244,4 +244,7 @@
     <string name="hair_grey">Gris</string>
     <string name="hair_pink">Roses</string>
     <string name="hair_blue">Bleus</string>
+    <string name="pieces_title">Pièces</string>
+    <string name="pieces_classic">Classiques</string>
+    <string name="pieces_buddies">Compagnons</string>
 </resources>

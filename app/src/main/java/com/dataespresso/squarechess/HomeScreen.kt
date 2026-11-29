@@ -173,7 +173,7 @@ class HomeActions(
     val dark = palette.card.compositeOver(palette.background).luminance() < 0.3f
     val shown = if (dark && piece.pieceSide == com.github.bhlangonijr.chesslib.Side.BLACK && piece != Piece.BLACK_PAWN)
         Piece.make(com.github.bhlangonijr.chesslib.Side.WHITE, piece.pieceType) else piece
-    Image(painterResource(pieceDrawable(shown)), contentDescription = null, modifier = Modifier.size(size))
+    Image(piecePainter(shown), contentDescription = null, modifier = Modifier.size(size))
 }
 
 /** A puzzle piece outline round a small knight: the tactics trainer. */
