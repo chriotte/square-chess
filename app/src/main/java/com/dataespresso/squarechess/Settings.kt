@@ -74,7 +74,10 @@ fun AppSettings.wearable(earned: Set<Sticker>): Set<Sticker> = if (unlockAll) St
 
 /** The board's square colours: the world's own, or the chosen board colours in Classic. */
 /** The set the board uses: a release build always shows Chessnut, whatever a dev build saved on the device. */
-val AppSettings.shownPieceSet: PieceSet get() = if (BuildConfig.DEV_BUILD) pieceSet else PieceSet.CHESSNUT
+/** The Playroom (buddy, stickers) is shown: chosen, and the buddies' artwork is in this build. The saved
+ *  choice itself is kept as it is, so a synced account keeps it for the Play Store app. */
+val AppSettings.showPlayroom: Boolean get() = playful && BUDDY_ART
+val AppSettings.shownPieceSet: PieceSet get() = if (BuildConfig.DEV_BUILD && BUDDY_ART) pieceSet else PieceSet.CHESSNUT
 val AppSettings.lightSquare: Color get() = if (world == World.CLASSIC) boardTheme.light else world.light
 val AppSettings.darkSquare: Color get() = if (world == World.CLASSIC) boardTheme.dark else world.dark
 
@@ -164,7 +167,7 @@ class SettingsStore(context: Context) {
                 WorldSwatch(world, settings.world == world) { onChange(settings.copy(world = world)) }
             }
         }
-        SettingSwitch(stringResource(R.string.playful_title), stringResource(R.string.playful_help), settings.playful) { onChange(settings.copy(playful = it)) }
+        if (BUDDY_ART) SettingSwitch(stringResource(R.string.playful_title), stringResource(R.string.playful_help), settings.playful) { onChange(settings.copy(playful = it)) }
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.board_colours), fontSize = 16.sp)
         if (settings.eink) {
@@ -190,7 +193,7 @@ class SettingsStore(context: Context) {
             }
         }
         // The Buddy pieces are tried out in the dev app first.
-        if (BuildConfig.DEV_BUILD) {
+        if (BuildConfig.DEV_BUILD && BUDDY_ART) {
             Text(stringResource(R.string.pieces_title), fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
             Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PieceSet.entries.forEach { set ->

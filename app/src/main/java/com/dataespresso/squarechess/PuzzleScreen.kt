@@ -212,7 +212,7 @@ import androidx.compose.ui.unit.sp
                         append(" $tip")
                     },fontSize=14.sp)
                 }
-            } else if(prefs.playful) {
+            } else if(prefs.showPlayroom) {
                 val moment=when {
                     ui.hintShown -> BuddyMoment.HINT
                     ui.feedback==PuzzleFeedback.WRONG -> BuddyMoment.WRONG

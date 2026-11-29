@@ -8,7 +8,7 @@ Train your tactics with 10,000 offline puzzles. Work through a course of 27 shor
 
 Follow your progress with a puzzle rating and a game rating for games against the computer, with a 30-day chart and your accuracy for every theme.
 
-Turn on Playful extras for a more colourful game. Choose a world (Forest, Banana Jungle, Ocean or Space) and a buddy who cheers you on when you solve a puzzle and encourages you to try again after a mistake. Earn stickers for your first checkmate, puzzle streaks and wins, and unlock hats, swords, wands and pets to dress your buddy up. Playful extras are off by default, and e-ink mode stays calm black and white.
+Choose a world (Forest, Banana Jungle, Ocean or Space) to give the screens and the board their own colours. E-ink mode stays calm black and white.
 
 You can also:
 

@@ -38,7 +38,6 @@
     <string name="licence_gpl">Fairy-Stockfish · GNU GPL v3</string>
     <string name="licence_chesslib">Chesslib · Apache 2.0</string>
     <string name="licence_art">Chessnut pieces · Apache 2.0</string>
-    <string name="licence_buddy_art">Buddy pieces · GPL-3.0</string>
     <string name="app_information">App information</string>
     <string name="app_info_details">%1$s\nVersion %2$s\nDeveloper: Christopher Ottesen (DataEspresso)\nContact: %3$s</string>
     <string name="bug_what">What happened? (required)</string>

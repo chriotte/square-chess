@@ -51,7 +51,7 @@ class HomeActions(
     val onCard = if (drawn) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Two columns only when the second has something in it: the buddy or recent games.
-        val wide = maxWidth >= 900.dp && (settings.playful || recent.isNotEmpty())
+        val wide = maxWidth >= 900.dp && (settings.showPlayroom || recent.isNotEmpty())
         Column(Modifier.fillMaxHeight().widthIn(max = if (wide) 1100.dp else 640.dp).fillMaxWidth().padding(horizontal = 20.dp)) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -64,11 +64,11 @@ class HomeActions(
                 if (wide) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(14.dp)) { PlayColumn(game, settings, actions) }
                     Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        if (settings.playful) HomeBuddyCard(settings, earned, actions.onBuddy)
+                        if (settings.showPlayroom) HomeBuddyCard(settings, earned, actions.onBuddy)
                         RecentGamesList(recent, settings, onOpen = actions.onOpenGame, onAll = actions.onHistory)
                     }
                 } else {
-                    if (settings.playful) HomeBuddyCard(settings, earned, actions.onBuddy)
+                    if (settings.showPlayroom) HomeBuddyCard(settings, earned, actions.onBuddy)
                     PlayColumn(game, settings, actions)
                     RecentGamesRow(recent, settings, actions.onOpenGame, actions.onHistory)
                 }

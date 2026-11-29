@@ -1,8 +1,8 @@
 """Regenerate the Android piece PNGs from the SVG sources in app/src/main/assets/pieces.
 
 - chessnut/: the pinned, unmodified Chessnut pieces (piece_wk.png …)
-- buddy/: the Buddy pieces, original Square Chess artwork (piece_buddy_wk.png …)
-- buddy-eink/: the Buddy pieces in black and white for e-ink (piece_buddy_eink_wk.png …)
+- buddy/, buddy-eink/: the Buddy pieces (private artwork, not open source), rendered into the
+  private folder next to them when it is present (see app/build.gradle.kts, privateArt)
 
 Requires Python and CairoSVG (tested with CairoSVG 2.9.1).
 """
@@ -14,8 +14,12 @@ root = Path(__file__).resolve().parents[1]
 pieces = root / "app/src/main/assets/pieces"
 output = root / "app/src/main/res/drawable-nodpi"
 output.mkdir(parents=True, exist_ok=True)
-SETS = {"chessnut": "piece_{}", "buddy": "piece_buddy_{}", "buddy-eink": "piece_buddy_eink_{}"}
-for folder, pattern in SETS.items():
+private = root.parent.parent / "squarechess-web" / "private" / "android"
+SETS = {"chessnut": (pieces, output, "piece_{}")}
+if private.is_dir():
+    for folder, pattern in (("buddy", "piece_buddy_{}"), ("buddy-eink", "piece_buddy_eink_{}")):
+        SETS[folder] = (private / "assets/pieces", private / "res/drawable-nodpi", pattern)
+for folder, (pieces, output, pattern) in SETS.items():
     for side in "wb":
         for kind in "KQRBNP":
             name = side + kind

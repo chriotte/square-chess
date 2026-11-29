@@ -126,11 +126,11 @@ import kotlinx.coroutines.withContext
                         HelpAction(R.string.licence_gpl) {page="gpl"}
                         HelpAction(R.string.licence_chesslib) {page="chesslib"}
                         HelpAction(R.string.licence_art) {page="art"}
-                        HelpAction(R.string.licence_buddy_art) {page="buddyart"}
+                        if (BUDDY_ART) HelpAction(R.string.licence_buddy_art) {page="buddyart"}
                     }
                     "notices","gpl","chesslib","art","buddyart" -> {
                         val path=when(page) { "gpl"->"licences/GPLv3.txt"; "chesslib"->"licences/Chesslib-Apache-2.0.txt"; "art"->"pieces/LICENSE.txt"
-                            "buddyart"->"pieces/README.txt"; else->"licences/NOTICES.txt" }
+                            "buddyart"->"pieces/BUDDY-README.txt"; else->"licences/NOTICES.txt" }
                         val contents by produceState("",path) {
                             value=withContext(Dispatchers.IO) { context.assets.open(path).bufferedReader().use { it.readText() } }
                         }

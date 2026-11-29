@@ -1,7 +1,8 @@
 """Uploads the Square Chess store listing to Google Play.
 
-The text and images come from fastlane/metadata/android/en-US, the same files
-F-Droid reads, so both stores always show the same listing. Play uses en-GB.
+The text and images come from the private Play listing next to the buddies' artwork
+(squarechess-web/private/android/play-listing/en-US), or fastlane/metadata/android/en-US
+(the open source app's listing, which F-Droid reads) when that is not present. Play uses en-GB.
 The service-account key is read from ~/SquareChessSigning/play-service-account.json
 (or SQUARECHESS_PLAY_KEY) and is never stored in this repository.
 """
@@ -19,7 +20,10 @@ PACKAGE = "com.dataespresso.squarechess"
 HOLD = {"changesNotSentForReview": True} if os.environ.get("SQUARECHESS_PLAY_HOLD") == "1" else {}
 LANG = "en-GB"
 KEY = os.environ.get("SQUARECHESS_PLAY_KEY", str(Path.home() / "SquareChessSigning" / "play-service-account.json"))
-META = Path(__file__).resolve().parents[2] / "fastlane" / "metadata" / "android" / "en-US"
+# The Play Store app has the buddies, so its listing (text and screenshots) is the private copy next to
+# the buddies' artwork; fastlane/ is the open source app's listing, which F-Droid reads.
+_PRIVATE = Path(__file__).resolve().parents[2].parent.parent / "squarechess-web" / "private" / "android" / "play-listing" / "en-US"
+META = _PRIVATE if _PRIVATE.is_dir() else Path(__file__).resolve().parents[2] / "fastlane" / "metadata" / "android" / "en-US"
 
 def text(name):
     return (META / name).read_text(encoding="utf-8").strip()

@@ -137,8 +137,8 @@ class MainActivity: ComponentActivity() {
                 // A game counts when it ends, so the games are not replayed after every move.
                 var earned by remember { mutableStateOf<Set<Sticker>>(emptySet()) }
                 val finishedKey=remember(allGames) { allGames.filter { it.result!="*" }.map { it.id to it.updated } }
-                LaunchedEffect(finishedKey,puzzleUi.totals,settings.playful) {
-                    if(!settings.playful) return@LaunchedEffect
+                LaunchedEffect(finishedKey,puzzleUi.totals,settings.showPlayroom) {
+                    if(!settings.showPlayroom) return@LaunchedEffect
                     earned=withContext(Dispatchers.Default) {
                         val progress=appChessDatabase(this@MainActivity).puzzleProgress().all()
                         // The pack is read only once Puzzles has been opened; until then the two theme stickers wait.
@@ -319,7 +319,7 @@ class MainActivity: ComponentActivity() {
                                     // For e-ink devices with the navigation bar hidden; a game is already saved on Home.
                                     TextButton(onClick={finish()}) { Text(stringResource(R.string.close_app)) }
                                 }
-                                if(settings.playful) HomeBuddyCard(settings,earned) { screen="buddy" }
+                                if(settings.showPlayroom) HomeBuddyCard(settings,earned) { screen="buddy" }
                                 if(s.game!=null) Button(
                                     onClick={ flip=defaultFlipFor(s.game); reviewPly=null; screen="game"; vm.foreground() },
                                     modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
@@ -494,11 +494,11 @@ class MainActivity: ComponentActivity() {
                                     val capturesBelow=!capturesInGutters && spareBelow-(if(reviewPly!=null && barBelow) REVIEW_BAR_HEIGHT else 0.dp)-
                                         (if(stripBelow) MOVE_STRIP_HEIGHT else 0.dp)>=CAPTURED_ROW_HEIGHT*2
                                     // Large screens: a move list beside the board (wide) or in the room below it (tall).
-                                    val panelBeside=gutter>=MOVE_PANEL_GUTTER_MIN && !(prefs.playful && s.game?.mode==GameMode.COMPUTER.name &&
+                                    val panelBeside=gutter>=MOVE_PANEL_GUTTER_MIN && !(prefs.showPlayroom && s.game?.mode==GameMode.COMPUTER.name &&
                                         reviewPly==null && gutter>=BUDDY_GAME_GUTTER_MIN && side>=BUDDY_GAME_SIDE_MIN)
                                     // The buddy (computer games, Playful extras) only takes what is left after the
                                     // rows above: beside the board on wide screens, below it on tall ones, else nowhere.
-                                    val buddyOn=prefs.playful && s.game?.mode==GameMode.COMPUTER.name && reviewPly==null
+                                    val buddyOn=prefs.showPlayroom && s.game?.mode==GameMode.COMPUTER.name && reviewPly==null
                                     val buddyLeft=spareBelow-(if(reviewPly!=null && barBelow) REVIEW_BAR_HEIGHT else 0.dp)-
                                         (if(stripBelow) MOVE_STRIP_HEIGHT else 0.dp)-(if(capturesBelow) CAPTURED_ROW_HEIGHT*2 else 0.dp)
                                     val buddyBeside=buddyOn && gutter>=BUDDY_GAME_GUTTER_MIN && side>=BUDDY_GAME_SIDE_MIN
@@ -757,7 +757,7 @@ class MainActivity: ComponentActivity() {
                                     else stringResource(R.string.rating_game_unrated)
                                 Text(line,modifier=Modifier.padding(top=4.dp).semantics { contentDescription=line.replace('−','-') })
                             }
-                            if(settings.playful) {
+                            if(settings.showPlayroom) {
                                 val game=s.game
                                 val playerWon=event.result!="1/2-1/2" && (game?.mode!=GameMode.COMPUTER.name || ((event.result=="1-0")==game.humanWhite))
                                 val fresh=(earned-settings.seenStickers).sortedBy { it.ordinal }.take(3)
@@ -1156,33 +1156,6 @@ fun pieceDrawable(piece: Piece, set: PieceSet, eink: Boolean): Int = when (set) 
     PieceSet.BUDDY -> buddyDrawable(piece, eink)
 }
 
-fun buddyDrawable(piece: Piece, eink: Boolean): Int = if (eink) when (piece) {
-    Piece.WHITE_KING -> R.drawable.piece_buddy_eink_wk
-    Piece.WHITE_QUEEN -> R.drawable.piece_buddy_eink_wq
-    Piece.WHITE_ROOK -> R.drawable.piece_buddy_eink_wr
-    Piece.WHITE_BISHOP -> R.drawable.piece_buddy_eink_wb
-    Piece.WHITE_KNIGHT -> R.drawable.piece_buddy_eink_wn
-    Piece.BLACK_KING -> R.drawable.piece_buddy_eink_bk
-    Piece.BLACK_QUEEN -> R.drawable.piece_buddy_eink_bq
-    Piece.BLACK_ROOK -> R.drawable.piece_buddy_eink_br
-    Piece.BLACK_BISHOP -> R.drawable.piece_buddy_eink_bb
-    Piece.BLACK_KNIGHT -> R.drawable.piece_buddy_eink_bn
-    Piece.BLACK_PAWN -> R.drawable.piece_buddy_eink_bp
-    else -> R.drawable.piece_buddy_eink_wp
-} else when (piece) {
-    Piece.WHITE_KING -> R.drawable.piece_buddy_wk
-    Piece.WHITE_QUEEN -> R.drawable.piece_buddy_wq
-    Piece.WHITE_ROOK -> R.drawable.piece_buddy_wr
-    Piece.WHITE_BISHOP -> R.drawable.piece_buddy_wb
-    Piece.WHITE_KNIGHT -> R.drawable.piece_buddy_wn
-    Piece.BLACK_KING -> R.drawable.piece_buddy_bk
-    Piece.BLACK_QUEEN -> R.drawable.piece_buddy_bq
-    Piece.BLACK_ROOK -> R.drawable.piece_buddy_br
-    Piece.BLACK_BISHOP -> R.drawable.piece_buddy_bb
-    Piece.BLACK_KNIGHT -> R.drawable.piece_buddy_bn
-    Piece.BLACK_PAWN -> R.drawable.piece_buddy_bp
-    else -> R.drawable.piece_buddy_wp
-}
 
 /** The Chessnut picture of [piece]; also used inside the buddy art (pets, the thinking knight). */
 internal fun pieceDrawable(piece: Piece): Int = when (piece) {

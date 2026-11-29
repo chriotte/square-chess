@@ -8,7 +8,7 @@ Optional colour and play for Square Chess. With the Classic world and Playful ex
 |---|---|---|
 | Recent games on Home | Always on, below the menu | `RecentGamesList` in `PlayroomUi.kt` |
 | Worlds: Forest, Banana Jungle, Ocean, Space | Settings → World | `World` (`Playroom.kt`), palettes in `Palette.kt`, drawings in `WorldArt.kt` |
-| Buddy and stickers | Settings → Playful extras | `Buddy`, `Item`, `Sticker` (`Playroom.kt`), figure in `BuddyArt.kt`, rules in `Stickers.kt`, game remarks in `GameBuddy.kt` |
+| Buddy and stickers | Settings → Playful extras | `Buddy`, `Item`, `Sticker` (`Playroom.kt`), figure in `BuddyArt.kt` (private; see below), rules in `Stickers.kt`, game remarks in `GameBuddy.kt` |
 
 ## Rules
 
@@ -20,13 +20,12 @@ Optional colour and play for Square Chess. With the Classic world and Playful ex
 - **Gentle motion, no nagging.** The buddy breathes, waves, jumps, cries and throws pancakes in short bursts: about six seconds after each change (a new line, pose or outfit) or a tap, then it settles and the screen stops redrawing. It holds still in e-ink mode and when the phone's animations are off. No streaks, no notifications. Losing never takes a sticker away.
 - **Locked items explain themselves.** Tapping one shows its sticker and how to earn it under the chips. Unlock all items lets every item be worn; stickers are still earned by playing.
 - **Stickers are worked out, not stored.** `earnedStickers` replays saved games and reads puzzle progress, so turning Playful extras on later gives credit for earlier games. Only the outfit, the chosen buddy and the stickers already announced are saved, with the other settings.
-- **Drawn in code.** Worlds and buddies are shapes, so the APK carries no pictures and stays reproducible for F-Droid.
+- **Drawn in code.** Worlds and buddies are shapes, so the APK carries no pictures and stays reproducible for F-Droid (the open source build, which has no buddies).
 
-## Characters
+## The buddies' artwork
 
-Little Robot, the girl, the princess and the monkey follow Square Home's characters; the boy wears Magnus's outfit from the Pancakeverse stories (crown with red and cyan gems, red cape, blue suit with a gold pancake emblem). Sloth and Bob come from the same stories. Every character has to make sense without the stories: its name and first line say who it is ("My name is Sloth, and I'm a monkey").
+The buddies (their drawings, names, introductions and lines) and the Buddy pieces are not open source. They are kept in a private repository and built into the Play Store app only; `app/build.gradle.kts` adds them when the folder is present (`privateArt`, or `-PopenSource=true` to leave them out). Without them the app builds from `app/src/publicArt`: `BUDDY_ART` is false, the Playful extras switch and the Buddy pieces are hidden, and the saved Playroom choices are kept and synced unchanged. Worlds, stickers and the rest of the Playroom code stay in this repository.
 
-The drawings follow the Playroom mockup and are not shared with Square Home yet. Sharing them would mean moving the new characters and outfits into Square Home's character package first.
 
 ## In games against the computer
 

@@ -20,6 +20,16 @@ val signingFile = file(providers.gradleProperty("signingProperties").orNull
     ?: System.getenv("SQUARECHESS_SIGNING")
     ?: "${System.getProperty("user.home")}/SquareChessSigning/keystore.properties")
 val signing = Properties().apply { if (signingFile.exists()) signingFile.inputStream().use { load(it) } }
+// The buddies' artwork (the characters, their lines and the Buddy pieces) is not open source. It
+// lives in a private repository and goes into the Play Store app only. Without it (F-Droid, GitHub
+// releases, anyone building this repository) the app builds from src/publicArt: no Playroom.
+// -PopenSource=true builds the open source app even where the artwork is present (GitHub releases,
+// so that F-Droid's own build matches them).
+val privateArt = file(providers.gradleProperty("privateArt").orNull
+    ?: System.getenv("SQUARECHESS_PRIVATE_ART")
+    ?: "${rootDir}/../../squarechess-web/private/android")
+val buddyArt = providers.gradleProperty("openSource").orNull != "true" && privateArt.isDirectory
+logger.lifecycle(if (buddyArt) "Square Chess: with the buddies' artwork ($privateArt)" else "Square Chess: open source build (no buddies' artwork)")
 android {
     namespace = "com.dataespresso.squarechess"
     testBuildType = if (r8Test) "release" else "debug"
@@ -37,7 +47,7 @@ android {
         applicationId = "com.dataespresso.squarechess"
         applicationIdSuffix = if (devBuild) ".dev" else null
         manifestPlaceholders["appLabel"] = if (devBuild) "Square Chess Dev" else "Square Chess"
-        // Features still being tried out (the Buddy pieces) show only in the dev app.
+        // Features still being tried out (the Buddy pieces) show only in the dev app (with the buddies' artwork).
         buildConfigField("boolean", "DEV_BUILD", devBuild.toString())
         minSdk = 26
         targetSdk = 36
@@ -79,6 +89,13 @@ android {
     dependenciesInfo { includeInApk = false; includeInBundle = true }
     testOptions { unitTests.isReturnDefaultValues = true }
     if (r8Test) sourceSets.getByName("androidTest").java.setSrcDirs(listOf("src/r8Test/java"))
+    sourceSets.getByName("main") {
+        if (buddyArt) {
+            java.srcDir(privateArt.resolve("java")); res.srcDir(privateArt.resolve("res")); assets.srcDir(privateArt.resolve("assets"))
+        } else {
+            java.srcDir("src/publicArt/java"); res.srcDir("src/publicArt/res")
+        }
+    }
 }
 dependencies {
     implementation(project(":chesslib"))

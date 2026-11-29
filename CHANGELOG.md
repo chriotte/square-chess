@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The buddies are Square Chess's own characters and their artwork is no longer open source: Playful extras (the buddy and stickers) are in the Play Store app only. Builds from the source code, including F-Droid and GitHub releases, keep the worlds and everything else. A synced account keeps its buddy and stickers.
+
 ## 1.7.1
 - Large tablets (about 9 inches and up, including 10-inch e-ink readers): text, buttons and tiles are larger, so the app suits the screen instead of looking like a stretched phone layout. The board still fills the space it has.
 - The moves show as a list beside the board in landscape, or below it when there is room, instead of one scrolling line. Captured pieces share the other side.
