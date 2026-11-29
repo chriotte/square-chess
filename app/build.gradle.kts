@@ -52,8 +52,8 @@ android {
         buildConfigField("boolean", "DEV_BUILD", devBuild.toString())
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.7.1"
+        versionCode = 19
+        versionName = "1.7.2"
         testInstrumentationRunner = if (r8Test) "com.dataespresso.squarechess.smoke.R8SmokeRunner"
             else "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
@@ -131,9 +131,10 @@ val forbiddenDependencyGroups = listOf(
 val allowedPermissions = setOf(
     // Added by AndroidX core for its own receivers; it grants nothing to other apps.
     "com.dataespresso.squarechess.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-    // Optional Settings → Sign in to sync with squarechess.org (SyncApi.kt). The app makes no
-    // connection until the player signs in; there are no ads, analytics or other network use.
-    "android.permission.INTERNET"
+    // Play Store app only: optional Settings → Sign in to sync with squarechess.org (SyncApi.kt). The
+    // app makes no connection until the player signs in; there are no ads, analytics or other network
+    // use. The open source build is offline and must not have it.
+    *(if (buddyArt) arrayOf("android.permission.INTERNET") else emptyArray())
 )
 tasks.register("verifyReleasePolicy") {
     group = "verification"
