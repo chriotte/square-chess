@@ -6,6 +6,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Assert.*
 import org.junit.Test
 import java.net.ServerSocket
@@ -155,6 +157,9 @@ class SyncEngineTest {
 }
 
 class SyncManagerTest {
+    // The open source build is offline (Edition.kt): these run in the Play Store build.
+    @Before fun onlineEditionOnly() = assumeTrue(ONLINE)
+
     private val server = FakeSyncServer()
     private val prefs = MemoryPrefs()
     private val account = AccountStore(prefs)

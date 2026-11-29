@@ -37,9 +37,13 @@ import java.util.Date
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.sync_settings_row), fontSize = 16.sp)
-            Text(if (account.signedIn) stringResource(R.string.sync_signed_in_as, account.username.orEmpty())
-                else stringResource(R.string.sync_settings_row_help), fontSize = 12.sp, color = LocalPalette.current.muted)
+            // The offline edition (no sign-in) keeps only the backups here.
+            Text(stringResource(if (ONLINE) R.string.sync_settings_row else R.string.backup_title), fontSize = 16.sp)
+            Text(when {
+                !ONLINE -> stringResource(R.string.backup_help)
+                account.signedIn -> stringResource(R.string.sync_signed_in_as, account.username.orEmpty())
+                else -> stringResource(R.string.sync_settings_row_help)
+            }, fontSize = 12.sp, color = LocalPalette.current.muted)
         }
         Text("›", fontSize = 24.sp)
     }
@@ -107,46 +111,48 @@ interface BackupFiles {
 
     Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = onExit) { Text("‹ " + stringResource(R.string.help_back)) }
-        Text(stringResource(R.string.sync_title), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
-        val status = when {
-            account.deleted -> stringResource(R.string.sync_deleted)
-            account.problem != null -> stringResource(account.problem.text())
-            account.status == SyncStatus.SYNCING -> stringResource(R.string.sync_running)
-            else -> null
-        }
-        if (status != null) Text(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        if (account.signedIn) {
-            Text(stringResource(R.string.sync_signed_in_as, account.username.orEmpty()), fontSize = 18.sp)
-            Text(if (account.lastSync > 0) stringResource(R.string.sync_last,
-                    DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(account.lastSync)))
-                else stringResource(R.string.sync_never), color = LocalPalette.current.muted)
-            AccountButton(R.string.sync_now, enabled = account.status != SyncStatus.SYNCING) { sync.syncNow() }
-            // A club account is often on a shared club device: signing out offers to remove its data.
-            AccountButton(R.string.sync_sign_out) { if (account.managed) confirmClubSignOut = true else sync.signOut() }
-            Text(stringResource(R.string.sync_sign_out_help), fontSize = 12.sp, color = LocalPalette.current.muted)
-            HorizontalDivider()
-            if (account.managed) {
-                // Set up by a club: the password, email and deletion belong to whoever set it up.
-                Text(stringResource(R.string.web_managed_note))
+        Text(stringResource(if (ONLINE) R.string.sync_title else R.string.backup_title), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
+        if (ONLINE) {
+            val status = when {
+                account.deleted -> stringResource(R.string.sync_deleted)
+                account.problem != null -> stringResource(account.problem.text())
+                account.status == SyncStatus.SYNCING -> stringResource(R.string.sync_running)
+                else -> null
+            }
+            if (status != null) Text(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            if (account.signedIn) {
+                Text(stringResource(R.string.sync_signed_in_as, account.username.orEmpty()), fontSize = 18.sp)
+                Text(if (account.lastSync > 0) stringResource(R.string.sync_last,
+                        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(account.lastSync)))
+                    else stringResource(R.string.sync_never), color = LocalPalette.current.muted)
+                AccountButton(R.string.sync_now, enabled = account.status != SyncStatus.SYNCING) { sync.syncNow() }
+                // A club account is often on a shared club device: signing out offers to remove its data.
+                AccountButton(R.string.sync_sign_out) { if (account.managed) confirmClubSignOut = true else sync.signOut() }
+                Text(stringResource(R.string.sync_sign_out_help), fontSize = 12.sp, color = LocalPalette.current.muted)
+                HorizontalDivider()
+                if (account.managed) {
+                    // Set up by a club: the password, email and deletion belong to whoever set it up.
+                    Text(stringResource(R.string.web_managed_note))
+                } else {
+                    Text(stringResource(R.string.sync_delete), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+                    Text(stringResource(R.string.sync_delete_help), fontSize = 12.sp, color = LocalPalette.current.muted)
+                    AccountButton(R.string.sync_delete_open) { sync.clearProblem(); password = ""; confirmDelete = true }
+                }
             } else {
-                Text(stringResource(R.string.sync_delete), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
-                Text(stringResource(R.string.sync_delete_help), fontSize = 12.sp, color = LocalPalette.current.muted)
-                AccountButton(R.string.sync_delete_open) { sync.clearProblem(); password = ""; confirmDelete = true }
+                Text(stringResource(R.string.sync_intro))
+                if (account.status == SyncStatus.SIGNING_IN) {
+                    Text(stringResource(R.string.sync_signing_in))
+                    AccountButton(R.string.cancel) { sync.clearProblem(); sync.signOut() }
+                }
+                AccountButton(R.string.sync_sign_in, primary = true) {
+                    val url = sync.startSignIn()
+                    if (!open(url)) sync.browserMissing()
+                }
+                Text(stringResource(R.string.sync_what_is_sent), fontSize = 12.sp, color = LocalPalette.current.muted)
             }
-        } else {
-            Text(stringResource(R.string.sync_intro))
-            if (account.status == SyncStatus.SIGNING_IN) {
-                Text(stringResource(R.string.sync_signing_in))
-                AccountButton(R.string.cancel) { sync.clearProblem(); sync.signOut() }
-            }
-            AccountButton(R.string.sync_sign_in, primary = true) {
-                val url = sync.startSignIn()
-                if (!open(url)) sync.browserMissing()
-            }
-            Text(stringResource(R.string.sync_what_is_sent), fontSize = 12.sp, color = LocalPalette.current.muted)
+            HorizontalDivider()
+            Text(stringResource(R.string.backup_title), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
         }
-        HorizontalDivider()
-        Text(stringResource(R.string.backup_title), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.backup_help), fontSize = 12.sp, color = LocalPalette.current.muted)
         AccountButton(R.string.backup_save) { saver.launch(Backup.fileName()) }
         AccountButton(R.string.backup_restore) { opener.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }

@@ -19,9 +19,12 @@ One-time setup (done): repository Settings → Environments → `production-rele
 
 ## 3. Google Play
 
-1. `./gradlew bundleRelease` (signed with the upload key).
+1. `./gradlew bundleRelease` (signed with the upload key). The Play Store app includes the private buddies'
+   artwork and sign-in, so the private folder must be present (the build's first line says "with the
+   buddies' artwork"); the GitHub release is built in CI without it, as the open source edition.
 2. `python scripts/play/play_upload.py app/build/outputs/bundle/release/app-release.aab internal "<notes>"`, test on a phone, then promote in Play Console or with `production` as the track.
-3. Listing changes: edit `fastlane/metadata/android/en-US/` and run `python scripts/play/play_listing.py`.
+3. Listing changes: the Play listing is the private copy (`play-listing/en-US` in the private folder);
+   edit it and run `python scripts/play/play_listing.py`. `fastlane/metadata/` is the F-Droid listing.
 
 ## 4. F-Droid (after the repository is public)
 

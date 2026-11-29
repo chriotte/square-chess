@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Builds from the source code (F-Droid, GitHub releases) are offline only: no sign-in or sync, and no Internet permission. Backups to a file still work. Sign-in and sync stay in the Play Store app.
 - The buddies are Square Chess's own characters and their artwork is no longer open source: Playful extras (the buddy and stickers) are in the Play Store app only. Builds from the source code, including F-Droid and GitHub releases, keep the worlds and everything else. A synced account keeps its buddy and stickers.
 
 ## 1.7.1

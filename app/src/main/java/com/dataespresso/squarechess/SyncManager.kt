@@ -300,7 +300,7 @@ class SyncManager internal constructor(
     }
 
     private suspend fun syncLocked(first: Boolean = false) {
-        if (!account.signedIn) return
+        if (!ONLINE || !account.signedIn) return
         _state.value = _state.value.copy(status = SyncStatus.SYNCING, problem = null)
         try {
             // The club can change "Unlock all items" (and an account's status) at any time.

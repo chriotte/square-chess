@@ -28,7 +28,7 @@ Square Chess makes the chessboard as large as possible and fits the interface ar
 - **Square & compact screens** — designed around unusual screen shapes instead of assuming a tall phone.
 - **E-ink displays** — dedicated black-and-white mode with hatched squares, shape-based highlights and no animations.
 - **Physical keyboards** — play by typing moves such as `e4`, `Nf3`, `O-O` or `e2e4`.
-- **Offline & private** — no ads, no analytics, and no account needed. Sign-in to sync is optional.
+- **Offline & private** — no ads, no analytics, and no account needed. Builds from this repository (F-Droid, GitHub releases) have no Internet permission at all.
 
 It also works normally on conventional Android phones and tablets.
 
@@ -58,9 +58,9 @@ Everything runs locally on your device, and the app works fully offline.
 
 **No ads. No analytics. No account needed.**
 
-You can sign in to an optional squarechess.org account to sync games, puzzles and ratings between devices. The app uses the Internet permission only for that, and only after you sign in. Without an account, your games and settings stay on your device, and you can still save everything to a backup file.
+Builds from this repository, including F-Droid and GitHub releases, are offline only: they have no Internet permission, and your games and settings stay on your device. You can save everything to a backup file. The Play Store app can also sign in to an optional squarechess.org account to sync games, puzzles and ratings between devices; it uses the Internet permission only for that, and only after you sign in.
 
-See the [privacy policy](PRIVACY_POLICY.md) (also at [squarechess.org/privacy](https://squarechess.org/privacy)). The squarechess.org server is free software too: [chriotte/squarechess.org](https://github.com/chriotte/squarechess.org) (AGPL-3.0).
+See the [privacy policy](PRIVACY_POLICY.md) (also at [squarechess.org/privacy](https://squarechess.org/privacy)).
 
 ## Installation
 

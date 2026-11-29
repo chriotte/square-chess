@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The open source build is offline only (Edition.kt: ONLINE = false): no internet permission and no
+     sign-in return screen. Merged over app/src/main/AndroidManifest.xml by app/build.gradle.kts. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <application>
+        <activity android:name=".SignInRedirectActivity" tools:node="remove" />
+    </application>
+</manifest>

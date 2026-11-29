@@ -25,6 +25,6 @@ Everything runs locally on your device, and the app works fully offline.
 
 No ads. No analytics. No account needed.
 
-If you want your games, puzzles and ratings on more than one device, you can sign in to an optional squarechess.org account to sync them. The app uses the Internet only for this, and only after you sign in. On squarechess.org you can also join a chess club's group with a code; its coach then sees your ratings and puzzle progress, not your moves. Without an account, your games and settings stay on your device. You can also save everything to a backup file.
+This version is offline only: it has no Internet permission, and your games and settings stay on your device. You can save everything to a backup file.
 
 Square Chess works on conventional Android phones and tablets too, but is designed especially for devices where standard chess apps do not make the best use of the screen or hardware.

@@ -22,14 +22,15 @@ val signingFile = file(providers.gradleProperty("signingProperties").orNull
 val signing = Properties().apply { if (signingFile.exists()) signingFile.inputStream().use { load(it) } }
 // The buddies' artwork (the characters, their lines and the Buddy pieces) is not open source. It
 // lives in a private repository and goes into the Play Store app only. Without it (F-Droid, GitHub
-// releases, anyone building this repository) the app builds from src/publicArt: no Playroom.
+// releases, anyone building this repository) the app builds from src/publicArt: no Playroom, and
+// offline only (no sign-in, no internet permission). See Edition.kt in each.
 // -PopenSource=true builds the open source app even where the artwork is present (GitHub releases,
 // so that F-Droid's own build matches them).
 val privateArt = file(providers.gradleProperty("privateArt").orNull
     ?: System.getenv("SQUARECHESS_PRIVATE_ART")
     ?: "${rootDir}/../../squarechess-web/private/android")
 val buddyArt = providers.gradleProperty("openSource").orNull != "true" && privateArt.isDirectory
-logger.lifecycle(if (buddyArt) "Square Chess: with the buddies' artwork ($privateArt)" else "Square Chess: open source build (no buddies' artwork)")
+logger.lifecycle(if (buddyArt) "Square Chess: with the buddies' artwork ($privateArt)" else "Square Chess: open source build (no buddies' artwork, offline)")
 android {
     namespace = "com.dataespresso.squarechess"
     testBuildType = if (r8Test) "release" else "debug"
@@ -96,6 +97,9 @@ android {
             java.srcDir("src/publicArt/java"); res.srcDir("src/publicArt/res")
         }
     }
+    // The open source build is also offline only: its manifest removes the internet permission and the
+    // sign-in screen (a build type's manifest is merged over main's).
+    if (!buddyArt) listOf("debug", "release").forEach { sourceSets.getByName(it).manifest.srcFile("src/publicArt/AndroidManifest.xml") }
 }
 dependencies {
     implementation(project(":chesslib"))

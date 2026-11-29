@@ -36,8 +36,10 @@ The first version with all fixes is 1.0.7; 1.0.6 is reproducible only with JDK 1
 is sent until the player signs in. F-Droid picks up the `v1.7.0` tag by itself
 (`AutoUpdateMode: Version`), so no merge request is needed for the version.
 
-- **Anti-feature `NonFreeNet`:** F-Droid adds it to apps that rely on a network service whose code
-  is not free software. The squarechess.org server is free software: its code is public at
-  https://github.com/chriotte/squarechess.org under AGPL-3.0-or-later (published 28 November 2026),
-  so the app should not need the label. If a reviewer asks, point them to that repository.
+- **No `NonFreeNet`:** since 29 November 2026 the open source build (what F-Droid builds) is offline
+  only: `src/publicArt` removes the Internet permission and sign-in, so it uses no network service.
+  The squarechess.org server is no longer open source; sign-in and sync are in the Play Store app only.
+- **Two builds per release:** the GitHub release APK must be the open source build
+  (`./gradlew -PopenSource=true assembleRelease`, or a clean clone without the private folder) so that
+  F-Droid's build matches it. The Play Store bundle is built with the private folder present.
 - The changelog (`fastlane/.../changelogs/17.txt`) names the new permission and why.
