@@ -18,15 +18,23 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.random.Random
 
-enum class PuzzleMode { TRAINING, QUICK, REVIEW, THEME, COURSE, REPEAT }
+enum class PuzzleMode { TRAINING, QUICK, REVIEW, THEME, COURSE, REPEAT, DAILY;
+    /** Only Rated puzzles (Continue training and its five-puzzle set) change the rating; everything else is practice. */
+    val rated: Boolean get() = this==TRAINING || this==QUICK
+}
 enum class PuzzleFeedback { NONE, CORRECT, WRONG, SOLVED }
 /** Why the landing screen shows a note instead of a puzzle. */
 enum class PuzzleNote { NONE, NO_REVIEW_DUE, REVIEW_DONE, NO_PUZZLE, PACK_MISSING }
 /** The page shown when no puzzle is on the board. */
-enum class PuzzleView { HOME, COURSE, PROGRESS, REPEAT }
+enum class PuzzleView { HOME, COURSE, PROGRESS, REPEAT, PRACTICE, RATED }
 
-/** What a finished puzzle did to the puzzle rating: [change] is null when it was not the first attempt. */
-data class PuzzleRated(val puzzleId: String, val change: Int?)
+/** What a finished puzzle did to the puzzle rating: [change] is null when it was not rated; [practice]: practice, not rated. */
+data class PuzzleRated(val puzzleId: String, val change: Int?, val practice: Boolean = false)
+/** A row of the Practise again list or of the recent puzzles: what the puzzle is and how it stands. */
+data class PuzzleRow(val id: String, val rating: Int, val tag: String?, val record: PuzzleProgress)
+/** Where a finished puzzle stands on Practise again. */
+data class PracticeNote(val puzzleId: String, val result: AttemptResult, val retry: Boolean, val wasOn: Boolean, val on: Boolean,
+                        val cleared: Boolean, val counted: Boolean, val step: Int?, val due: Long?, val saved: Boolean = false, val removed: Boolean = false)
 
 /** A finished pass through a chapter: the chapter and how each puzzle of this pass went. */
 data class ChapterDone(val chapterId: String, val round: List<AttemptResult>)
@@ -88,6 +96,26 @@ data class PuzzleUi(
     /** "Show me": the board shows the wrong move and the reply, and takes no moves. */
     val preview: Boolean = false,
     val rated: PuzzleRated? = null,
+    /** "Try again": the puzzle being tried again (practice, never moves it on the list). */
+    val retry: String? = null,
+    /** "Show the solution": the board steps through the line and takes no moves. */
+    val solution: Boolean = false,
+    val practiceNote: PracticeNote? = null,
+    /** Practise again: one chosen puzzle, or also the ones not ready yet, and those shown this sitting. */
+    val only: List<String>? = null,
+    val anyway: Boolean = false,
+    val shown: List<String> = emptyList(),
+    val difficulty: PuzzleDifficulty = PuzzleDifficulty.NORMAL,
+    val fiveThenStop: Boolean = false,
+    /** The number can be hidden (club accounts: hidden unless shown); Rated puzzles still count. */
+    val showRating: Boolean = true,
+    /** The puzzle of the day, and whether it was solved today. */
+    val daily: String? = null,
+    val dailyDone: Boolean = false,
+    /** Practise again (ready first) and the last puzzles tried, newest first. */
+    val practiceReady: List<PuzzleRow> = emptyList(),
+    val practiceLater: List<PuzzleRow> = emptyList(),
+    val recentRows: List<PuzzleRow> = emptyList(),
     val gameRating: GameRating = GameRating(),
     val ratingDays: RatingDays = emptyMap(),
 ) {
@@ -101,7 +129,9 @@ data class PuzzleUi(
 
 /** The notation draft's key: a typed move belongs to one puzzle position. */
 fun PuzzleUi.entryKey(): String? = session?.let { "puzzle:${it.puzzle.id}:${it.ply}" }
-fun PuzzleUi.canEnterMove(): Boolean = session?.state==PuzzleState.SOLVING && !preview
+fun PuzzleUi.canEnterMove(): Boolean = session?.state==PuzzleState.SOLVING && !preview && !solution
+/** The puzzle of the day for [today]. */
+fun PuzzleUi.dailyId(pool: List<Puzzle>): String? = dailyPuzzle(pool,today.toString())?.id
 
 /**
  * Offline puzzle training. Puzzles come from the bundled pack and are judged by their scripted
@@ -147,6 +177,8 @@ class PuzzleViewModel internal constructor(
             progress=db.puzzleProgress().all().associateBy { it.puzzleId }
             val course=buildCourse(puzzles)
             state.value=state.value.copy(loading=false,level=training.puzzleRating,puzzleCount=puzzles.size,
+                difficulty=prefs.getString(DIFFICULTY_KEY,null)?.let { runCatching { PuzzleDifficulty.valueOf(it) }.getOrNull() } ?: PuzzleDifficulty.NORMAL,
+                fiveThenStop=prefs.getBoolean(FIVE_KEY,false),showRating=showRatingDefault(),
                 note=if(puzzles.isEmpty()) PuzzleNote.PACK_MISSING else PuzzleNote.NONE,course=course)
             refreshLocked()
             restoreSaved()
@@ -155,7 +187,57 @@ class PuzzleViewModel internal constructor(
 
     fun startTraining() = begin(PuzzleMode.TRAINING,null,null)
     fun startQuick() = begin(PuzzleMode.QUICK,null,null)
-    fun startReview() = begin(PuzzleMode.REVIEW,null,null)
+    fun startReview() = startPractice()
+    /** Rated puzzles as chosen on its start page: keep going, or five then a summary. */
+    fun startRated() = if(state.value.fiveThenStop) startQuick() else startTraining()
+    /** Practise again: the ready puzzles; [anyway] also the others; [only] one chosen puzzle. */
+    fun startPractice(anyway: Boolean = false, only: String? = null) = viewModelScope.launch { lock.withLock {
+        state.value=state.value.copy(mode=PuzzleMode.REVIEW,group=null,tag=null,quick=emptyList(),note=PuzzleNote.NONE,chapterDone=null,cycleDone=null,
+            view=PuzzleView.PRACTICE,anyway=anyway,only=only?.let { listOf(it) },shown=emptyList())
+        nextLocked()
+    } }
+    fun startDaily() = viewModelScope.launch { lock.withLock {
+        val p=dailyPuzzle(puzzles,today().toString()) ?: return@withLock
+        state.value=state.value.copy(mode=PuzzleMode.DAILY,group=null,tag=null,quick=emptyList(),note=PuzzleNote.NONE,chapterDone=null,cycleDone=null)
+        show(p)
+    } }
+    fun setDifficulty(d: PuzzleDifficulty) { prefs.edit().putString(DIFFICULTY_KEY,d.name).apply(); update(state.value.copy(difficulty=d)) }
+    fun setFiveThenStop(five: Boolean) { prefs.edit().putBoolean(FIVE_KEY,five).apply(); update(state.value.copy(fiveThenStop=five)) }
+    fun setShowRating(show: Boolean) { prefs.edit().putBoolean(SHOW_RATING_KEY,show).apply(); update(state.value.copy(showRating=show)) }
+    private fun showRatingDefault(): Boolean = prefs.getBoolean(SHOW_RATING_KEY,
+        !runCatching { SyncManager.get(getApplication()).state.value.managed }.getOrDefault(false))
+
+    /** "Show the solution": counts as not solved, then the line one move at a time. */
+    fun showSolution() = viewModelScope.launch { lock.withLock {
+        replyJob?.cancel(); refuteJob?.cancel()
+        val session=state.value.session ?: return@withLock
+        if(session.state!=PuzzleState.SOLVING || state.value.solution) return@withLock
+        finishLocked(session,AttemptResult.ABANDONED)
+        update(state.value.copy(solution=true,hintShown=false,refute=null,preview=false,session=session.advance()))
+    } }
+    fun solutionStep() {
+        val s=state.value; val session=s.session ?: return
+        if(!s.solution || session.state==PuzzleState.SOLVED) return
+        update(s.copy(session=session.advance()))
+    }
+    /** "Try again": the same puzzle again at once, as practice. */
+    fun tryAgain() = viewModelScope.launch { lock.withLock {
+        val id=state.value.session?.puzzle?.id ?: return@withLock
+        val puzzle=byId[id] ?: return@withLock
+        show(puzzle)
+        update(state.value.copy(retry=id))
+    } }
+    /** "Save for practice" (true) or "Remove from the list" (false) for [id] (the puzzle on the board when null). */
+    fun keepForPractice(save: Boolean, id: String? = null) = viewModelScope.launch { lock.withLock {
+        val pid=id ?: state.value.session?.puzzle?.id ?: return@withLock
+        val record=progress[pid] ?: return@withLock
+        val changed=if(save) record.savedForPractice(now()) else record.removedFromPractice(now())
+        db.puzzleProgress().save(changed)
+        progress=progress+(pid to changed)
+        val note=state.value.practiceNote?.takeIf { it.puzzleId==pid }
+        state.value=state.value.copy(practiceNote=note?.copy(saved=save,removed=!save,on=save))
+        refreshLocked()
+    } }
     fun startTheme(group: ThemeGroup) = begin(PuzzleMode.THEME,group,null)
     fun startTag(tag: String) = begin(PuzzleMode.THEME,null,tag)
 
@@ -212,8 +294,10 @@ class PuzzleViewModel internal constructor(
 
     private fun nextLocked() {
         replyJob?.cancel(); refuteJob?.cancel()
+        state.value=state.value.copy(retry=null)
         val s=state.value
         val mode=s.mode ?: return
+        if(mode==PuzzleMode.DAILY) { update(landing(s).copy(view=PuzzleView.HOME)); return }
         if(mode==PuzzleMode.QUICK && s.quick.size>=QUICK_SET_SIZE) { update(s.copy(session=null,feedback=PuzzleFeedback.NONE,hintShown=false,refute=null,preview=false)); return }
         if(mode==PuzzleMode.COURSE) {
             val chapter=s.currentChapter
@@ -245,8 +329,20 @@ class PuzzleViewModel internal constructor(
         }
         val start=android.os.SystemClock.elapsedRealtimeNanos()
         val puzzle=when(mode) {
-            PuzzleMode.REVIEW -> dueForReview(progress.values,now()).firstOrNull { it!=s.session?.puzzle?.id }?.let { byId[it] }
-            else -> choosePuzzle(puzzles,s.level,progress,recent.toSet()+s.quick.map { it.puzzleId },s.group,random,s.tag)
+            PuzzleMode.REVIEW -> when {
+                s.only!=null -> {
+                    val id=s.only.firstOrNull()
+                    state.value=s.copy(only=s.only.drop(1))
+                    if(id==null) { update(landing(state.value).copy(view=PuzzleView.PRACTICE)); return }
+                    byId[id]
+                }
+                else -> {
+                    val list=practiceList(progress.values,now())
+                    val pick={ rows: List<PuzzleProgress> -> rows.map { it.puzzleId }.firstOrNull { it !in s.shown && it in byId } }
+                    (pick(list.ready) ?: if(s.anyway) pick(list.later) else null)?.let { id -> state.value=s.copy(shown=s.shown+id); byId[id] }
+                }
+            }
+            else -> choosePuzzle(puzzles,s.level+(if(mode.rated) s.difficulty.offset else 0),progress,recent.toSet()+s.quick.map { it.puzzleId },s.group,random,s.tag)
         }
         Log.i("SquareChess","Chose puzzle ${puzzle?.id} in ${(android.os.SystemClock.elapsedRealtimeNanos()-start)/1000} µs")
         if(puzzle==null) {
@@ -255,7 +351,7 @@ class PuzzleViewModel internal constructor(
                 s.session==null -> PuzzleNote.NO_REVIEW_DUE
                 else -> PuzzleNote.REVIEW_DONE
             }
-            update(landing(s).copy(note=note,view=PuzzleView.HOME))
+            update(landing(s).copy(note=note,view=if(mode==PuzzleMode.REVIEW) PuzzleView.PRACTICE else PuzzleView.HOME))
             return
         }
         show(puzzle)
@@ -263,7 +359,8 @@ class PuzzleViewModel internal constructor(
 
     /** The landing screen: no puzzle and no mode, everything else kept. */
     private fun landing(s: PuzzleUi) = s.copy(mode=null,group=null,tag=null,session=null,feedback=PuzzleFeedback.NONE,hintShown=false,
-        quick=emptyList(),note=PuzzleNote.NONE,chapter=null,queue=emptyList(),round=emptyList(),refute=null,preview=false)
+        quick=emptyList(),note=PuzzleNote.NONE,chapter=null,queue=emptyList(),round=emptyList(),refute=null,preview=false,
+        retry=null,solution=false,only=null,anyway=false,shown=emptyList())
 
     private fun show(puzzle: Puzzle) {
         val session=PuzzleSession.start(puzzle)
@@ -276,7 +373,7 @@ class PuzzleViewModel internal constructor(
         }
         recent.addLast(puzzle.id); while(recent.size>RECENT_LIMIT) recent.removeFirst()
         shownAt=now()
-        update(state.value.copy(session=session,feedback=PuzzleFeedback.NONE,hintShown=false,note=PuzzleNote.NONE,refute=null,preview=false))
+        update(state.value.copy(session=session,feedback=PuzzleFeedback.NONE,hintShown=false,note=PuzzleNote.NONE,refute=null,preview=false,solution=false))
     }
 
     /**
@@ -370,9 +467,9 @@ class PuzzleViewModel internal constructor(
         replyJob?.cancel(); refuteJob?.cancel()
         val s=state.value
         val session=s.session
-        if(session!=null && session.state!=PuzzleState.SOLVED && (session.mistakes>0 || session.hintUsed || session.ply>1))
+        if(session!=null && !s.solution && session.state!=PuzzleState.SOLVED && (session.mistakes>0 || session.hintUsed || session.ply>1))
             finishLocked(session,AttemptResult.ABANDONED)
-        val view=when(s.mode) { PuzzleMode.COURSE -> PuzzleView.COURSE; PuzzleMode.REPEAT -> PuzzleView.REPEAT; else -> PuzzleView.HOME }
+        val view=when(s.mode) { PuzzleMode.COURSE -> PuzzleView.COURSE; PuzzleMode.REPEAT -> PuzzleView.REPEAT; PuzzleMode.REVIEW -> PuzzleView.PRACTICE; else -> PuzzleView.HOME }
         update(landing(state.value).copy(view=view,chapterDone=null))
     } }
 
@@ -381,19 +478,26 @@ class PuzzleViewModel internal constructor(
     private suspend fun finishLocked(session: PuzzleSession, result: AttemptResult) {
         val id=session.puzzle.id
         var s=state.value
-        // Only a puzzle's first attempt changes the puzzle rating (Elo against the puzzle's rating),
-        // in every mode; a puzzle seen before is not a fair test. Checked before the attempt is recorded.
-        val rated=if(isFirstAttempt(progress[id])) {
+        val old=progress[id]
+        val retry=s.retry==id
+        // Only Rated puzzles change the puzzle rating, and only a puzzle's first attempt (Elo against the
+        // puzzle's rating); a puzzle seen before is not a fair test. Checked before the attempt is recorded.
+        val ratedNow=s.mode?.rated==true && !retry && isFirstAttempt(old)
+        val rated=if(ratedNow) {
             val level=applyPuzzle(s.level,puzzleChange(s.level,result,session.puzzle.rating,puzzleCount(progress)))
             training.savePuzzleRating(level)
             s=s.copy(level=level)
             PuzzleRated(id,level-state.value.level)
-        } else PuzzleRated(id,null)
-        val record=recordAttempt(progress[id],id,result,session.mistakes,session.hintUsed,now())
+        } else PuzzleRated(id,null,practice=s.mode?.rated!=true || retry)
+        var record=recordAttempt(old,id,result,session.mistakes,session.hintUsed,now(),retry=retry,ratedChange=rated.change)
+        // The daily goal counts each puzzle once a day (Try again and repeats the same day do not add).
+        val day=today().toString()
+        if(result!=AttemptResult.ABANDONED && !retry && old?.lastDay!=day) { training.days=addToDay(training.days,today()); record=record.copy(lastDay=day) }
         db.puzzleProgress().save(record)
         progress=progress+(id to record)
-        if(result!=AttemptResult.ABANDONED) training.days=addToDay(training.days,today())
-        s=s.copy(rated=rated)
+        val counted=old?.onList==true && record.onList && (record.reviewStep ?: 0)>(old.reviewStep ?: 0)
+        s=s.copy(rated=rated,practiceNote=PracticeNote(id,result,retry,old?.onList==true,record.onList,record.clearedAt==now(),counted,record.reviewStep,record.nextReviewAt))
+        if(retry) { state.value=s; refreshLocked(); return }
         if(s.mode==PuzzleMode.QUICK) s=s.copy(quick=s.quick+QuickResult(id,result,session.hintUsed))
         if(s.mode==PuzzleMode.COURSE) s=s.copy(round=s.round+result)
         if(s.mode==PuzzleMode.REPEAT) {
@@ -422,7 +526,16 @@ class PuzzleViewModel internal constructor(
     private fun refresh() = viewModelScope.launch { lock.withLock { refreshLocked() } }
 
     private fun refreshLocked() {
-        update(state.value.copy(totals=puzzleTotals(progress.values,now()),progress=progress,stats=themeStats(puzzles,progress),
+        val day=today()
+        val daily=dailyPuzzle(puzzles,day.toString())?.id
+        val dailyRecord=daily?.let { progress[it] }
+        val dailyDone=dailyRecord!=null && dailyRecord.solved>0 &&
+            Instant.ofEpochMilli(dailyRecord.lastAttemptAt).atZone(ZoneId.systemDefault()).toLocalDate()==day
+        val row={ r: PuzzleProgress -> byId[r.puzzleId]?.let { p -> PuzzleRow(p.id,p.rating,TRAINING_TAGS.firstOrNull { it in p.themes },r) } }
+        val list=practiceList(progress.values,now())
+        update(state.value.copy(totals=puzzleTotals(progress.values,now()),progress=progress,stats=themeStats(puzzles,progress),daily=daily,dailyDone=dailyDone,
+            practiceReady=list.ready.mapNotNull(row),practiceLater=list.later.mapNotNull(row),
+            recentRows=progress.values.sortedByDescending { it.lastAttemptAt }.asSequence().mapNotNull(row).take(30).toList(),
             goal=training.goal,days=training.days,today=today(),repeatSet=training.repeatSet,
             gameRating=training.gameRating,ratingDays=training.ratingDays))
     }
@@ -487,5 +600,8 @@ class PuzzleViewModel internal constructor(
         private const val SAVED_CHAPTER="puzzle.chapter"
         private const val SAVED_QUEUE="puzzle.queue"
         private const val SAVED_ROUND="puzzle.round"
+        private const val DIFFICULTY_KEY="puzzleDifficulty"
+        private const val FIVE_KEY="ratedFiveThenStop"
+        private const val SHOW_RATING_KEY="showPuzzleRating"
     }
 }

@@ -182,7 +182,7 @@ import androidx.compose.ui.text.drawText
 private fun percent(x: Double): String = "${(x*100).roundToInt()}%"
 
 /** Totals, puzzles per day, where to practise and accuracy for every theme tried. */
-@Composable fun ProgressScreen(ui: PuzzleUi, onBack: () -> Unit, onTrain: (String) -> Unit) {
+@Composable fun ProgressScreen(ui: PuzzleUi, onBack: () -> Unit, onTrain: (String) -> Unit, onOne: (String) -> Unit = {}) {
     val palette=LocalPalette.current
     val weakest=remember(ui.stats) { weakestThemes(ui.stats) }
     val tried=remember(ui.stats) { ui.stats.filter { it.attempted>0 }.sortedBy { it.accuracy } }
@@ -193,7 +193,7 @@ private fun percent(x: Double): String = "${(x*100).roundToInt()}%"
     TrainingPage(stringResource(R.string.progress_title),onBack) {
         val tiles=listOf(
             ui.totals.attempted.toString() to stringResource(R.string.puzzle_progress_attempted,ui.totals.attempted).substringBefore(':').substringBefore('：').trim(),
-            (if(ui.totals.attempted>0) percent(ui.totals.solvedFirstTry.toDouble()/ui.totals.attempted) else "—") to stringResource(R.string.progress_first),
+            (if(ui.totals.attempted>0) percent(ui.totals.firstTryRate) else "—") to stringResource(R.string.progress_first),
             run.toString() to stringResource(R.string.progress_streak),
             "$chaptersDone/${ui.course.size}" to stringResource(R.string.progress_chapters))
         tiles.chunked(2).forEach { row ->
@@ -206,7 +206,8 @@ private fun percent(x: Double): String = "${(x*100).roundToInt()}%"
                 }
             }
         }
-        RatingsSection(ui)
+        if(ui.showRating) RatingsSection(ui)
+        RecentPuzzles(ui,onOne)
         SectionTitle(stringResource(R.string.progress_days))
         DayBars(ui)
         if(ui.goal>0) Text(stringResource(R.string.goal_today,ui.days[dayKey(ui.today)] ?: 0,ui.goal),fontSize=13.sp,color=palette.muted)
@@ -411,3 +412,97 @@ private fun percent(x: Double): String = "${(x*100).roundToInt()}%"
             dismissButton={ TextButton(onClick={ confirm=false }) { Text(stringResource(R.string.cancel)) } })
     }
 }
+
+/** Rated puzzles: how hard and how many, then start. */
+@Composable fun RatedStartScreen(ui: PuzzleUi, onBack: () -> Unit, onDifficulty: (PuzzleDifficulty) -> Unit, onFive: (Boolean) -> Unit, onStart: () -> Unit) {
+    val palette=LocalPalette.current
+    TrainingPage(stringResource(R.string.pz_rated),onBack) {
+        if(ui.showRating) Text(stringResource(R.string.pz_rated_line,ratingText(ui.level,ui.ratedCount)),fontWeight=FontWeight.Medium)
+        Text(stringResource(R.string.pz_rated_intro),fontSize=13.sp,color=palette.muted)
+        SectionTitle(stringResource(R.string.pz_difficulty))
+        Choice(listOf(PuzzleDifficulty.EASIER to stringResource(R.string.pz_easier),PuzzleDifficulty.NORMAL to stringResource(R.string.pz_normal),
+            PuzzleDifficulty.HARDER to stringResource(R.string.pz_harder)),ui.difficulty,onDifficulty)
+        SectionTitle(stringResource(R.string.pz_how_many))
+        Choice(listOf(false to stringResource(R.string.pz_keep_going),true to stringResource(R.string.pz_five)),ui.fiveThenStop,onFive)
+        Button(onClick=onStart,enabled=ui.puzzleCount>0,modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_start)) }
+    }
+}
+
+/** The local day of [time] as "yesterday", "today", "tomorrow", a weekday this week or a date. */
+@Composable private fun dayWord(time: Long): String {
+    val zone=java.time.ZoneId.systemDefault()
+    val day=java.time.Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
+    val diff=java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(zone),day)
+    return when {
+        diff==-1L -> stringResource(R.string.pz_yesterday)
+        diff==0L -> stringResource(R.string.pz_today)
+        diff==1L -> stringResource(R.string.pz_tomorrow)
+        kotlin.math.abs(diff)<7 -> day.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.getDefault())
+        else -> java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).format(day)
+    }
+}
+@Composable private fun rowTitle(row: PuzzleRow): String =
+    (row.tag?.let { tagName(it) }?.let { stringResource(it) } ?: stringResource(R.string.puzzles))+" · "+row.rating
+
+/** Practise again: the puzzles on the list, ready first, with Practise and remove. */
+@Composable fun PracticeScreen(ui: PuzzleUi, onBack: () -> Unit, onPractise: (Boolean) -> Unit, onOne: (String) -> Unit, onRemove: (String) -> Unit) {
+    val palette=LocalPalette.current
+    val total=ui.practiceReady.size+ui.practiceLater.size
+    var all by rememberSaveable { mutableStateOf(false) }
+    val removeLabel=stringResource(R.string.pz_remove)
+    TrainingPage(stringResource(R.string.pz_practice_title),onBack) {
+        if(total==0) { Text(stringResource(R.string.pz_practice_empty)); return@TrainingPage }
+        Text(stringResource(R.string.pz_list_count,total,ui.practiceReady.size),fontWeight=FontWeight.Medium)
+        if(ui.practiceReady.isNotEmpty()) Button(onClick={ onPractise(false) },modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_practise)) }
+        else {
+            Text(stringResource(R.string.pz_nothing_ready),color=palette.muted)
+            OutlinedButton(onClick={ onPractise(true) },modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_practise_anyway)) }
+        }
+        Text(stringResource(R.string.pz_list_intro)+" "+stringResource(R.string.pz_note),fontSize=12.sp,color=palette.muted)
+        @Composable fun Row(row: PuzzleRow, ready: Boolean) {
+            val r=row.record
+            val status=if(ready) when {
+                (r.reviewStep ?: 0)>0 -> stringResource(R.string.pz_days_of,r.reviewStep!!)
+                r.lastMissAt!=null -> stringResource(R.string.pz_missed,dayWord(r.lastMissAt))
+                else -> stringResource(R.string.pz_saved)
+            } else stringResource(R.string.pz_from,dayWord(r.nextReviewAt ?: 0L))+if((r.reviewStep ?: 0)>0) " · "+stringResource(R.string.pz_days_of,r.reviewStep!!) else ""
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).padding(start=16.dp,end=4.dp,top=4.dp,bottom=4.dp),
+                verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(rowTitle(row),fontWeight=FontWeight.Medium)
+                    Text(status,fontSize=13.sp,color=palette.muted)
+                }
+                TextButton(onClick={ onOne(row.id) },modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_practise_this)) }
+                TextButton(onClick={ onRemove(row.id) },modifier=Modifier.heightIn(min=48.dp).semantics { contentDescription=removeLabel }) { Text("✕") }
+            }
+        }
+        if(ui.practiceReady.isNotEmpty()) { SectionTitle(stringResource(R.string.pz_ready)); ui.practiceReady.forEach { Row(it,true) } }
+        if(ui.practiceLater.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.pz_later))
+            (if(all) ui.practiceLater else ui.practiceLater.take(20)).forEach { Row(it,false) }
+            if(!all && ui.practiceLater.size>20) TextButton(onClick={ all=true }) { Text(stringResource(R.string.pz_more_count,ui.practiceLater.size-20)) }
+        }
+    }
+}
+
+/** The last puzzles tried, newest first, each with Try again (practice). */
+@Composable fun RecentPuzzles(ui: PuzzleUi, onOne: (String) -> Unit) {
+    val palette=LocalPalette.current
+    SectionTitle(stringResource(R.string.pz_recent))
+    if(ui.recentRows.isEmpty()) { Text(stringResource(R.string.pz_recent_none),color=palette.muted); return }
+    ui.recentRows.forEach { row ->
+        val r=row.record
+        val result=stringResource(when(r.lastResult) { AttemptResult.FIRST_TRY.name -> R.string.pz_res_first; AttemptResult.WITH_HELP.name -> R.string.pz_res_help; else -> R.string.pz_res_gave })
+        val change=if(ui.showRating && r.ratedChange!=null && r.attempts==1) " · "+changeText(r.ratedChange) else ""
+        val listed=if(r.onList) " · "+stringResource(R.string.pz_practice_title) else ""
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).padding(start=16.dp,end=4.dp,top=4.dp,bottom=4.dp),
+            verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(rowTitle(row),fontWeight=FontWeight.Medium)
+                Text("${dayWord(r.lastAttemptAt)} · $result$change$listed",fontSize=13.sp,color=palette.muted)
+            }
+            TextButton(onClick={ onOne(row.id) },modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_try_again)) }
+        }
+    }
+}
+

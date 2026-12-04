@@ -14,7 +14,7 @@ class TrainingTest {
     private fun puzzle(id: String, rating: Int, vararg themes: String) =
         Puzzle(id, "8/8/8/8/8/8/8/8 w - - 0 1", listOf("e2e4", "e7e5"), rating, 90, themes.toSet())
     private fun record(id: String, attempts: Int = 1, solved: Int = 1, clean: Int = 0, at: Long = 0) =
-        PuzzleProgress(id, attempts, solved, clean, 0, 0, "", at, null, null)
+        PuzzleProgress(id, attempts, solved, clean, 0, 0, if (clean > 0) "FIRST_TRY" else "WITH_HELP", at, null, null)
 
     @Test fun courseMatchesTheWebsite() {
         val course = buildCourse(pack)

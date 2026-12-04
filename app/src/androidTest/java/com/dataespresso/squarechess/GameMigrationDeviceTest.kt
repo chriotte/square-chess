@@ -54,7 +54,7 @@ class GameMigrationDeviceTest {
                 assertEquals("0=c30/e2e4",restored.evaluations)
                 val puzzle=reopened.puzzleProgress().get("00B3B")!!
                 assertEquals(1,puzzle.hints)
-                assertEquals(42L,puzzle.nextReviewAt)
+                assertEquals(nextDay(42L),puzzle.nextReviewAt)
                 assertEquals("e2e4 e7e5",restored.moves)
                 assertEquals(300_000L,restored.clockBaseMs)
                 assertEquals(5_000L,restored.clockIncrementMs)

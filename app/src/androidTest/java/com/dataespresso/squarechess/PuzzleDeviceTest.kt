@@ -88,7 +88,7 @@ class PuzzleDeviceTest {
     private fun withPuzzle(id: String, block: (ActivityScenario<MainActivity>) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             tap("Puzzles")
-            node("Continue training")
+            node("Rated puzzles")
             scenario.onActivity { it.puzzles.startPuzzle(id) }
             block(scenario)
         }
@@ -96,7 +96,7 @@ class PuzzleDeviceTest {
 
     @Test fun wrongTapThenKeyboardSolutionWithReplyAndPromotion() = runBlocking<Unit> {
         withPuzzle("0Xh1Y") {
-            node("Puzzle · White to move\nPuzzle rating 1100?")
+            node("Puzzle · White to move\nRated · 1100?")
             // White solves, so a1 is at the bottom left.
             assertTrue(bounds(square("a1")).top>bounds(square("a8")).top)
             assertTrue(bounds(square("a1")).left<bounds(square("h1")).left)
@@ -126,7 +126,7 @@ class PuzzleDeviceTest {
 
     @Test fun blackPuzzleIsFlippedAndDragWorks() = runBlocking<Unit> {
         withPuzzle("00B3B") {
-            node("Puzzle · Black to move\nPuzzle rating 1100?")
+            node("Puzzle · Black to move\nRated · 1100?")
             // Black solves, so a1 is at the top right.
             assertTrue(bounds(square("a1")).top<bounds(square("a8")).top)
             assertTrue(bounds(square("a1")).left>bounds(square("h1")).left)
@@ -143,7 +143,8 @@ class PuzzleDeviceTest {
         withPuzzle("0Xuss") {
             tap("Hint")
             node("Hint: Queen from d1 to h1, Qh1#")
-            node("Hide")
+            // After the hint, the same button offers the whole solution.
+            node("Show the solution")
             type("Qh1#")
             nodeStarting("Puzzle solved")
         }
@@ -154,8 +155,8 @@ class PuzzleDeviceTest {
     @Test fun backClearsTypedMoveThenLeavesAndMistakesComeBackInReview() = runBlocking<Unit> {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             tap("Puzzles")
-            tap("Review mistakes")
-            nodeStarting("No puzzles are due for review")
+            tap("Practise again")
+            nodeStarting("Nothing to practise")
             scenario.onActivity { it.puzzles.startPuzzle("0Xh1Y") }
             nodeStarting("Puzzle · White to move")
             instrumentation.sendStringSync("Rxh")
@@ -166,13 +167,15 @@ class PuzzleDeviceTest {
             gone("Move: Rx")
             tap(square("h6")); tap(square("a6"))
             nodeStarting("Not quite")
-            // Back leaves the unsolved puzzle; the mistake makes it due for review.
+            // Back leaves the unsolved puzzle; the mistake puts it on Practise again, ready from tomorrow.
             instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-            node("Continue training")
-            node("1 puzzle is due")
-            tap("Review mistakes")
+            node("Rated puzzles")
+            node("0 ready · 1 on your list")
+            tap("Practise again")
+            nodeStarting("Nothing ready today")
+            tap("Practise anyway")
             nodeStarting("Puzzle · White to move")
-            node("Puzzle · White to move\nReview mistakes")
+            node("Puzzle · White to move\nPractice · not rated · Practise again")
         }
     }
 
@@ -194,10 +197,12 @@ class PuzzleDeviceTest {
     @Test fun quickFiveEndsWithASummary() = runBlocking<Unit> {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             tap("Puzzles")
-            tap("Quick 5")
+            tap("Rated puzzles")
+            tap("5 then stop")
+            tap("Start")
             repeat(QUICK_SET_SIZE) { index ->
                 nodeStarting("Puzzle · ")
-                node("Quick 5 · puzzle ${index+1} of 5") { it.endsWith("Quick 5 · puzzle ${index+1} of 5") }
+                node("Quick 5 · puzzle ${index+1} of 5") { it.contains("Quick 5 · puzzle ${index+1} of 5") }
                 // Solve by playing the expected moves; replies come by themselves.
                 while(true) {
                     var session: PuzzleSession?=null
@@ -215,7 +220,8 @@ class PuzzleDeviceTest {
             node("Solved first try: 5")
             node("Hints used: 0")
             tap("Done")
-            node("Continue training")
+            node("Rated puzzles")
+            scenario.onActivity { it.puzzles.setFiveThenStop(false) }
             // The progress panel can be below the fold on small screens; read its value directly.
             var attempted=0
             scenario.onActivity { attempted=it.puzzles.state.value.totals.attempted }

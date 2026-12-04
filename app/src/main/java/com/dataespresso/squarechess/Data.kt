@@ -75,7 +75,7 @@ data class SyncBase(val kind: String, val id: String, val updated: Long, val del
     @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun save(base: SyncBase)
     @Query("DELETE FROM sync_base") suspend fun clear()
 }
-@Database(entities=[SavedGame::class, PuzzleProgress::class, SyncBase::class], version=9, exportSchema=true)
+@Database(entities=[SavedGame::class, PuzzleProgress::class, SyncBase::class], version=10, exportSchema=true)
 abstract class ChessDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun puzzleProgress(): PuzzleProgressDao
@@ -144,9 +144,20 @@ val MIGRATION_8_9 = object: Migration(8,9) {
         addRatingColumns(db)
     }
 }
+/** Practise again and the first try of each puzzle (PuzzleTraining.kt). */
+val MIGRATION_9_10 = object: Migration(9,10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        for (column in listOf("`firstResult` TEXT", "`firstAt` INTEGER", "`ratedChange` INTEGER", "`lastMissAt` INTEGER",
+            "`saved` INTEGER NOT NULL DEFAULT 0", "`clearedAt` INTEGER", "`lastDay` TEXT"))
+            db.execSQL("ALTER TABLE `puzzle_progress` ADD COLUMN $column")
+        // Where the first try is certain: one attempt (its result), or every attempt solved first try.
+        db.execSQL("UPDATE `puzzle_progress` SET `firstResult` = `lastResult` WHERE `attempts` = 1")
+        db.execSQL("UPDATE `puzzle_progress` SET `firstResult` = 'FIRST_TRY' WHERE `firstResult` IS NULL AND `attempts` > 0 AND `firstTrySolved` = `attempts`")
+    }
+}
 fun openChessDatabase(context: Context, name: String="square-chess.db") =
     Room.databaseBuilder(context,ChessDatabase::class.java,name)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build()
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build()
 
 /**
  * The app's one database, open for the life of the process. View models must not close it: a save

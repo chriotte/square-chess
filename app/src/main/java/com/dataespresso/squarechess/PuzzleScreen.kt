@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 @Composable fun PuzzleLanding(
     ui: PuzzleUi, onHome: () -> Unit, onTraining: () -> Unit, onQuick: () -> Unit,
     onReview: () -> Unit, onTheme: (ThemeGroup) -> Unit, onTag: (String) -> Unit = {}, onView: (PuzzleView) -> Unit = {},
-    onGoal: (Int) -> Unit = {}
+    onGoal: (Int) -> Unit = {}, onDaily: () -> Unit = {}, onShowRating: (Boolean) -> Unit = {}
 ) {
     val palette=LocalPalette.current
     var themes by rememberSaveable { mutableStateOf(false) }
@@ -45,26 +45,27 @@ import androidx.compose.ui.unit.sp
         TextButton(onClick=onHome,contentPadding=PaddingValues(0.dp)) { Text(stringResource(R.string.home_back)) }
         Text(stringResource(R.string.puzzles),fontFamily=FontFamily.Serif,fontSize=30.sp)
         if(ui.loading) { Text(stringResource(R.string.puzzle_loading)); return@Column }
-        Text(stringResource(R.string.puzzles_count,ui.puzzleCount,ratingText(ui.level,ui.ratedCount)),fontSize=13.sp,color=palette.muted)
+        Text(if(ui.showRating) stringResource(R.string.puzzles_count,ui.puzzleCount,ratingText(ui.level,ui.ratedCount)) else stringResource(R.string.pz_count,ui.puzzleCount),
+            fontSize=13.sp,color=palette.muted)
         noteText(ui.note)?.let { Text(stringResource(it),fontWeight=FontWeight.Medium,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) }
         if(ui.puzzleCount==0) return@Column
         GoalCard(ui,onGoal)
-        LandingOption(stringResource(R.string.puzzle_continue),stringResource(R.string.puzzle_continue_help),onTraining)
+        if(ui.daily!=null) LandingOption(stringResource(R.string.pz_daily),stringResource(if(ui.dailyDone) R.string.pz_daily_done else R.string.pz_daily_new),onDaily)
+        LandingOption(stringResource(R.string.pz_rated),stringResource(R.string.pz_rated_sub)) { onView(PuzzleView.RATED) }
+        LandingOption(stringResource(R.string.pz_practice_title),
+            if(ui.totals.onList>0) stringResource(R.string.pz_practice_sub,ui.totals.due,ui.totals.onList) else stringResource(R.string.pz_practice_empty)) { onView(PuzzleView.PRACTICE) }
         if(ui.course.isNotEmpty()) {
             val next=remember(ui.course,ui.progress) { nextChapter(ui.course,ui.progress) }
             val done=remember(ui.course,ui.progress) { ui.course.count { chapterStatus(it,ui.progress).done } }
             LandingOption(stringResource(R.string.course_title),
-                next?.let { stringResource(R.string.course_progress,done,ui.course.size)+" · "+stringResource(chapterName(it.id)) }
-                    ?: stringResource(R.string.course_help)) { onView(PuzzleView.COURSE) }
+                (next?.let { stringResource(R.string.course_progress,done,ui.course.size)+" · "+stringResource(chapterName(it.id)) }
+                    ?: stringResource(R.string.course_help))+" · "+stringResource(R.string.pz_practice_word)) { onView(PuzzleView.COURSE) }
         }
-        LandingOption(stringResource(R.string.puzzle_quick),stringResource(R.string.puzzle_quick_help),onQuick)
-        LandingOption(stringResource(R.string.puzzle_review),
-            if(ui.totals.due>0) pluralStringResource(R.plurals.puzzle_review_due,ui.totals.due,ui.totals.due) else stringResource(R.string.puzzle_review_none),onReview)
-        LandingOption(stringResource(R.string.repeat_title),ui.repeatSet?.let { set ->
-            stringResource(R.string.repeat_progress,set.round.index,set.round.results.size,set.ids.size) } ?: stringResource(R.string.repeat_help)) {
+        LandingOption(stringResource(R.string.repeat_title),(ui.repeatSet?.let { set ->
+            stringResource(R.string.repeat_progress,set.round.index,set.round.results.size,set.ids.size) } ?: stringResource(R.string.repeat_help))+" · "+stringResource(R.string.pz_practice_word)) {
             onView(PuzzleView.REPEAT)
         }
-        LandingOption(stringResource(R.string.puzzle_theme),stringResource(R.string.puzzle_theme_help)) { themes=!themes }
+        LandingOption(stringResource(R.string.puzzle_theme),stringResource(R.string.pz_themes_help)) { themes=!themes }
         if(themes) Column(Modifier.padding(start=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             ThemeGroup.entries.forEach { group -> LandingOption(stringResource(groupName(group))) { onTheme(group) } }
             LandingOption(stringResource(R.string.puzzle_more_themes)) { single=!single }
@@ -77,9 +78,10 @@ import androidx.compose.ui.unit.sp
             Text(stringResource(R.string.puzzle_progress_attempted,ui.totals.attempted))
             Text(stringResource(R.string.puzzle_progress_first,ui.totals.solvedFirstTry))
             Text(stringResource(R.string.puzzle_progress_help,ui.totals.solvedWithHelp))
-            Text(stringResource(R.string.puzzle_level_note),fontSize=12.sp,color=palette.muted,modifier=Modifier.padding(top=4.dp))
+            Text(stringResource(R.string.pz_note),fontSize=12.sp,color=palette.muted,modifier=Modifier.padding(top=4.dp))
         }
         LandingOption(stringResource(R.string.progress_title)) { onView(PuzzleView.PROGRESS) }
+        SettingSwitch(stringResource(R.string.pz_show_rating),stringResource(R.string.pz_show_rating_help),ui.showRating,onShowRating)
     }
 }
 
@@ -90,7 +92,8 @@ import androidx.compose.ui.unit.sp
 @Composable fun PuzzleBoardScreen(
     ui: PuzzleUi, prefs: AppSettings, draft: NotationDraft, earned: Set<Sticker>,
     onMove: (String) -> Unit, onHint: () -> Unit, onHideHint: () -> Unit, onNext: () -> Unit, onExit: () -> Unit,
-    onClearDraft: () -> Unit, onPlayDraft: () -> Unit, cancelDraft: () -> Boolean, onTogglePreview: () -> Unit = {}
+    onClearDraft: () -> Unit, onPlayDraft: () -> Unit, cancelDraft: () -> Boolean, onTogglePreview: () -> Unit = {},
+    onSolution: () -> Unit = {}, onSolutionStep: () -> Unit = {}, onTryAgain: () -> Unit = {}, onKeep: (Boolean) -> Unit = {}
 ) {
     val session=ui.session ?: return
     val res=appResources()
@@ -109,10 +112,31 @@ import androidx.compose.ui.unit.sp
     // The course tip shows until the player has moved, and again whenever no feedback is showing.
     val tip=chapter?.takeIf { ui.feedback==PuzzleFeedback.NONE && refute==null && !solved }?.let { stringResource(chapterTip(it.id)) }
     val preview=ui.preview && refute?.reply!=null
-    // After a solve: the new puzzle rating and its change, or why this attempt did not count.
+    // After a solve: the new puzzle rating and its change, or that it was practice, and where it stands on Practise again.
     val rated=ui.rated?.takeIf { it.puzzleId==session.puzzle.id }
-    val ratedLine=if(rated?.change!=null) stringResource(R.string.rating_puzzle_after,ratingText(ui.level,ui.ratedCount),changeText(rated.change))
-        else stringResource(R.string.rating_puzzle_seen)
+    val ratedLine=when {
+        rated?.change!=null -> if(ui.showRating) stringResource(R.string.rating_puzzle_after,ratingText(ui.level,ui.ratedCount),changeText(rated.change))
+            else stringResource(R.string.pz_counted)
+        rated?.practice==true -> stringResource(if(ui.retry==session.puzzle.id) R.string.pz_retry_note else R.string.pz_practice_line)
+        else -> stringResource(R.string.pz_seen)
+    }
+    val note=ui.practiceNote?.takeIf { it.puzzleId==session.puzzle.id }
+    val dayName=note?.due?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).dayOfWeek
+        .getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.getDefault()) }
+    val listLine=when {
+        note==null || note.retry -> null
+        note.saved -> stringResource(R.string.pz_saved)
+        note.removed -> stringResource(R.string.pz_removed)
+        note.cleared -> stringResource(R.string.pz_cleared)
+        note.result!=AttemptResult.FIRST_TRY -> stringResource(if(note.wasOn) R.string.pz_stays else R.string.pz_added)
+        note.counted && note.step!=null -> stringResource(R.string.pz_day_n,note.step)
+        note.on && dayName!=null -> stringResource(R.string.pz_counts_from,dayName)
+        else -> null
+    }
+    val record=ui.progress[session.puzzle.id]
+    val canRetry=solved && (ui.solution || note?.let { it.result!=AttemptResult.FIRST_TRY } ?: !session.firstTry)
+    val canSave=solved && record!=null && !record.onList
+    val canRemove=solved && record!=null && record.onList && ui.mode==PuzzleMode.REVIEW
     // Room for a note beside or below the board; without it the explanation takes the header's line.
     var noteRoom by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxSize()) {
@@ -120,6 +144,8 @@ import androidx.compose.ui.unit.sp
             Column(Modifier.weight(1f).padding(end=4.dp)) {
                 val hint=if(ui.hintShown) session.expectedMove?.let { hintMove(session.position,it) }?.let { hintText(res,it) } else null
                 val first=when {
+                    ui.solution && session.state==PuzzleState.SOLVED -> stringResource(R.string.pz_solution_done)
+                    ui.solution -> stringResource(R.string.pz_solution_line,session.ply-1,session.puzzle.moves.size-1)
                     hint!=null -> stringResource(R.string.hint_line,hint.san,hint.detail)
                     session.state==PuzzleState.SOLVED -> stringResource(R.string.puzzle_solved)
                     ui.feedback==PuzzleFeedback.WRONG -> stringResource(R.string.puzzle_wrong)
@@ -131,17 +157,19 @@ import androidx.compose.ui.unit.sp
                 val second=when {
                     // Without room for the note, the explanation of a wrong move takes the second line.
                     refuteLine!=null && !noteRoom && hint==null -> refuteLine
-                    session.state==PuzzleState.SOLVED -> (listOf(ratedLine,res.getString(R.string.rating_puzzle_this,session.puzzle.rating).trimEnd('.','。'))+
+                    session.state==PuzzleState.SOLVED -> (listOfNotNull(ratedLine,listLine,if(ui.showRating) res.getString(R.string.rating_puzzle_this,session.puzzle.rating).trimEnd('.','。') else null)+
                         session.puzzle.group.map { res.getString(groupName(it)) }).joinToString(" · ")
-                    ui.mode==PuzzleMode.QUICK -> stringResource(R.string.puzzle_mode_quick,ui.quick.size+1,QUICK_SET_SIZE)
-                    ui.mode==PuzzleMode.REVIEW -> stringResource(R.string.puzzle_review)
+                    ui.retry==session.puzzle.id -> stringResource(R.string.pz_retry_line)
+                    ui.mode==PuzzleMode.QUICK -> stringResource(R.string.puzzle_mode_quick,ui.quick.size+1,QUICK_SET_SIZE)+" · "+stringResource(R.string.pz_rated_word)
+                    ui.mode==PuzzleMode.REVIEW -> stringResource(R.string.pz_practice_line)+" · "+stringResource(R.string.pz_practice_title)
+                    ui.mode==PuzzleMode.DAILY -> stringResource(R.string.pz_practice_line)+" · "+stringResource(R.string.pz_daily)
                     chapter!=null -> listOf(stringResource(R.string.course_chapter_n,chapter.number),stringResource(chapterName(chapter.id)),
                         stringResource(R.string.course_round,chapter.ids.indexOf(session.puzzle.id)+1,chapter.ids.size)).joinToString(" · ")
                     ui.mode==PuzzleMode.REPEAT && ui.repeatSet!=null -> ui.repeatSet.round.let { round ->
                         stringResource(R.string.repeat_mode,round.index,minOf(round.results.size+1,ui.repeatSet.ids.size),ui.repeatSet.ids.size) }
                     ui.mode==PuzzleMode.THEME && ui.tag!=null -> tagName(ui.tag)?.let { stringResource(it) } ?: ui.tag
                     ui.mode==PuzzleMode.THEME && ui.group!=null -> stringResource(groupName(ui.group))
-                    else -> stringResource(R.string.puzzle_mode_training,ratingText(ui.level,ui.ratedCount))
+                    else -> if(ui.showRating) stringResource(R.string.pz_rated_line,ratingText(ui.level,ui.ratedCount)) else stringResource(R.string.pz_rated_plain)
                 }
                 // Two 14 sp lines fit the 56 dp header below font scale 1.25 (measured on the Titan); from
                 // that only the first line shows, so a larger font never makes the board smaller.
@@ -165,12 +193,24 @@ import androidx.compose.ui.unit.sp
                 Button(onClick=onNext,modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=12.dp)) {
                     Text(stringResource(nextLabel),maxLines=1)
                 }
-            } else {
-                val shown=ui.hintShown
-                FilledTonalButton(onClick=if(shown) onHideHint else onHint,enabled=session.state==PuzzleState.SOLVING || shown,
-                    modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=10.dp)) {
-                    Text(stringResource(if(shown) R.string.hide else R.string.hint),maxLines=1)
+            } else if(ui.solution) {
+                Button(onClick=onSolutionStep,modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=12.dp)) {
+                    Text(stringResource(R.string.pz_next_move),maxLines=1)
                 }
+            } else {
+                // Help in two steps: Hint shows the move; then the same button shows the whole solution.
+                val shown=ui.hintShown
+                var confirm by remember { mutableStateOf(false) }
+                FilledTonalButton(onClick={ if(!shown) onHint() else if(ui.mode?.rated==true && ui.retry!=session.puzzle.id && record==null) confirm=true else onSolution() },
+                    enabled=session.state==PuzzleState.SOLVING || shown,
+                    modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=10.dp)) {
+                    Text(stringResource(if(shown) R.string.pz_show_solution else R.string.hint),maxLines=1,overflow=TextOverflow.Ellipsis)
+                }
+                if(confirm) AppAlertDialog(onDismissRequest={ confirm=false },
+                    title={ Text(stringResource(R.string.pz_show_solution)) },
+                    text={ Text(stringResource(R.string.pz_show_solution_rated)) },
+                    confirmButton={ TextButton(onClick={ confirm=false; onSolution() }) { Text(stringResource(R.string.pz_show_solution)) } },
+                    dismissButton={ TextButton(onClick={ confirm=false }) { Text(stringResource(R.string.cancel)) } })
             }
             Spacer(Modifier.width(4.dp))
             FilledTonalButton(onClick=onExit,modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=10.dp)) {
@@ -207,12 +247,15 @@ import androidx.compose.ui.unit.sp
                         if(refute?.reply!=null) OutlinedButton(onClick=onTogglePreview,modifier=Modifier.heightIn(min=48.dp)) {
                             Text(stringResource(if(preview) R.string.refute_hide else R.string.refute_show))
                         }
+                        if(!preview && ui.mode?.rated!=true) OutlinedButton(onClick=onSolution,modifier=Modifier.heightIn(min=48.dp)) {
+                            Text(stringResource(R.string.pz_show_solution))
+                        }
                     } else if(tip!=null) Text(buildAnnotatedString {
                         withStyle(SpanStyle(fontWeight=FontWeight.Bold)) { append(stringResource(R.string.course_tip)) }
                         append(" $tip")
                     },fontSize=14.sp)
                 }
-            } else if(prefs.showPlayroom) {
+            } else if(prefs.showPlayroom && !solved) {
                 val moment=when {
                     ui.hintShown -> BuddyMoment.HINT
                     ui.feedback==PuzzleFeedback.WRONG -> BuddyMoment.WRONG
@@ -233,13 +276,17 @@ import androidx.compose.ui.unit.sp
                 }
                 if(place!=null) Column(place.clip(RoundedCornerShape(12.dp)).card(palette).padding(16.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.puzzle_solved),fontFamily=FontFamily.Serif,fontSize=24.sp,color=palette.text)
+                    Text(stringResource(if(ui.solution) R.string.pz_solution_done else R.string.puzzle_solved),fontFamily=FontFamily.Serif,fontSize=24.sp,color=palette.text,textAlign=TextAlign.Center)
                     Text(ratedLine,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center,
                         modifier=Modifier.semantics { contentDescription=ratedLine.replace('−','-') })
-                    Text(stringResource(R.string.rating_puzzle_this,session.puzzle.rating),fontSize=13.sp,color=palette.muted,textAlign=TextAlign.Center)
+                    if(listLine!=null) Text(listLine,textAlign=TextAlign.Center)
+                    if(ui.showRating) Text(stringResource(R.string.rating_puzzle_this,session.puzzle.rating),fontSize=13.sp,color=palette.muted,textAlign=TextAlign.Center)
                     Button(onClick=onNext,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
                         Text(stringResource(nextLabel))
                     }
+                    if(canRetry) OutlinedButton(onClick=onTryAgain,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(stringResource(R.string.pz_try_again)) }
+                    if(canSave) TextButton(onClick={ onKeep(true) },modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_save)) }
+                    if(canRemove) TextButton(onClick={ onKeep(false) },modifier=Modifier.heightIn(min=48.dp)) { Text(stringResource(R.string.pz_remove)) }
                 }
             }
         }

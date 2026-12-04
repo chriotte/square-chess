@@ -133,6 +133,8 @@ fun PuzzleProgress.toSyncData(base: JSONObject? = null): JSONObject = copyOf(bas
     .put("puzzleId", puzzleId).put("attempts", attempts).put("solved", solved).put("firstTrySolved", firstTrySolved)
     .put("mistakes", mistakes).put("hints", hints).put("lastResult", lastResult).put("lastAttemptAt", lastAttemptAt)
     .put("reviewStep", reviewStep.orNull()).put("nextReviewAt", nextReviewAt.orNull())
+    .put("firstResult", firstResult.orNull()).put("firstAt", firstAt.orNull()).put("ratedChange", ratedChange.orNull())
+    .put("lastMissAt", lastMissAt.orNull()).put("saved", saved).put("clearedAt", clearedAt.orNull()).put("lastDay", lastDay.orNull())
 
 fun puzzleProgressFromSync(id: String, updated: Long, data: JSONObject): PuzzleProgress? = runCatching {
     PuzzleProgress(
@@ -145,8 +147,15 @@ fun puzzleProgressFromSync(id: String, updated: Long, data: JSONObject): PuzzleP
         lastResult = data.stringOrNull("lastResult")?.takeIf { r -> AttemptResult.entries.any { it.name == r } }
             ?: AttemptResult.ABANDONED.name,
         lastAttemptAt = updated,
-        reviewStep = data.intOrNull("reviewStep")?.coerceIn(0, REVIEW_DELAYS_MS.size - 1),
-        nextReviewAt = data.longOrNull("nextReviewAt")
+        reviewStep = data.intOrNull("reviewStep")?.coerceIn(0, MAX_REVIEW_STEP),
+        nextReviewAt = data.longOrNull("nextReviewAt"),
+        firstResult = data.stringOrNull("firstResult")?.takeIf { r -> AttemptResult.entries.any { it.name == r } },
+        firstAt = data.longOrNull("firstAt"),
+        ratedChange = data.intOrNull("ratedChange"),
+        lastMissAt = data.longOrNull("lastMissAt"),
+        saved = data.boolOrNull("saved") ?: false,
+        clearedAt = data.longOrNull("clearedAt"),
+        lastDay = data.stringOrNull("lastDay")
     )
 }.getOrNull()
 

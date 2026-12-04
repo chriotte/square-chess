@@ -120,7 +120,8 @@ fun themeStats(pool: List<Puzzle>, progress: Map<String, PuzzleProgress>): List<
         for (tag in puzzle.themes) {
             val i = index[tag] ?: continue
             tried[i]++
-            if (record.clean()) clean[i]++
+            // Accuracy counts the first try only, so practising a puzzle again does not raise it.
+            if (record.firstTryClean()) clean[i]++
         }
     }
     return TRAINING_TAGS.mapIndexed { i, tag -> ThemeStat(tag, tried[i], clean[i]) }

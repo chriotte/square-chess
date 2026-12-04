@@ -145,9 +145,15 @@ object SyncMerge {
             }
             SyncRecord.PUZZLE -> {
                 val local = store.puzzle(record.id)
-                if (record.deleted || (local != null && local.lastAttemptAt >= record.updated)) return SyncChanges()
+                if (record.deleted) return SyncChanges()
                 val progress = record.data?.let { puzzleProgressFromSync(record.id, record.updated, it) } ?: return SyncChanges()
-                store.savePuzzle(progress)
+                // The newer record wins, but the first try is the earliest either device knows.
+                if (local != null && local.lastAttemptAt >= record.updated) {
+                    val first = progress.firstAt
+                    if (first != null && (local.firstAt == null || first < local.firstAt)) store.savePuzzle(mergePuzzleRecords(local, progress))
+                    return SyncChanges()
+                }
+                store.savePuzzle(mergePuzzleRecords(local, progress))
                 SyncChanges(puzzles = true)
             }
             SyncRecord.KV -> {

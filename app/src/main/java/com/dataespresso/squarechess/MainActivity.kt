@@ -404,7 +404,9 @@ class MainActivity: ComponentActivity() {
                                         onExit={ draft=NotationDraft(); puzzles.exit() },
                                         onClearDraft={draft=NotationDraft()},onPlayDraft={submitDraft()},
                                         cancelDraft={ if(draft.text.isNotEmpty()) { draft=NotationDraft(); true } else false },
-                                        onTogglePreview={puzzles.togglePreview()})
+                                        onTogglePreview={puzzles.togglePreview()},
+                                        onSolution={puzzles.showSolution()},onSolutionStep={puzzles.solutionStep()},
+                                        onTryAgain={ draft=NotationDraft(); puzzles.tryAgain() },onKeep={ puzzles.keepForPractice(it) })
                                 }
                                 puzzleUi.quickFinished -> {
                                     BackHandler { puzzles.exit() }
@@ -420,7 +422,18 @@ class MainActivity: ComponentActivity() {
                                 }
                                 puzzleUi.view==PuzzleView.PROGRESS && !puzzleUi.loading -> {
                                     BackHandler { puzzles.openView(PuzzleView.HOME) }
-                                    ProgressScreen(puzzleUi,onBack={puzzles.openView(PuzzleView.HOME)},onTrain={puzzles.startTag(it)})
+                                    ProgressScreen(puzzleUi,onBack={puzzles.openView(PuzzleView.HOME)},onTrain={puzzles.startTag(it)},
+                                        onOne={puzzles.startPractice(only=it)})
+                                }
+                                puzzleUi.view==PuzzleView.RATED && !puzzleUi.loading -> {
+                                    BackHandler { puzzles.openView(PuzzleView.HOME) }
+                                    RatedStartScreen(puzzleUi,onBack={puzzles.openView(PuzzleView.HOME)},onDifficulty={puzzles.setDifficulty(it)},
+                                        onFive={puzzles.setFiveThenStop(it)},onStart={puzzles.startRated()})
+                                }
+                                puzzleUi.view==PuzzleView.PRACTICE && !puzzleUi.loading -> {
+                                    BackHandler { puzzles.openView(PuzzleView.HOME) }
+                                    PracticeScreen(puzzleUi,onBack={puzzles.openView(PuzzleView.HOME)},onPractise={ puzzles.startPractice(anyway=it) },
+                                        onOne={ puzzles.startPractice(only=it) },onRemove={ puzzles.keepForPractice(false,it) })
                                 }
                                 puzzleUi.view==PuzzleView.REPEAT && !puzzleUi.loading -> {
                                     BackHandler { puzzles.openView(PuzzleView.HOME) }
@@ -431,7 +444,8 @@ class MainActivity: ComponentActivity() {
                                     BackHandler { screen="home" }
                                     PuzzleLanding(puzzleUi,onHome={screen="home"},onTraining={puzzles.startTraining()},
                                         onQuick={puzzles.startQuick()},onReview={puzzles.startReview()},onTheme={puzzles.startTheme(it)},
-                                        onTag={puzzles.startTag(it)},onView={puzzles.openView(it)},onGoal={puzzles.setGoal(it)})
+                                        onTag={puzzles.startTag(it)},onView={puzzles.openView(it)},onGoal={puzzles.setGoal(it)},
+                                        onDaily={puzzles.startDaily()},onShowRating={puzzles.setShowRating(it)})
                                 }
                             }
                             "help" -> HelpAboutScreen(s.game?.mode,onExit={screen="home"})

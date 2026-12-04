@@ -98,6 +98,8 @@ data class PuzzleSession(
 
     /** Plays the opponent's scripted reply. */
     fun reply(): PuzzleSession = if(state==PuzzleState.OPPONENT_TO_MOVE) copy(ply=ply+1) else this
+    /** "Show the solution": the next move of the line, whoever plays it. */
+    fun advance(): PuzzleSession = if(state==PuzzleState.SOLVED) this else copy(ply=ply+1)
     fun withHint(): PuzzleSession = copy(hintUsed=true)
 
     companion object {

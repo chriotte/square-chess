@@ -21,8 +21,23 @@ data class PuzzleProgress(
     val lastResult: String,
     val lastAttemptAt: Long,
     val reviewStep: Int?,
-    val nextReviewAt: Long?
-)
+    val nextReviewAt: Long?,
+    /** The first attempt: its result, when it was, and the rating change it made (Rated puzzles only). */
+    val firstResult: String? = null,
+    val firstAt: Long? = null,
+    val ratedChange: Int? = null,
+    /** The last attempt that was not solved first try. */
+    val lastMissAt: Long? = null,
+    /** Put on Practise again by hand ("Save for practice"). */
+    @ColumnInfo(defaultValue="0") val saved: Boolean = false,
+    /** When it left Practise again after three first-try days. */
+    val clearedAt: Long? = null,
+    /** The last local day ("yyyy-MM-dd") it counted toward the daily goal: each puzzle counts once a day. */
+    val lastDay: String? = null,
+) {
+    val onList: Boolean get() = reviewStep != null
+    fun ready(now: Long): Boolean = onList && (nextReviewAt ?: 0L) <= now
+}
 
 @Dao interface PuzzleProgressDao {
     @Query("SELECT * FROM puzzle_progress") suspend fun all(): List<PuzzleProgress>
@@ -34,20 +49,32 @@ data class PuzzleProgress(
 
 private const val DAY_MS=24*60*60*1000L
 /**
- * Review delays by step. A puzzle solved with a mistake or a hint, or left unsolved, is due at
- * once (step 0), so "Review mistakes" can bring it back in the same sitting; each later solve
- * without help moves it on, and after the last step it leaves the review cycle.
+ * Practise again: a puzzle leaves the list after first-try solves on three different days: from the
+ * next day, then at least 3 days later, then at least 7 days later. A miss or a hint starts the count
+ * again. (The same rules as the website's puzzles.js; earlier versions used steps 0 to 3.)
  */
-val REVIEW_DELAYS_MS=listOf(0L,3*DAY_MS,7*DAY_MS,30*DAY_MS)
+const val PRACTICE_DAYS=3
+private val PRACTICE_GAPS_MS=listOf(3*DAY_MS,7*DAY_MS)
+/** Kept so synced records from earlier versions (steps 0 to 3) are read. */
+const val MAX_REVIEW_STEP=3
 
-/** The progress after one attempt, including the next review. */
-fun recordAttempt(old: PuzzleProgress?, puzzleId: String, result: AttemptResult, mistakes: Int, hint: Boolean, now: Long): PuzzleProgress {
-    val (step,due)=when {
-        result!=AttemptResult.FIRST_TRY -> 0 to now+REVIEW_DELAYS_MS[0]
-        old?.reviewStep==null -> null to null
-        old.reviewStep+1<REVIEW_DELAYS_MS.size -> (old.reviewStep+1).let { it to now+REVIEW_DELAYS_MS[it] }
-        else -> null to null
+/** The next local midnight after [now]. */
+fun nextDay(now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Long =
+    java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+/**
+ * The progress after one attempt. [retry]: "Try again" straight after, which never moves the puzzle
+ * on the list. [ratedChange]: the rating change this first attempt made (Rated puzzles only).
+ */
+fun recordAttempt(old: PuzzleProgress?, puzzleId: String, result: AttemptResult, mistakes: Int, hint: Boolean, now: Long,
+                  retry: Boolean = false, ratedChange: Int? = null, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): PuzzleProgress {
+    var step=old?.reviewStep; var due=old?.nextReviewAt; var cleared=old?.clearedAt
+    if(result!=AttemptResult.FIRST_TRY) { step=0; due=nextDay(now,zone) }
+    else if(old!=null && old.onList && !retry && now>=(old.nextReviewAt ?: 0L)) {
+        val counted=minOf(old.reviewStep!!,PRACTICE_DAYS-1)+1
+        if(counted>=PRACTICE_DAYS) { step=null; due=null; cleared=now } else { step=counted; due=now+PRACTICE_GAPS_MS[counted-1] }
     }
+    val first=(old?.attempts ?: 0)==0
     return PuzzleProgress(
         puzzleId=puzzleId,
         attempts=(old?.attempts ?: 0)+1,
@@ -58,9 +85,55 @@ fun recordAttempt(old: PuzzleProgress?, puzzleId: String, result: AttemptResult,
         lastResult=result.name,
         lastAttemptAt=now,
         reviewStep=step,
-        nextReviewAt=due
+        nextReviewAt=due,
+        firstResult=if(first) result.name else old?.firstResult,
+        firstAt=if(first) now else old?.firstAt,
+        ratedChange=if(first) ratedChange else old?.ratedChange,
+        lastMissAt=if(result!=AttemptResult.FIRST_TRY) now else old?.lastMissAt,
+        saved=(old?.saved ?: false) && step!=null,
+        clearedAt=cleared,
+        lastDay=old?.lastDay,
     )
 }
+/** "Save for practice": on the list, ready now. */
+fun PuzzleProgress.savedForPractice(now: Long): PuzzleProgress =
+    copy(saved=true, reviewStep=reviewStep ?: 0, nextReviewAt=if(onList) nextReviewAt else now, lastAttemptAt=maxOf(lastAttemptAt,now))
+/** "Remove from the list". */
+fun PuzzleProgress.removedFromPractice(now: Long): PuzzleProgress =
+    copy(saved=false, reviewStep=null, nextReviewAt=null, lastAttemptAt=maxOf(lastAttemptAt,now))
+/** Whether the first try was solved cleanly (older records without firstResult: only when it is certain). */
+fun PuzzleProgress?.firstTryClean(): Boolean {
+    if(this==null || attempts<=0) return false
+    firstResult?.let { return it==AttemptResult.FIRST_TRY.name }
+    return if(attempts==1) lastResult==AttemptResult.FIRST_TRY.name else firstTrySolved==attempts
+}
+/** The Practise again list: ready puzzles first (longest waiting first), then the others by when they are ready. */
+data class PracticeList(val ready: List<PuzzleProgress>, val later: List<PuzzleProgress>) { val size: Int get() = ready.size+later.size }
+fun practiceList(progress: Collection<PuzzleProgress>, now: Long): PracticeList {
+    val list=progress.filter { it.onList }.sortedBy { it.nextReviewAt ?: 0L }
+    return PracticeList(list.filter { it.ready(now) }, list.filterNot { it.ready(now) })
+}
+/** A synced record against this device's: the newer one wins, the first try is the earliest either knows. */
+fun mergePuzzleRecords(local: PuzzleProgress?, remote: PuzzleProgress): PuzzleProgress {
+    if(local==null) return remote
+    val newer=if(remote.lastAttemptAt>local.lastAttemptAt) remote else local
+    val older=if(newer===remote) local else remote
+    val first=if(older.firstAt!=null && (newer.firstAt==null || older.firstAt<newer.firstAt)) older else newer
+    return newer.copy(firstAt=first.firstAt, firstResult=first.firstResult, ratedChange=first.ratedChange)
+}
+/**
+ * The puzzle of the day: the same puzzle for everyone on a date (FNV-1a hash of "yyyy-MM-dd" over the
+ * pack, among puzzles rated 800 to 1800), the same as the website's dailyPuzzle.
+ */
+fun dailyPuzzle(pool: List<Puzzle>, day: String): Puzzle? {
+    val pick=pool.filter { it.rating in 800..1800 }
+    if(pick.isEmpty()) return null
+    var hash=0x811c9dc5L
+    for(c in day) { hash=hash xor c.code.toLong(); hash=(hash*0x01000193L) and 0xffffffffL }
+    return pick[(hash%pick.size).toInt()]
+}
+/** Difficulty for Rated puzzles: how far from the player's rating to look. */
+enum class PuzzleDifficulty(val offset: Int) { EASIER(-300), NORMAL(0), HARDER(300) }
 
 /** The puzzle rating a new player starts with; stored as "trainingLevel" (see Rating.kt). */
 const val START_TRAINING_LEVEL=1100
@@ -86,18 +159,22 @@ fun choosePuzzle(pool: List<Puzzle>, level: Int, progress: Map<String,PuzzleProg
 }
 
 /** Puzzles due for review at [now], the longest overdue first. */
-fun dueForReview(progress: Collection<PuzzleProgress>, now: Long): List<String> =
-    progress.filter { it.nextReviewAt!=null && it.nextReviewAt<=now }.sortedBy { it.nextReviewAt }.map { it.puzzleId }
+fun dueForReview(progress: Collection<PuzzleProgress>, now: Long): List<String> = practiceList(progress,now).ready.map { it.puzzleId }
 
 /** Totals for the Progress panel. */
-data class PuzzleTotals(val attempted: Int, val solvedFirstTry: Int, val solvedWithHelp: Int, val due: Int)
+data class PuzzleTotals(val attempted: Int, val solvedFirstTry: Int, val solvedWithHelp: Int, val due: Int,
+                        val onList: Int = 0, val cleared: Int = 0, val firstTryRate: Double = 0.0)
 
-fun puzzleTotals(progress: Collection<PuzzleProgress>, now: Long): PuzzleTotals = PuzzleTotals(
-    attempted=progress.size,
-    solvedFirstTry=progress.count { it.firstTrySolved>0 },
-    solvedWithHelp=progress.count { it.firstTrySolved==0 && it.solved>0 },
-    due=dueForReview(progress,now).size
-)
+fun puzzleTotals(progress: Collection<PuzzleProgress>, now: Long): PuzzleTotals {
+    val list=practiceList(progress,now)
+    return PuzzleTotals(
+        attempted=progress.size,
+        solvedFirstTry=progress.count { it.firstTrySolved>0 },
+        solvedWithHelp=progress.count { it.firstTrySolved==0 && it.solved>0 },
+        due=list.ready.size, onList=list.size, cleared=progress.count { it.clearedAt!=null },
+        firstTryRate=if(progress.isEmpty()) 0.0 else progress.count { it.firstTryClean() }.toDouble()/progress.size
+    )
+}
 
 /** One finished puzzle in a Quick 5 set. */
 data class QuickResult(val puzzleId: String, val result: AttemptResult, val hint: Boolean)

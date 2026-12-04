@@ -157,45 +157,62 @@ class PuzzleSessionTest {
 class PuzzleTrainingTest {
     private val day=24*60*60*1000L
 
-    @Test fun reviewScheduleBringsMistakesBack() {
-        val now=1_000_000L
-        val failed=recordAttempt(null,"p",AttemptResult.WITH_HELP,1,false,now)
-        assertEquals(0,failed.reviewStep)
-        assertEquals(now,failed.nextReviewAt)
-        assertEquals(listOf("p"),dueForReview(listOf(failed),now))
-        val second=recordAttempt(failed,"p",AttemptResult.FIRST_TRY,0,false,now+10)
-        assertEquals(1,second.reviewStep)
-        assertEquals(now+10+3*day,second.nextReviewAt)
-        assertEquals(emptyList<String>(),dueForReview(listOf(second),now+day))
-        val third=recordAttempt(second,"p",AttemptResult.FIRST_TRY,0,false,now+4*day)
-        assertEquals(now+4*day+7*day,third.nextReviewAt)
-        val fourth=recordAttempt(third,"p",AttemptResult.FIRST_TRY,0,false,now+12*day)
-        assertEquals(now+12*day+30*day,fourth.nextReviewAt)
-        val retired=recordAttempt(fourth,"p",AttemptResult.FIRST_TRY,0,false,now+50*day)
-        assertNull(retired.reviewStep)
-        assertNull(retired.nextReviewAt)
-        // A new mistake starts the cycle again.
-        assertEquals(0,recordAttempt(third,"p",AttemptResult.ABANDONED,0,true,now).reviewStep)
-        assertEquals(5,retired.attempts)
-        assertEquals(4,retired.firstTrySolved)
+    @Test fun practiseAgainNeedsThreeFirstTryDays() {
+        // The same cases as the website's logic tests (puzzles.js).
+        val zone=java.time.ZoneId.of("Europe/London")
+        val t0=java.time.LocalDateTime.of(2026,11,30,10,0).atZone(zone).toInstant().toEpochMilli()
+        val tomorrow=nextDay(t0,zone)
+        val failed=recordAttempt(null,"p",AttemptResult.WITH_HELP,1,false,t0,zone=zone)
+        assertEquals(0,failed.reviewStep); assertEquals(tomorrow,failed.nextReviewAt)
+        assertEquals("WITH_HELP",failed.firstResult); assertEquals(t0,failed.firstAt)
+        // A solve the same day does not count; from the next day it does.
+        val same=recordAttempt(failed,"p",AttemptResult.FIRST_TRY,0,false,t0+3_600_000,zone=zone)
+        assertEquals(0,same.reviewStep)
+        assertEquals(emptyList<String>(),dueForReview(listOf(failed),t0+1000)); assertEquals(listOf("p"),dueForReview(listOf(failed),tomorrow))
+        val d1=recordAttempt(same,"p",AttemptResult.FIRST_TRY,0,false,tomorrow+1000,zone=zone)
+        assertEquals(1,d1.reviewStep); assertEquals(tomorrow+1000+3*day,d1.nextReviewAt)
+        assertEquals(1,recordAttempt(d1,"p",AttemptResult.FIRST_TRY,0,false,d1.lastAttemptAt+day,zone=zone).reviewStep)
+        val d2=recordAttempt(d1,"p",AttemptResult.FIRST_TRY,0,false,d1.nextReviewAt!!,zone=zone)
+        assertEquals(2,d2.reviewStep)
+        val d3=recordAttempt(d2,"p",AttemptResult.FIRST_TRY,0,false,d2.nextReviewAt!!,zone=zone)
+        assertNull(d3.reviewStep); assertNotNull(d3.clearedAt)
+        assertEquals("WITH_HELP",d3.firstResult); assertFalse(d3.firstTryClean())
+        // A miss starts the count again; Try again never moves it on; old step 3 clears on the next counted day.
+        assertEquals(0,recordAttempt(d2,"p",AttemptResult.WITH_HELP,1,false,d2.nextReviewAt!!,zone=zone).reviewStep)
+        assertEquals(1,recordAttempt(d1,"p",AttemptResult.FIRST_TRY,0,false,d1.nextReviewAt!!,retry=true,zone=zone).reviewStep)
+        assertNull(recordAttempt(d2.copy(reviewStep=3,nextReviewAt=0),"p",AttemptResult.FIRST_TRY,0,false,t0,zone=zone).reviewStep)
+        // Save and remove; the first try for older records only when certain; the merge keeps the earliest first try.
+        val clean=recordAttempt(null,"y",AttemptResult.FIRST_TRY,0,false,t0,ratedChange=9,zone=zone)
+        assertNull(clean.reviewStep); assertEquals(9,clean.ratedChange)
+        assertEquals(0,clean.savedForPractice(t0).reviewStep); assertNull(failed.removedFromPractice(t0).reviewStep)
+        assertFalse(PuzzleProgress("q",2,2,1,0,0,"FIRST_TRY",0,null,null).firstTryClean())
+        assertTrue(PuzzleProgress("q",2,2,2,0,0,"FIRST_TRY",0,null,null).firstTryClean())
+        val m=mergePuzzleRecords(d1.copy(firstAt=t0+5,firstResult="FIRST_TRY"),d2.copy(firstAt=t0,firstResult="WITH_HELP"))
+        assertEquals(2,m.reviewStep); assertEquals("WITH_HELP",m.firstResult)
     }
     @Test fun firstTrySolveOfANewPuzzleIsNotReviewed() {
         val p=recordAttempt(null,"p",AttemptResult.FIRST_TRY,0,false,5)
         assertNull(p.nextReviewAt)
         assertEquals(1,p.solved)
     }
-    @Test fun hintOrAbandonGoesToReview() {
+    @Test fun hintOrAbandonGoesOnTheList() {
         assertEquals(0,recordAttempt(null,"p",AttemptResult.WITH_HELP,0,true,5).reviewStep)
         val left=recordAttempt(null,"p",AttemptResult.ABANDONED,2,false,5)
         assertEquals(0,left.solved)
         assertEquals(2,left.mistakes)
-        assertEquals(5L,left.nextReviewAt)
+        assertEquals(nextDay(5),left.nextReviewAt)
     }
     @Test fun dueListIsOldestFirst() {
-        val a=recordAttempt(null,"a",AttemptResult.WITH_HELP,1,false,300)
-        val b=recordAttempt(null,"b",AttemptResult.WITH_HELP,1,false,100)
-        val c=recordAttempt(null,"c",AttemptResult.WITH_HELP,1,false,900)
+        val a=recordAttempt(null,"a",AttemptResult.WITH_HELP,1,false,300).copy(nextReviewAt=300)
+        val b=recordAttempt(null,"b",AttemptResult.WITH_HELP,1,false,100).copy(nextReviewAt=100)
+        val c=recordAttempt(null,"c",AttemptResult.WITH_HELP,1,false,900).copy(nextReviewAt=900)
         assertEquals(listOf("b","a"),dueForReview(listOf(a,b,c),500))
+    }
+    @Test fun puzzleOfTheDayMatchesTheWebsite() {
+        val pool=(0 until 50).map { Puzzle("p$it","8/8/8/8/8/8/8/8 w - - 0 1",listOf("e2e4","e7e5"),700+it*30,90,emptySet()) }
+        val a=dailyPuzzle(pool,"2026-12-04")!!
+        assertEquals(a,dailyPuzzle(pool,"2026-12-04")); assertTrue(a.rating in 800..1800)
+        assertTrue(listOf("2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05").map { dailyPuzzle(pool,it)!!.id }.toSet().size>1)
     }
 
     private fun p(id: String, rating: Int, vararg themes: String) = Puzzle(id,"8/8/8/8/8/8/8/K6k w - - 0 1",listOf("a1a2","h1h2"),rating,90,themes.toSet())
@@ -234,6 +251,9 @@ class PuzzleTrainingTest {
             recordAttempt(null,"a",AttemptResult.FIRST_TRY,0,false,1),
             recordAttempt(null,"b",AttemptResult.WITH_HELP,1,false,1),
             recordAttempt(null,"c",AttemptResult.ABANDONED,0,true,1))
-        assertEquals(PuzzleTotals(3,1,1,2),puzzleTotals(progress,10))
+        val totals=puzzleTotals(progress,nextDay(1))
+        assertEquals(3,totals.attempted); assertEquals(1,totals.solvedFirstTry); assertEquals(1,totals.solvedWithHelp)
+        assertEquals(2,totals.due); assertEquals(2,totals.onList); assertEquals(1.0/3,totals.firstTryRate,1e-9)
+        assertEquals(0,puzzleTotals(progress,10).due)
     }
 }

@@ -96,7 +96,7 @@ class RatingDeviceTest {
             tap("Exit")
             // The same puzzle again: seen before, so it does not count.
             solve(scenario,"0Xh1Y")
-            nodeWith("Not rated: only the first try at a puzzle counts.")
+            nodeWith("Seen before · not rated")
             assertEquals(after,prefs.getInt("trainingLevel",0))
         }
     } }
