@@ -36,7 +36,9 @@ class HomeActions(
     val onContinue: () -> Unit, val onComputer: () -> Unit, val onPuzzles: () -> Unit, val onTwoPlayers: () -> Unit,
     val onRecord: () -> Unit, val onSetUp: () -> Unit, val onClock: () -> Unit,
     val onHistory: () -> Unit, val onSettings: () -> Unit, val onHelp: () -> Unit, val onClose: () -> Unit,
-    val onBuddy: () -> Unit, val onOpenGame: (SavedGame) -> Unit
+    val onBuddy: () -> Unit, val onOpenGame: (SavedGame) -> Unit,
+    /** The player's club on the website (Play Store app, signed in): a tile beside Puzzles that opens its page. */
+    val club: ClubLink? = null, val onClub: () -> Unit = {}
 )
 
 /**
@@ -92,16 +94,26 @@ class HomeActions(
         HomeTile(stringResource(R.string.puzzles), stringResource(R.string.puzzles_subtitle),
             modifier = Modifier.weight(1f), onClick = actions.onPuzzles) { PuzzleIcon() }
     }
+    val club = actions.club
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The club takes Set up a position's place; that moves to the small tiles, as on the website.
+        if (club != null) HomeTile(if (club.count > 1) stringResource(R.string.club_tile_several) else club.name,
+            club.club ?: stringResource(R.string.club_tile_sub), modifier = Modifier.weight(1f), onClick = actions.onClub) {
+            Row { PieceIcon(Piece.WHITE_PAWN, 26.dp); PieceIcon(Piece.WHITE_KING, 26.dp); PieceIcon(Piece.WHITE_PAWN, 26.dp) }
+        }
         HomeTile(stringResource(R.string.over_the_board), stringResource(R.string.tile_two_players_sub),
             modifier = Modifier.weight(1f), onClick = actions.onTwoPlayers) {
             Row { PieceIcon(Piece.WHITE_PAWN, 30.dp); PieceIcon(Piece.BLACK_PAWN, 30.dp) }
         }
-        HomeTile(stringResource(R.string.editor_title), stringResource(R.string.tile_setup_sub),
+        if (club == null) HomeTile(stringResource(R.string.editor_title), stringResource(R.string.tile_setup_sub),
             modifier = Modifier.weight(1f), onClick = actions.onSetUp) { PieceIcon(Piece.WHITE_ROOK) }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    if (club != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SmallTile(stringResource(R.string.editor_title), Modifier.weight(1f), actions.onSetUp, stringResource(R.string.tile_setup_sub)) { PieceIcon(Piece.WHITE_ROOK, 28.dp) }
         SmallTile(stringResource(R.string.record_physical_game), Modifier.weight(1f), actions.onRecord) { PieceIcon(Piece.BLACK_BISHOP, 28.dp) }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (club == null) SmallTile(stringResource(R.string.record_physical_game), Modifier.weight(1f), actions.onRecord) { PieceIcon(Piece.BLACK_BISHOP, 28.dp) }
         SmallTile(stringResource(R.string.chess_clock), Modifier.weight(1f), actions.onClock, stringResource(R.string.chess_clock_subtitle)) { ClockIcon() }
     }
 }

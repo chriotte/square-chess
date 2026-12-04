@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The club tile on Home (Play Store app, signed in): it opens the player's group or club on the website. -->
+<resources>
+    <string name="club_tile_several">Gruppene dine</string>
+    <string name="club_tile_sub">Klubben din på squarechess.org</string>
+</resources>

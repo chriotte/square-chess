@@ -301,7 +301,9 @@ class MainActivity: ComponentActivity() {
                                 onHistory={ screen="history" }, onSettings={ screen="settings" },
                                 onHelp={ screen="help"; vm.pauseForNavigation() }, onClose={ finish() },
                                 onBuddy={ screen="buddy" },
-                                onOpenGame={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" }
+                                onOpenGame={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
+                                club=if(ONLINE) accountUi.club else null,
+                                onClub={ accountUi.club?.let { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(it.url))) } } }
                             )) else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) { Column(Modifier.fillMaxHeight().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=24.dp)) {
                               // On a drawn world the header and footer sit on cards, so their text never lies on the picture.
                               val onCard=if(world!=World.CLASSIC) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
@@ -329,6 +331,11 @@ class MainActivity: ComponentActivity() {
                                 LandingOption(stringResource(R.string.play_against_computer)) { openNewGame(GameMode.COMPUTER) }
                                 LandingOption(stringResource(R.string.puzzles),stringResource(R.string.puzzles_subtitle)) {
                                     vm.pauseForNavigation(); screen="puzzles"
+                                }
+                                if(ONLINE) accountUi.club?.let { club ->
+                                    LandingOption(if(club.count>1) stringResource(R.string.club_tile_several) else club.name,club.club ?: stringResource(R.string.club_tile_sub)) {
+                                        runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(club.url))) }
+                                    }
                                 }
                                 LandingOption(stringResource(R.string.over_the_board)) { openNewGame(GameMode.LOCAL_TWO_PLAYER) }
                                 LandingOption(stringResource(R.string.record_physical_game)) { openNewGame(GameMode.PHYSICAL_BOARD_RECORDING) }

@@ -43,6 +43,10 @@ class AccountStore(private val prefs: SharedPreferences) : SyncSession {
     var clubUnlockOff: Boolean
         get() = prefs.getBoolean(CLUB_UNLOCK_OFF, false)
         set(value) { prefs.edit().putBoolean(CLUB_UNLOCK_OFF, value).apply() }
+    /** The player's club on the website, for the Home tile (kept so it shows offline). */
+    var club: ClubLink?
+        get() = ClubLink.fromJson(prefs.getString(CLUB, null))
+        set(value) { prefs.edit().putString(CLUB, value?.toJson()).apply() }
     /** Forgets the token and the sync position. Games, puzzles and settings on the device stay. */
     fun signOut() { prefs.edit().clear().apply() }
 
@@ -70,6 +74,7 @@ class AccountStore(private val prefs: SharedPreferences) : SyncSession {
         const val USERNAME = "username"
         const val MANAGED = "managed"
         const val CLUB_UNLOCK_OFF = "club.unlockOff"
+        const val CLUB = "club.link"
         const val CURSOR = "cursor"
         const val LAST_SYNC = "lastSync"
         const val TOMBSTONES = "tombstones"
@@ -163,6 +168,8 @@ data class AccountUi(
     val managed: Boolean = false,
     /** A club account signed in on a device with games of its own: replace them, or sign out. */
     val confirmReplace: Boolean = false,
+    /** The player's club on the website, for the Home tile. */
+    val club: ClubLink? = null,
 ) {
     val signedIn: Boolean get() = username != null && status != SyncStatus.SIGNED_OUT && status != SyncStatus.SIGNING_IN
 }
@@ -199,8 +206,8 @@ class SyncManager internal constructor(
     /** What a sync changed here; open screens reload. */
     val changes: SharedFlow<SyncChanges> = _changes
 
-    private fun initialState() = if (account.signedIn) AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed) else AccountUi()
-    private fun idle() = AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed)
+    private fun initialState() = if (account.signedIn) AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed, club = account.club) else AccountUi()
+    private fun idle() = AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed, club = account.club)
 
     /** Whether "Unlock all items" is turned off by the account's club. */
     val clubUnlockOff: Boolean get() = account.signedIn && account.clubUnlockOff
@@ -309,6 +316,8 @@ class SyncManager internal constructor(
             // A club account never sends up what was on the device before it signed in.
             if (first && !account.managed && engine.keepLocalValuesIfAccountHasNone(now())) changes += engine.run()
             account.lastSync = now()
+            // The club on the website (the Home tile); a server without clubs, or a slow answer, keeps the last one.
+            account.token?.let { token -> runCatching { api.club(token) }.onSuccess { account.club = it } }
             _state.value = idle()
             if (changes.any) _changes.tryEmit(changes)
         } catch (e: CancellationException) { throw e }

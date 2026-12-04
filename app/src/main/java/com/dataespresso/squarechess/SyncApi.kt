@@ -73,6 +73,24 @@ class SyncApi(private val server: String = SignInConfig.server, private val time
         call("POST", "delete", token, JSONObject().put("password", password).toString(), "application/json")
     }
 
+    /**
+     * The player's club on the website (the clubs add-on's group/me): their group and its club, or a club
+     * they joined without a group. Null when they are in none, or the server has no clubs.
+     */
+    fun club(token: String): ClubLink? {
+        val json = call("GET", "group/me", token)
+        val base = server.trimEnd('/')
+        val groups = json.optJSONArray("groups")
+        val clubs = json.optJSONArray("clubs")
+        return when {
+            groups != null && groups.length() > 0 -> groups.getJSONObject(0).let { g ->
+                ClubLink(g.optString("name"), g.optString("orgName"), groups.length(), "$base/groups/#/my") }
+            clubs != null && clubs.length() > 0 -> clubs.getJSONObject(0).let { c ->
+                ClubLink(c.optString("name"), null, clubs.length(), "$base/clubs/?c=" + java.net.URLEncoder.encode(c.optString("slug"), "UTF-8")) }
+            else -> null
+        }
+    }
+
     private fun call(method: String, path: String, token: String?, body: String? = null, type: String? = null): JSONObject {
         val connection = try {
             (URL("${server.trimEnd('/')}/api/$path").openConnection() as HttpURLConnection).apply {
@@ -111,6 +129,16 @@ class SyncApi(private val server: String = SignInConfig.server, private val time
             }
             return json!!
         } finally { connection.disconnect() }
+    }
+}
+
+/** The player's club for the Home tile: [name] (a group, or a club), its club, how many, and the page to open. */
+data class ClubLink(val name: String, val club: String?, val count: Int, val url: String) {
+    fun toJson(): String = org.json.JSONObject().put("name", name).put("club", club).put("count", count).put("url", url).toString()
+    companion object {
+        fun fromJson(text: String?): ClubLink? = text?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }?.let {
+            ClubLink(it.optString("name"), it.optString("club").takeIf { c -> c.isNotEmpty() && c != "null" }, it.optInt("count", 1), it.optString("url"))
+        }?.takeIf { it.name.isNotEmpty() && it.url.startsWith("https://") }
     }
 }
 
