@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="players_title">Spillere</string>
+    <string name="players_help">Alle som spiller på denne enheten har egne partier, oppgaver, rating, kompis og innstillinger. Hver spiller kan spille frakoblet eller logge inn med sin egen squarechess.org-konto.</string>
+    <string name="player_online">Pålogget som %1$s</string>
+    <string name="player_offline">Frakoblet, bare på denne enheten</string>
+    <string name="player_playing_now">Spiller nå</string>
+    <string name="player_switch">Bytt</string>
+    <string name="player_rename">Gi nytt navn</string>
+    <string name="player_account">Konto</string>
+    <string name="player_sign_in">Logg inn</string>
+    <string name="player_remove">Fjern</string>
+    <string name="player_add">Legg til spiller</string>
+    <string name="player_remove_title">Fjerne %1$s?</string>
+    <string name="player_remove_text">Partiene, oppgavefremgangen og innstillingene på denne enheten slettes. En squarechess.org-konto og partiene der blir ikke rørt.</string>
+    <string name="player_name">Navn</string>
+    <string name="player_chip">Spiller: %1$s</string>
+    <string name="players_settings_sub">Spiller nå: %1$s</string>
+    <string name="player_first_default">Spiller 1</string>
+</resources>

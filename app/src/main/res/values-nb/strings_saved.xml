@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_for_later">Lagre til senere</string>
+    <string name="save_for_later_text">Tar vare på en kopi av partiet slik det er nå. Du finner det på startsiden under Lagret til senere, og kan fortsette derfra når du vil.</string>
+    <string name="save_for_later_name">Navn</string>
+    <string name="save_for_later_default">Lagret %1$s</string>
+    <string name="save_for_later_save">Lagre</string>
+    <string name="saved_for_later">Lagret til senere</string>
+    <string name="saved_for_later_done">Lagret til senere. Du finner partiet på startsiden.</string>
+</resources>

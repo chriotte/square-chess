@@ -65,6 +65,7 @@ fun SavedGame.toSyncData(base: JSONObject? = null): JSONObject {
         .put("hintsEnabled", hintsEnabled).put("evaluationEnabled", evaluationEnabled)
         .put("evaluations", evaluations)
         .put("unrated", unrated)
+        .put("savedName", savedName.orNull())
     // The server caps the game rating leaderboard with these: never drop a rating the game has.
     rating?.let { r ->
         json.put("rating", copyOf(base?.optJSONObject("rating")).put("before", r.before).put("after", r.after)
@@ -125,7 +126,8 @@ fun savedGameFromSync(id: String, updated: Long, data: JSONObject): SavedGame? =
         hintsEnabled = data.boolOrNull("hintsEnabled") ?: false,
         evaluationEnabled = data.boolOrNull("evaluationEnabled") ?: false,
         evaluations = data.stringOrNull("evaluations").orEmpty(),
-        unrated = data.boolOrNull("unrated") ?: false
+        unrated = data.boolOrNull("unrated") ?: false,
+        savedName = data.stringOrNull("savedName")?.take(SAVED_NAME_MAX)
     ).withRating(data.optJSONObject("rating")?.let(::ratingChangeFromSync)).withClock(clock, 0)
 }.getOrNull()
 

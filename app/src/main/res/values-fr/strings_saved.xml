@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_for_later">Garder pour plus tard</string>
+    <string name="save_for_later_text">Garde une copie de la partie telle qu\'elle est maintenant. Tu la retrouves sur l\'accueil, dans Gardées pour plus tard, et tu peux reprendre de là quand tu veux.</string>
+    <string name="save_for_later_name">Nom</string>
+    <string name="save_for_later_default">Gardée le %1$s</string>
+    <string name="save_for_later_save">Garder</string>
+    <string name="saved_for_later">Gardées pour plus tard</string>
+    <string name="saved_for_later_done">Gardée pour plus tard. Tu la retrouves sur l\'accueil.</string>
+</resources>

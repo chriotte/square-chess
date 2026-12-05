@@ -135,6 +135,7 @@ class MainActivity: ComponentActivity() {
                 val prefs=settings
                 val allGames by vm.history.collectAsState(initial=emptyList())
                 val recentGames=remember(allGames) { recentGames(allGames) }
+                val savedGames=remember(allGames) { savedForLater(allGames) }
                 // Stickers are worked out from saved games and puzzle progress, only with Playful extras on.
                 // A game counts when it ends, so the games are not replayed after every move.
                 var earned by remember { mutableStateOf<Set<Sticker>>(emptySet()) }
@@ -185,7 +186,7 @@ class MainActivity: ComponentActivity() {
                 var clockPreset by rememberSaveable { mutableStateOf("Untimed") }
                 var clockPresetMenu by remember { mutableStateOf(false) }
                 var importedFen by rememberSaveable { mutableStateOf<String?>(null) }
-                val ratingPrefs=remember { TrainingPrefs(getSharedPreferences(PuzzleViewModel.PREFS,MODE_PRIVATE)) }
+                val ratingPrefs=remember { TrainingPrefs(getSharedPreferences(Players.prefsName(this@MainActivity,PuzzleViewModel.PREFS),MODE_PRIVATE)) }
                 // The position editor's board, and whether the new game starts from it.
                 var editorFen by rememberSaveable { mutableStateOf(START_FEN) }
                 var fromEditor by rememberSaveable { mutableStateOf(false) }
@@ -302,8 +303,9 @@ class MainActivity: ComponentActivity() {
                                 onClock={ screen="standaloneClock" },
                                 onHistory={ screen="history" }, onSettings={ screen="settings" },
                                 onHelp={ screen="help"; vm.pauseForNavigation() }, onClose={ finish() },
-                                onBuddy={ screen="buddy" },
+                                onBuddy={ screen="buddy" }, onPlayers={ screen="players" },
                                 onOpenGame={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
+                                saved=savedGames, onDeleteSaved={ pendingDelete=it },
                                 club=if(ONLINE) accountUi.club else null,
                                 onClub={ accountUi.club?.let { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(it.url))) } } }
                             )) else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) { Column(Modifier.fillMaxHeight().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=24.dp)) {
@@ -323,6 +325,7 @@ class MainActivity: ComponentActivity() {
                                     // For e-ink devices with the navigation bar hidden; a game is already saved on Home.
                                     TextButton(onClick={finish()}) { Text(stringResource(R.string.close_app)) }
                                 }
+                                PlayerChip { screen="players" }
                                 if(settings.showPlayroom) HomeBuddyCard(settings,earned) { screen="buddy" }
                                 if(s.game!=null) Button(
                                     onClick={ flip=defaultFlipFor(s.game); reviewPly=null; screen="game"; vm.foreground() },
@@ -351,6 +354,9 @@ class MainActivity: ComponentActivity() {
                               }
                               // Below the menu, so the first screen looks as before; scroll down to reach it.
                               Spacer(Modifier.height(24.dp))
+                              RecentGamesList(savedGames,prefs,{ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
+                                  null,R.string.saved_for_later) { pendingDelete=it }
+                              Spacer(Modifier.height(12.dp))
                               RecentGamesList(recentGames,prefs,onOpen={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
                                   onAll={screen="history"})
                               }
@@ -373,6 +379,11 @@ class MainActivity: ComponentActivity() {
                                 LaunchedEffect(earned) { if(!settings.seenStickers.containsAll(earned)) saveSettings(settings.copy(seenStickers=settings.seenStickers+earned)) }
                                 BuddyScreen(settings,earned,onChange={ saveSettings(it) },onExit={screen="home"},
                                     clubUnlockOff=remember(settings) { SyncManager.get(this@MainActivity).clubUnlockOff })
+                            }
+                            "players" -> {
+                                BackHandler { screen="home" }
+                                PlayersScreen(onSwitch={ id -> lifecycleScope.launch { vm.pauseForNavigation().join(); Players.switchTo(this@MainActivity,id) } },
+                                    onExit={screen="home"},onAccount={screen="account"})
                             }
                             "history" -> Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
                                 BackHandler { screen="home" }
@@ -397,7 +408,7 @@ class MainActivity: ComponentActivity() {
                               SettingsScreen(settings,onChange={ saveSettings(it) },onExit={screen="home"},
                                 language=remember { LanguageSetting.chosen(this@MainActivity) },
                                 onLanguage={ LanguageSetting.set(this@MainActivity,it) },
-                                account=accountUi,onAccount={screen="account"})
+                                account=accountUi,onAccount={screen="account"},onPlayers={screen="players"})
                             }
                             "account" -> {
                               BackHandler { screen="settings" }
@@ -711,6 +722,7 @@ class MainActivity: ComponentActivity() {
                         val shown=reviewPly?.let { ChessPosition(s.position.initialFen,s.timelineMoves().take(it)) } ?: s.position
                         editorFen=shown.board.fen; dialog=""; if(reviewPly!=null) { endReview(); reviewPly=null }; vm.pauseForNavigation(); screen="editor"
                     }){Text(stringResource(R.string.editor_from_game))}
+                    if(s.game!=null && s.position.moves.isNotEmpty()) TextButton(onClick={dialog="savelater"}){Text(stringResource(R.string.save_for_later))}
                     s.game?.let { game ->
                         MenuSection(stringResource(R.string.section_share))
                         TextButton(onClick={
@@ -728,6 +740,21 @@ class MainActivity: ComponentActivity() {
                     // For e-ink devices with the navigation bar hidden. The clock pause is saved before the app closes.
                     TextButton(onClick={dialog="";lifecycleScope.launch { vm.pauseForNavigation().join(); finish() }}){Text(stringResource(R.string.save_close))}
                 }},confirmButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.back_to_board))}})
+                if(dialog=="savelater") {
+                    val defaultName=stringResource(R.string.save_for_later_default,historyDate(System.currentTimeMillis()))
+                    var name by remember { mutableStateOf(defaultName) }
+                    AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.save_for_later))},
+                        text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Text(stringResource(R.string.save_for_later_text))
+                            OutlinedTextField(name,{ name=it.take(SAVED_NAME_MAX) },singleLine=true,
+                                label={Text(stringResource(R.string.save_for_later_name))},modifier=Modifier.fillMaxWidth())
+                        }},
+                        confirmButton={TextButton(onClick={
+                            vm.saveForLater(name.ifBlank { defaultName },reviewPly); dialog=""
+                            android.widget.Toast.makeText(this@MainActivity,R.string.saved_for_later_done,android.widget.Toast.LENGTH_SHORT).show()
+                        }){Text(stringResource(R.string.save_for_later_save))}},
+                        dismissButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.cancel))}})
+                }
                 if(dialog=="resign") AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.resign_title))},
                     text={Text(stringResource(R.string.resign_text))},
                     confirmButton={TextButton(onClick={
@@ -1197,6 +1224,7 @@ internal fun historyDate(millis: Long): String =
         .combinedClickable(onClick=onOpen,onLongClick=onDelete,onLongClickLabel=deleteLabel)
         .padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
+            game.savedName?.let { Text(it,fontSize=17.sp,fontWeight=FontWeight.Medium) }
             Text("${displayName(res,game.white)} · ${displayName(res,game.black)}",fontSize=17.sp,fontWeight=FontWeight.Medium)
             Text("$mode · ${historyDate(game.updated)} · ${pluralStringResource(R.plurals.history_moves,fullMoves,fullMoves)}",fontSize=12.sp,color=LocalPalette.current.muted)
         }

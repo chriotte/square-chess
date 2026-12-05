@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="players_title">Spieler</string>
+    <string name="players_help">Alle, die auf diesem Gerät spielen, haben eigene Partien, Aufgaben, Wertung, Buddy und Einstellungen. Jeder kann offline spielen oder sich mit dem eigenen squarechess.org-Konto anmelden.</string>
+    <string name="player_online">Online als %1$s</string>
+    <string name="player_offline">Offline, nur auf diesem Gerät</string>
+    <string name="player_playing_now">Spielt gerade</string>
+    <string name="player_switch">Wechseln</string>
+    <string name="player_rename">Umbenennen</string>
+    <string name="player_account">Konto</string>
+    <string name="player_sign_in">Anmelden</string>
+    <string name="player_remove">Entfernen</string>
+    <string name="player_add">Spieler hinzufügen</string>
+    <string name="player_remove_title">%1$s entfernen?</string>
+    <string name="player_remove_text">Partien, Aufgabenfortschritt und Einstellungen auf diesem Gerät werden gelöscht. Ein squarechess.org-Konto und die dort gespeicherten Partien bleiben unberührt.</string>
+    <string name="player_name">Name</string>
+    <string name="player_chip">Es spielt: %1$s</string>
+    <string name="players_settings_sub">Es spielt gerade: %1$s</string>
+    <string name="player_first_default">Spieler 1</string>
+</resources>

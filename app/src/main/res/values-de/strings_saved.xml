@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_for_later">Für später speichern</string>
+    <string name="save_for_later_text">Speichert eine Kopie der Partie, wie sie jetzt ist. Du findest sie auf der Startseite unter Für später gespeichert und kannst jederzeit dort weiterspielen.</string>
+    <string name="save_for_later_name">Name</string>
+    <string name="save_for_later_default">Gespeichert %1$s</string>
+    <string name="save_for_later_save">Speichern</string>
+    <string name="saved_for_later">Für später gespeichert</string>
+    <string name="saved_for_later_done">Für später gespeichert. Du findest die Partie auf der Startseite.</string>
+</resources>

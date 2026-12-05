@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="players_title">玩家</string>
+    <string name="players_help">在这台设备上下棋的每个人都有自己的对局、谜题、等级分、伙伴和设置。每位玩家都可以离线下棋，或登录自己的 squarechess.org 账号。</string>
+    <string name="player_online">已登录：%1$s</string>
+    <string name="player_offline">离线，仅在本设备</string>
+    <string name="player_playing_now">正在玩</string>
+    <string name="player_switch">切换</string>
+    <string name="player_rename">改名</string>
+    <string name="player_account">账号</string>
+    <string name="player_sign_in">登录</string>
+    <string name="player_remove">移除</string>
+    <string name="player_add">添加玩家</string>
+    <string name="player_remove_title">移除 %1$s？</string>
+    <string name="player_remove_text">将删除其在本设备上的对局、谜题进度和设置。squarechess.org 账号及其中保存的对局不受影响。</string>
+    <string name="player_name">名字</string>
+    <string name="player_chip">玩家：%1$s</string>
+    <string name="players_settings_sub">正在玩：%1$s</string>
+    <string name="player_first_default">玩家 1</string>
+</resources>

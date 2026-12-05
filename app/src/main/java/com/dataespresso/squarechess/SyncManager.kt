@@ -384,11 +384,18 @@ class SyncManager internal constructor(
             instance ?: create(context.applicationContext).also { instance = it }
         }
 
+        /** Stops syncing for the player who was using the app; the next [get] starts for the new one. */
+        fun reset() = synchronized(this) {
+            instance?.let { it.scope.cancel(); it.detach() }
+            instance = null
+        }
+
         private fun create(context: Context): SyncManager {
             val db = appChessDatabase(context)
             val settings = SettingsStore(context)
-            val puzzlePrefs = context.getSharedPreferences(PuzzleViewModel.PREFS, Context.MODE_PRIVATE)
-            val account = AccountStore(context.getSharedPreferences("account", Context.MODE_PRIVATE))
+            val puzzlePrefs = context.getSharedPreferences(Players.prefsName(context, PuzzleViewModel.PREFS), Context.MODE_PRIVATE)
+            val settingsPrefs = context.getSharedPreferences(Players.prefsName(context, Players.SETTINGS), Context.MODE_PRIVATE)
+            val account = AccountStore(context.getSharedPreferences(Players.prefsName(context, Players.ACCOUNT), Context.MODE_PRIVATE))
             val manager = SyncManager(account, AppSyncStore(db, settings, puzzlePrefs, account), SyncApi(),
                 CoroutineScope(SupervisorJob() + Dispatchers.IO), playroomReset = { settings.setPlayroomUpdated(0) })
             manager.clearBases = { db.syncBase().clear() }
@@ -398,14 +405,20 @@ class SyncManager internal constructor(
                 if (current.unlockAll) { settings.save(current.copy(unlockAll = false), playroomUpdated = settings.playroomUpdated); true } else false
             }
             // Any saved game or puzzle result, and a new training level or Playroom choice, asks for a sync.
-            db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(arrayOf("games", "puzzle_progress")) {
+            val observer = object : InvalidationTracker.Observer(arrayOf("games", "puzzle_progress")) {
                 override fun onInvalidated(tables: Set<String>) = manager.requestSync()
-            })
+            }
+            db.invalidationTracker.addObserver(observer)
             manager.prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                 if (key == "playroom.updated" || key == PuzzleViewModel.LEVEL_UPDATED_KEY || key?.endsWith(TrainingPrefs.UPDATED) == true) manager.requestSync()
             }.also {
-                context.getSharedPreferences("settings", Context.MODE_PRIVATE).registerOnSharedPreferenceChangeListener(it)
+                settingsPrefs.registerOnSharedPreferenceChangeListener(it)
                 puzzlePrefs.registerOnSharedPreferenceChangeListener(it)
+            }
+            manager.detach = {
+                db.invalidationTracker.removeObserver(observer)
+                settingsPrefs.unregisterOnSharedPreferenceChangeListener(manager.prefsListener)
+                puzzlePrefs.unregisterOnSharedPreferenceChangeListener(manager.prefsListener)
             }
             return manager
         }
@@ -416,4 +429,6 @@ class SyncManager internal constructor(
     }
     /** SharedPreferences holds listeners weakly; this keeps the one above alive. */
     private var prefsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    /** Undoes what create() registered, when another player starts using the app. */
+    private var detach: () -> Unit = {}
 }

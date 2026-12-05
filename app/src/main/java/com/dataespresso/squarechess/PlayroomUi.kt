@@ -1,5 +1,8 @@
 package com.dataespresso.squarechess
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -204,24 +207,26 @@ private fun stageFrame(world: World): Color = when (world) {
  * Recently played games under the Home menu, each with its position, result and date. Tapping
  * one opens it, as in Game history; the last row opens the whole history.
  */
-@Composable fun RecentGamesList(games: List<SavedGame>, prefs: AppSettings, onOpen: (SavedGame) -> Unit, onAll: () -> Unit) {
+@Composable fun RecentGamesList(games: List<SavedGame>, prefs: AppSettings, onOpen: (SavedGame) -> Unit, onAll: (() -> Unit)?,
+                                @StringRes title: Int = R.string.recent_games, onDelete: ((SavedGame) -> Unit)? = null) {
     if (games.isEmpty()) return
     val palette = LocalPalette.current
     val drawn = LocalWorld.current != World.CLASSIC
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.recent_games).uppercase(), fontSize = 11.sp, letterSpacing = 1.sp,
+        Text(stringResource(title).uppercase(), fontSize = 11.sp, letterSpacing = 1.sp,
             color = if (drawn) palette.text else palette.muted, fontWeight = FontWeight.Medium,
             modifier = Modifier.semantics { heading() }.then(
                 if (drawn) Modifier.clip(RoundedCornerShape(6.dp)).background(palette.card).padding(horizontal = 8.dp, vertical = 3.dp)
                 else Modifier.padding(start = 4.dp)))
-        games.forEach { game -> RecentGameRow(game, prefs) { onOpen(game) } }
-        TextButton(onClick = onAll, modifier = if (drawn) Modifier.clip(RoundedCornerShape(10.dp)).background(palette.card) else Modifier) {
+        games.forEach { game -> RecentGameRow(game, prefs, onDelete?.let { { it(game) } }) { onOpen(game) } }
+        if (onAll != null) TextButton(onClick = onAll, modifier = if (drawn) Modifier.clip(RoundedCornerShape(10.dp)).background(palette.card) else Modifier) {
             Text(stringResource(R.string.recent_all_games))
         }
     }
 }
 
-@Composable private fun RecentGameRow(game: SavedGame, prefs: AppSettings, onOpen: () -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+@Composable private fun RecentGameRow(game: SavedGame, prefs: AppSettings, onDelete: (() -> Unit)? = null, onOpen: () -> Unit) {
     val palette = LocalPalette.current
     val computer = game.mode == GameMode.COMPUTER.name
     val result = stringResource(when {
@@ -240,15 +245,23 @@ private fun stageFrame(world: World): Color = when (world) {
     val plies = game.moves.split(' ').count { it.isNotBlank() }
     val moves = pluralStringResource(R.plurals.history_moves, (plies + 1) / 2, (plies + 1) / 2)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).clickable(role = Role.Button, onClick = onOpen)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette)
+            .then(if (onDelete != null) Modifier.combinedClickable(role = Role.Button, onClick = onOpen, onLongClick = onDelete,
+                onLongClickLabel = stringResource(R.string.delete_game_action)) else Modifier.clickable(role = Role.Button, onClick = onOpen))
             .padding(8.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically
     ) {
         MiniBoard(game, prefs, Modifier.size(56.dp).clip(RoundedCornerShape(4.dp)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("$result · $who", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            Text("$moves · ${historyDate(game.updated)}", fontSize = 12.sp, color = palette.muted)
+            val name = game.savedName
+            if (name != null) {
+                Text(name, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text("$who · $moves", fontSize = 12.sp, color = palette.muted)
+            } else {
+                Text("$result · $who", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text("$moves · ${historyDate(game.updated)}", fontSize = 12.sp, color = palette.muted)
+            }
         }
         Text("›", color = palette.accent, fontSize = 24.sp, modifier = Modifier.padding(horizontal = 8.dp))
     }

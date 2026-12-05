@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_for_later">Save for later</string>
+    <string name="save_for_later_text">Keeps a copy of the game as it is now. You find it on Home under Saved for later, and can carry on from there whenever you like.</string>
+    <string name="save_for_later_name">Name</string>
+    <string name="save_for_later_default">Saved %1$s</string>
+    <string name="save_for_later_save">Save</string>
+    <string name="saved_for_later">Saved for later</string>
+    <string name="saved_for_later_done">Saved for later. You find it on Home.</string>
+</resources>

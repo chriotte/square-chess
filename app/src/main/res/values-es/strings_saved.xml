@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_for_later">Guardar para después</string>
+    <string name="save_for_later_text">Guarda una copia de la partida tal como está ahora. La encontrarás en Inicio, en Guardadas para después, y podrás seguir desde ahí cuando quieras.</string>
+    <string name="save_for_later_name">Nombre</string>
+    <string name="save_for_later_default">Guardada %1$s</string>
+    <string name="save_for_later_save">Guardar</string>
+    <string name="saved_for_later">Guardadas para después</string>
+    <string name="saved_for_later_done">Guardada para después. La encontrarás en Inicio.</string>
+</resources>

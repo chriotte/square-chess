@@ -152,7 +152,7 @@ class PuzzleViewModel internal constructor(
         { PuzzleCatalog.puzzles(app) },Random.Default,System::currentTimeMillis,REPLY_DELAY_MS,StockfishController(app))
 
     val state=MutableStateFlow(PuzzleUi())
-    private val prefs=app.getSharedPreferences(PREFS,Context.MODE_PRIVATE)
+    private val prefs=app.getSharedPreferences(Players.prefsName(app,PREFS),Context.MODE_PRIVATE)
     private val training=TrainingPrefs(prefs,now)
     private val lock=Mutex()
     private var puzzles: List<Puzzle> = emptyList()

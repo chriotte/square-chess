@@ -45,7 +45,7 @@ class GameViewModel private constructor(
     val state = MutableStateFlow(GameUi())
     val history = db.games().observeGames()
     /** The game rating lives with the puzzle values; finished rated games update it once. */
-    private val ratings = TrainingPrefs(app.getSharedPreferences(PuzzleViewModel.PREFS, android.content.Context.MODE_PRIVATE))
+    private val ratings = TrainingPrefs(app.getSharedPreferences(Players.prefsName(app, PuzzleViewModel.PREFS), android.content.Context.MODE_PRIVATE))
     private var revision = 0L
     private val commitLock = Mutex()
     private var foreground = true
@@ -350,6 +350,23 @@ class GameViewModel private constructor(
         val saved=g.copy(orientationFlipped=flipped).withClock(state.value.clock,SystemClock.elapsedRealtime())
         db.games().save(saved)
         state.value=state.value.copy(game=saved)
+    } }
+    /**
+     * Save for later: a copy of the game as it is now, or at [ply] while reviewing, listed on Home
+     * under [name]. The copy never counts for the game rating, so it cannot be rated twice, and it
+     * is dated just before the open game, which stays the one to continue.
+     */
+    fun saveForLater(name: String, ply: Int? = null) = viewModelScope.launch { commitLock.withLock {
+        val g=state.value.game ?: return@withLock
+        val now=SystemClock.elapsedRealtime()
+        val current=g.withClock(state.value.clock,now)
+        val moves=ply?.let { movesOf(current.moves+" "+current.undone).take(it).joinToString(" ") } ?: current.moves
+        val atEnd=ply==null || moves==current.moves
+        val copy=current.copy(id=UUID.randomUUID().toString(),moves=moves,undone="",
+            result=if(atEnd) current.result else "*",resultReason=if(atEnd) current.resultReason else "",
+            unrated=true,ratingBefore=null,ratingAfter=null,ratingChange=null,ratingOpponent=null,ratingProvisional=null,
+            savedName=name.trim().take(SAVED_NAME_MAX).ifEmpty { null },updated=g.updated-1)
+        db.games().save(if(atEnd) copy else copy.withClock(null,now))
     } }
     fun acknowledgeResult() { state.value=state.value.copy(resultEvent=null) }
     data class ImportSummary(val imported: Int, val duplicates: Int, val failures: List<String>)

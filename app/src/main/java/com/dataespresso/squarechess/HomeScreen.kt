@@ -36,7 +36,9 @@ class HomeActions(
     val onContinue: () -> Unit, val onComputer: () -> Unit, val onPuzzles: () -> Unit, val onTwoPlayers: () -> Unit,
     val onRecord: () -> Unit, val onSetUp: () -> Unit, val onClock: () -> Unit,
     val onHistory: () -> Unit, val onSettings: () -> Unit, val onHelp: () -> Unit, val onClose: () -> Unit,
-    val onBuddy: () -> Unit, val onOpenGame: (SavedGame) -> Unit,
+    val onBuddy: () -> Unit, val onOpenGame: (SavedGame) -> Unit, val onPlayers: () -> Unit = {},
+    /** Games kept with Save for later, and a long press to delete one. */
+    val saved: List<SavedGame> = emptyList(), val onDeleteSaved: (SavedGame) -> Unit = {},
     /** The player's club on the website (Play Store app, signed in): a tile beside Puzzles that opens its page. */
     val club: ClubLink? = null, val onClub: () -> Unit = {}
 )
@@ -63,15 +65,18 @@ class HomeActions(
                     Text(stringResource(R.string.app_name_title), color = palette.text, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                     TextButton(onClick = actions.onClose) { Text(stringResource(R.string.close_app)) }
                 }
+                PlayerChip(actions.onPlayers)
                 if (wide) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(14.dp)) { PlayColumn(game, settings, actions) }
                     Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         if (settings.showPlayroom) HomeBuddyCard(settings, earned, actions.onBuddy)
+                        RecentGamesList(actions.saved, settings, actions.onOpenGame, null, R.string.saved_for_later, actions.onDeleteSaved)
                         RecentGamesList(recent, settings, onOpen = actions.onOpenGame, onAll = actions.onHistory)
                     }
                 } else {
                     if (settings.showPlayroom) HomeBuddyCard(settings, earned, actions.onBuddy)
                     PlayColumn(game, settings, actions)
+                    RecentGamesList(actions.saved, settings, actions.onOpenGame, null, R.string.saved_for_later, actions.onDeleteSaved)
                     RecentGamesRow(recent, settings, actions.onOpenGame, actions.onHistory)
                 }
             }

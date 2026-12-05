@@ -44,7 +44,9 @@ data class SavedGame(
     @ColumnInfo(defaultValue="NULL") val ratingOpponent: Int? = null,
     @ColumnInfo(defaultValue="NULL") val ratingProvisional: Boolean? = null,
     /** Moves taken back, the next one first (Timeline.kt): kept until a different move is played. This device only. */
-    @ColumnInfo(defaultValue="''") val undone: String = ""
+    @ColumnInfo(defaultValue="''") val undone: String = "",
+    /** Set on a copy kept with Save for later: the name it is listed under on Home. */
+    @ColumnInfo(defaultValue="NULL") val savedName: String? = null
 ) {
     val rating: GameRatingChange? get() =
         if(ratingBefore==null || ratingAfter==null || ratingChange==null || ratingOpponent==null) null
@@ -52,6 +54,9 @@ data class SavedGame(
     fun withRating(r: GameRatingChange?) = copy(ratingBefore=r?.before,ratingAfter=r?.after,ratingChange=r?.change,
         ratingOpponent=r?.opponent,ratingProvisional=r?.provisional)
 }
+/** The longest name a game saved for later can have. */
+const val SAVED_NAME_MAX = 60
+
 @Dao interface GameDao {
     @Query("SELECT * FROM games ORDER BY updated DESC") fun observeGames(): Flow<List<SavedGame>>
     @Query("SELECT * FROM games ORDER BY updated DESC LIMIT 1") suspend fun latest(): SavedGame?
@@ -77,7 +82,7 @@ data class SyncBase(val kind: String, val id: String, val updated: Long, val del
     @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun save(base: SyncBase)
     @Query("DELETE FROM sync_base") suspend fun clear()
 }
-@Database(entities=[SavedGame::class, PuzzleProgress::class, SyncBase::class], version=11, exportSchema=true)
+@Database(entities=[SavedGame::class, PuzzleProgress::class, SyncBase::class], version=12, exportSchema=true)
 abstract class ChessDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun puzzleProgress(): PuzzleProgressDao
@@ -158,6 +163,11 @@ val MIGRATION_9_10 = object: Migration(9,10) {
     }
 }
 /** Moves taken back stay in the game (Timeline.kt). */
+val MIGRATION_11_12 = object: Migration(11,12) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `games` ADD COLUMN `savedName` TEXT DEFAULT NULL")
+    }
+}
 val MIGRATION_10_11 = object: Migration(10,11) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `games` ADD COLUMN `undone` TEXT NOT NULL DEFAULT ''")
@@ -165,7 +175,7 @@ val MIGRATION_10_11 = object: Migration(10,11) {
 }
 fun openChessDatabase(context: Context, name: String="square-chess.db") =
     Room.databaseBuilder(context,ChessDatabase::class.java,name)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build()
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12).build()
 
 /**
  * The app's one database, open for the life of the process. View models must not close it: a save
@@ -173,8 +183,14 @@ fun openChessDatabase(context: Context, name: String="square-chess.db") =
  */
 @Volatile private var appDatabase: ChessDatabase? = null
 fun appChessDatabase(context: Context): ChessDatabase = appDatabase ?: synchronized(ChessDatabase::class) {
-    appDatabase ?: openChessDatabase(context.applicationContext).also { appDatabase=it }
+    appDatabase ?: openChessDatabase(context.applicationContext,Players.databaseName(context)).also { appDatabase=it }
 }
+
+/**
+ * Lets go of the database when another player starts using the app (Players.switchTo). It is not
+ * closed: a save started just before the switch may still be running on it.
+ */
+fun forgetAppDatabase() = synchronized(ChessDatabase::class) { appDatabase=null }
 
 fun defaultFlipFor(game: SavedGame?): Boolean = game?.orientationFlipped
     ?: (game?.mode==GameMode.COMPUTER.name && !game.humanWhite)

@@ -84,8 +84,8 @@ val AppSettings.lightSquare: Color get() = if (world == World.CLASSIC) boardThem
 val AppSettings.darkSquare: Color get() = if (world == World.CLASSIC) boardTheme.dark else world.dark
 
 /** Small per-device preferences; saved games stay in Room. */
-class SettingsStore(context: Context) {
-    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+class SettingsStore(context: Context, name: String = Players.prefsName(context, Players.SETTINGS)) {
+    private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
     fun load() = AppSettings(
         sound = prefs.getBoolean("sound", true),
         haptics = prefs.getBoolean("haptics", true),
@@ -140,7 +140,7 @@ class SettingsStore(context: Context) {
 
 @Composable fun SettingsScreen(settings: AppSettings, onChange: (AppSettings) -> Unit, onExit: () -> Unit,
                                language: AppLanguage? = null, onLanguage: (String) -> Unit = {},
-                               account: AccountUi? = null, onAccount: () -> Unit = {}) {
+                               account: AccountUi? = null, onAccount: () -> Unit = {}, onPlayers: (() -> Unit)? = null) {
     var languageDialog by remember { mutableStateOf(false) }
     Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         TextButton(onClick = onExit) { Text(stringResource(R.string.home_back)) }
@@ -208,6 +208,20 @@ class SettingsStore(context: Context) {
         SettingSwitch(stringResource(R.string.face_to_face), stringResource(R.string.face_to_face_help), settings.faceToFace) { onChange(settings.copy(faceToFace = it)) }
         SettingSwitch(stringResource(R.string.spoken_moves_words), stringResource(R.string.spoken_moves_words_help), settings.spokenMovesInWords) { onChange(settings.copy(spokenMovesInWords = it)) }
         SettingSwitch(stringResource(R.string.text_mode), stringResource(R.string.text_mode_help), settings.textMode) { onChange(settings.copy(textMode = it)) }
+        // Who plays on this device: each player has their own games, buddy and account.
+        if (onPlayers != null) {
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val player = remember { Players.active(context) }
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onPlayers).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.players_title), fontSize = 16.sp)
+                    Text(stringResource(R.string.players_settings_sub, playerName(player)), fontSize = 12.sp, color = LocalPalette.current.muted)
+                }
+                Text("›", fontSize = 24.sp)
+            }
+        }
         // Optional account and backups. Here in Settings, away from the Playroom screens children use.
         if (account != null) {
             Spacer(Modifier.height(12.dp))

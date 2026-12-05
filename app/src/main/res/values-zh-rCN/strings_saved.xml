@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_for_later">稍后再下</string>
+    <string name="save_for_later_text">保存这盘棋当前的副本。你可以在首页的“稍后再下”里找到它，随时从这里接着下。</string>
+    <string name="save_for_later_name">名称</string>
+    <string name="save_for_later_default">保存于 %1$s</string>
+    <string name="save_for_later_save">保存</string>
+    <string name="saved_for_later">稍后再下</string>
+    <string name="saved_for_later_done">已保存。你可以在首页找到它。</string>
+</resources>

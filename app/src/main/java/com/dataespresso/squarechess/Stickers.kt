@@ -167,7 +167,10 @@ internal fun earnedStickers(games: List<SavedGame>, puzzles: Collection<PuzzlePr
 
 /** The most recently played games (finished or not), newest first, for the list on Home. */
 fun recentGames(games: List<SavedGame>, count: Int = 5): List<SavedGame> =
-    games.filter { it.moves.isNotBlank() }.sortedByDescending { it.updated }.take(count)
+    games.filter { it.moves.isNotBlank() && it.savedName == null }.sortedByDescending { it.updated }.take(count)
+
+/** Games kept with Save for later, newest first. */
+fun savedForLater(games: List<SavedGame>): List<SavedGame> = games.filter { it.savedName != null }.sortedByDescending { it.updated }
 
 /** The most recent finished games, newest first. */
 fun recentFinishedGames(games: List<SavedGame>, count: Int = 3): List<SavedGame> =
