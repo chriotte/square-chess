@@ -167,6 +167,15 @@ class OutfitTest {
         assertEquals(Item.PET_PAWN, allowed[Slot.PET])
     }
 
+    @Test fun aPiecePetKeepsItsColour() {
+        val outfit = Outfit(pet = PetColour.WHITE).with(Slot.PET, Item.PET_KNIGHT)
+        assertEquals("PET_KNIGHT,pet:WHITE", outfit.encode())
+        assertEquals(outfit, Outfit.decode(outfit.encode()))
+        assertTrue(Item.PET_KNIGHT.piecePet)
+        assertFalse(Item.PET_PANCAKE.piecePet)
+        assertEquals(Item.PET_PANCAKE, Outfit.decode("PET_PANCAKE")[Slot.PET])
+    }
+
     @Test fun everyItemHasASticker() {
         Item.entries.forEach { assertNotNull("$it", it.sticker) }
         assertEquals(Sticker.entries.toSet(), decodeStickers(encodeStickers(Sticker.entries.toSet())))

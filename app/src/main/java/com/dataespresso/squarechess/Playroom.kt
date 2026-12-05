@@ -119,6 +119,7 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
     TROPHY(Slot.HAND, R.string.item_trophy, Sticker.CLIMBER),
     TELESCOPE(Slot.HAND, R.string.item_telescope, Sticker.FAR_SIGHT),
     LANTERN(Slot.HAND, R.string.item_lantern, Sticker.GOOD_COMPANY),
+    PET_PANCAKE(Slot.PET, R.string.item_pet_pancake, Sticker.FIRST_GAME),
     PET_PAWN(Slot.PET, R.string.item_pet_pawn, Sticker.FIRST_GAME),
     PET_KNIGHT(Slot.PET, R.string.item_pet_knight, Sticker.PUZZLES_200),
     PET_BISHOP(Slot.PET, R.string.item_pet_bishop, Sticker.BISHOP_MATE),
@@ -133,25 +134,36 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
 
 fun Item.unlocked(earned: Set<Sticker>): Boolean = sticker==null || sticker in earned
 
+/** The pets that are chess pieces, which can be white or black. */
+val Item.piecePet: Boolean get() = this in setOf(Item.PET_PAWN, Item.PET_KNIGHT, Item.PET_BISHOP, Item.PET_ROOK, Item.PET_QUEEN, Item.PET_KING)
+
+/** The colour of a piece pet. Not chosen, it is black on light cards and white on dark ones. */
+enum class PetColour(@StringRes val label: Int, val color: Color) {
+    WHITE(R.string.pet_white, Color(0xFFF7F4EC)),
+    BLACK(R.string.pet_black, Color(0xFF26302C))
+}
+
 /**
- * What the buddy wears (at most one item per slot), and for the human buddies a skin tone and hair
- * colour. Null colours mean the buddy's own, as drawn.
+ * What the buddy wears (at most one item per slot), for the human buddies a skin tone and hair
+ * colour, and the colour of a piece pet. Null colours mean the buddy's own, as drawn.
  */
-data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = null, val hair: HairColour? = null) {
+data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = null, val hair: HairColour? = null,
+                  val pet: PetColour? = null) {
     operator fun get(slot: Slot): Item? = items[slot]
     fun with(slot: Slot, item: Item?): Outfit = copy(items = if(item==null) items-slot else items+(slot to item))
     /** Only the items that are still unlocked, for example after saved games were deleted. Colours are never locked. */
     fun allowed(earned: Set<Sticker>): Outfit = copy(items = items.filterValues { it.unlocked(earned) })
-    /** Item names, then "skin:TONE" and "hair:COLOUR"; older versions skip the names they do not know. */
+    /** Item names, then "skin:TONE", "hair:COLOUR" and "pet:COLOUR"; older versions skip the names they do not know. */
     fun encode(): String = (items.values.sortedBy { it.slot.ordinal }.map { it.name } +
-        listOfNotNull(skin?.let { "skin:${it.name}" }, hair?.let { "hair:${it.name}" })).joinToString(",")
+        listOfNotNull(skin?.let { "skin:${it.name}" }, hair?.let { "hair:${it.name}" }, pet?.let { "pet:${it.name}" })).joinToString(",")
     companion object {
         fun decode(text: String?): Outfit {
             val parts = text.orEmpty().split(',').map { it.trim() }
             return Outfit(
                 parts.mapNotNull { name -> Item.entries.firstOrNull { it.name==name } }.associateBy { it.slot },
                 parts.firstNotNullOfOrNull { p -> SkinTone.entries.firstOrNull { "skin:${it.name}"==p } },
-                parts.firstNotNullOfOrNull { p -> HairColour.entries.firstOrNull { "hair:${it.name}"==p } })
+                parts.firstNotNullOfOrNull { p -> HairColour.entries.firstOrNull { "hair:${it.name}"==p } },
+                parts.firstNotNullOfOrNull { p -> PetColour.entries.firstOrNull { "pet:${it.name}"==p } })
         }
     }
 }

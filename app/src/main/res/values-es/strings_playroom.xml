@@ -177,4 +177,8 @@
     <string name="pieces_title">Piezas</string>
     <string name="pieces_classic">Clásicas</string>
     <string name="pieces_buddies">Compañeros</string>
+    <string name="item_pet_pancake">Tortita pequeña</string>
+    <string name="buddy_pet_colour">Color de la mascota</string>
+    <string name="pet_white">Blanca</string>
+    <string name="pet_black">Negra</string>
 </resources>

@@ -177,4 +177,8 @@
     <string name="pieces_title">Brikker</string>
     <string name="pieces_classic">Klassisk</string>
     <string name="pieces_buddies">Kompiser</string>
+    <string name="item_pet_pancake">Lille pannekake</string>
+    <string name="buddy_pet_colour">Farge på kjæledyret</string>
+    <string name="pet_white">Hvit</string>
+    <string name="pet_black">Svart</string>
 </resources>

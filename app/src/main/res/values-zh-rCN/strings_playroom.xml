@@ -177,4 +177,8 @@
     <string name="pieces_title">棋子</string>
     <string name="pieces_classic">经典</string>
     <string name="pieces_buddies">小伙伴</string>
+    <string name="item_pet_pancake">小煎饼</string>
+    <string name="buddy_pet_colour">宠物颜色</string>
+    <string name="pet_white">白色</string>
+    <string name="pet_black">黑色</string>
 </resources>

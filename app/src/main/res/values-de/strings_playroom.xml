@@ -177,4 +177,8 @@
     <string name="pieces_title">Figuren</string>
     <string name="pieces_classic">Klassisch</string>
     <string name="pieces_buddies">Kumpel</string>
+    <string name="item_pet_pancake">Kleiner Pfannkuchen</string>
+    <string name="buddy_pet_colour">Farbe des Haustiers</string>
+    <string name="pet_white">Weiß</string>
+    <string name="pet_black">Schwarz</string>
 </resources>

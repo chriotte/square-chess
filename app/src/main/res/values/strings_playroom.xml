@@ -192,4 +192,8 @@
     <string name="pieces_title">Pieces</string>
     <string name="pieces_classic">Classic</string>
     <string name="pieces_buddies">Buddies</string>
+    <string name="item_pet_pancake">Little Pancake</string>
+    <string name="buddy_pet_colour">Pet colour</string>
+    <string name="pet_white">White</string>
+    <string name="pet_black">Black</string>
 </resources>

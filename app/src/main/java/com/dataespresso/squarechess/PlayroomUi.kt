@@ -375,6 +375,11 @@ private fun stageFrame(world: World): Color = when (world) {
         Slot.entries.forEach { slot ->
             MenuSection(stringResource(slot.label))
             ItemChips(slot, outfit, wearable) { item -> onChange(settings.copy(outfit = outfit.with(slot, item))) }
+            // A chess-piece pet can be a white piece or a black one.
+            if (slot == Slot.PET && outfit[Slot.PET]?.piecePet == true) {
+                MenuSection(stringResource(R.string.buddy_pet_colour))
+                ColourChips(PetColour.entries, outfit.pet, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(pet = it))) }
+            }
         }
         MenuSection(stringResource(R.string.sticker_book))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette)) {
