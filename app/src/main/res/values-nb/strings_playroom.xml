@@ -181,4 +181,16 @@
     <string name="buddy_pet_colour">Farge på kjæledyret</string>
     <string name="pet_white">Hvit</string>
     <string name="pet_black">Svart</string>
+    <string name="buddy_ride">Kjøretøy: %1$s</string>
+    <string name="buddy_ride_help">Kompisen din sitter i sitt eget kjøretøy.</string>
+    <string name="buddy_cape">Kappe</string>
+    <string name="buddy_cape_help">Den røde kappen til Magnus.</string>
+    <string name="buddy_metal">Metall</string>
+    <string name="ride_robot">Flygende pannekake</string>
+    <string name="ride_magnus">Bananraketten</string>
+    <string name="ride_girl">Papirfly</string>
+    <string name="ride_princess">Flygende tekopp</string>
+    <string name="ride_monkey">Bananskateboard</string>
+    <string name="ride_sloth">Kjempesnegl</string>
+    <string name="ride_bob">Romskip</string>
 </resources>

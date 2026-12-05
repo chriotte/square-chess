@@ -181,4 +181,16 @@
     <string name="buddy_pet_colour">Couleur de l\'animal</string>
     <string name="pet_white">Blanc</string>
     <string name="pet_black">Noir</string>
+    <string name="buddy_ride">Véhicule : %1$s</string>
+    <string name="buddy_ride_help">Ton compagnon monte dans son propre véhicule.</string>
+    <string name="buddy_cape">Cape</string>
+    <string name="buddy_cape_help">La cape rouge de Magnus.</string>
+    <string name="buddy_metal">Métal</string>
+    <string name="ride_robot">Crêpe volante</string>
+    <string name="ride_magnus">Fusée Banane</string>
+    <string name="ride_girl">Avion en papier</string>
+    <string name="ride_princess">Tasse volante</string>
+    <string name="ride_monkey">Skate banane</string>
+    <string name="ride_sloth">Escargot géant</string>
+    <string name="ride_bob">Vaisseau spatial</string>
 </resources>

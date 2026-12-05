@@ -176,6 +176,16 @@ class OutfitTest {
         assertEquals(Item.PET_PANCAKE, Outfit.decode("PET_PANCAKE")[Slot.PET])
     }
 
+    @Test fun aRideAndMagnusWithoutHisCapeAreKept() {
+        val outfit = Outfit(skin = SkinTone.DARK, ride = true, cape = false)
+        assertEquals("skin:DARK,ride,nocape", outfit.encode())
+        assertEquals(outfit, Outfit.decode(outfit.encode()))
+        assertEquals(Outfit(), Outfit.decode(""))
+        assertTrue(Outfit().cape)
+        assertFalse(Outfit().ride)
+        Buddy.entries.forEach { assertNotEquals(0, it.ride) }
+    }
+
     @Test fun everyItemHasASticker() {
         Item.entries.forEach { assertNotNull("$it", it.sticker) }
         assertEquals(Sticker.entries.toSet(), decodeStickers(encodeStickers(Sticker.entries.toSet())))

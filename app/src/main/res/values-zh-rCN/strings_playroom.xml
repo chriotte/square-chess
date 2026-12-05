@@ -181,4 +181,16 @@
     <string name="buddy_pet_colour">宠物颜色</string>
     <string name="pet_white">白色</string>
     <string name="pet_black">黑色</string>
+    <string name="buddy_ride">座驾：%1$s</string>
+    <string name="buddy_ride_help">伙伴坐上自己的座驾。</string>
+    <string name="buddy_cape">披风</string>
+    <string name="buddy_cape_help">马格努斯的红披风。</string>
+    <string name="buddy_metal">金属</string>
+    <string name="ride_robot">飞行煎饼</string>
+    <string name="ride_magnus">香蕉火箭</string>
+    <string name="ride_girl">纸飞机</string>
+    <string name="ride_princess">飞天茶杯</string>
+    <string name="ride_monkey">香蕉滑板</string>
+    <string name="ride_sloth">巨型蜗牛</string>
+    <string name="ride_bob">宇宙飞船</string>
 </resources>

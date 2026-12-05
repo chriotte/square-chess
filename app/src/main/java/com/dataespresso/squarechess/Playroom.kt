@@ -30,13 +30,20 @@ enum class Buddy(@StringRes val label: Int, @StringRes val intro: Int) {
 /** The buddies that are people, and so can have their skin and hair colour chosen. */
 val Buddy.human: Boolean get() = this == Buddy.MAGNUS || this == Buddy.GIRL || this == Buddy.PRINCESS
 
-/** Skin tones, light to dark, as in the emoji skin-tone range. */
-enum class SkinTone(@StringRes val label: Int, val color: Color) {
-    LIGHT(R.string.skin_light, Color(0xFFF3CDA9)),
-    MEDIUM_LIGHT(R.string.skin_medium_light, Color(0xFFE2B084)),
-    MEDIUM(R.string.skin_medium, Color(0xFFC68B5E)),
-    MEDIUM_DARK(R.string.skin_medium_dark, Color(0xFF9C6641)),
-    DARK(R.string.skin_dark, Color(0xFF6E4630))
+/** Skin tones, light to dark, as in the emoji skin-tone range. On Little Robot, [metal] is the same choice. */
+enum class SkinTone(@StringRes val label: Int, val color: Color, val metal: Color) {
+    LIGHT(R.string.skin_light, Color(0xFFF3CDA9), Color(0xFFD6DBDF)),
+    MEDIUM_LIGHT(R.string.skin_medium_light, Color(0xFFE2B084), Color(0xFFC0C7CC)),
+    MEDIUM(R.string.skin_medium, Color(0xFFC68B5E), Color(0xFFA9B1B8)),
+    MEDIUM_DARK(R.string.skin_medium_dark, Color(0xFF9C6641), Color(0xFF878F97)),
+    DARK(R.string.skin_dark, Color(0xFF6E4630), Color(0xFF666D75))
+}
+
+/** Each buddy's own vehicle, from the stories where there is one. */
+@get:StringRes val Buddy.ride: Int get() = when (this) {
+    Buddy.ROBOT -> R.string.ride_robot; Buddy.MAGNUS -> R.string.ride_magnus; Buddy.GIRL -> R.string.ride_girl
+    Buddy.PRINCESS -> R.string.ride_princess; Buddy.MONKEY -> R.string.ride_monkey; Buddy.SLOTH -> R.string.ride_sloth
+    Buddy.BOB -> R.string.ride_bob
 }
 
 enum class HairColour(@StringRes val label: Int, val color: Color) {
@@ -144,18 +151,20 @@ enum class PetColour(@StringRes val label: Int, val color: Color) {
 }
 
 /**
- * What the buddy wears (at most one item per slot), for the human buddies a skin tone and hair
- * colour, and the colour of a piece pet. Null colours mean the buddy's own, as drawn.
+ * What the buddy wears (at most one item per slot), a skin tone (Little Robot's metal, lighter or
+ * darker) and hair colour, and the colour of a piece pet. Null colours mean the buddy's own, as
+ * drawn. [ride] puts the buddy in its own vehicle; [cape] false takes off Magnus's own cape.
  */
 data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = null, val hair: HairColour? = null,
-                  val pet: PetColour? = null) {
+                  val pet: PetColour? = null, val ride: Boolean = false, val cape: Boolean = true) {
     operator fun get(slot: Slot): Item? = items[slot]
     fun with(slot: Slot, item: Item?): Outfit = copy(items = if(item==null) items-slot else items+(slot to item))
     /** Only the items that are still unlocked, for example after saved games were deleted. Colours are never locked. */
     fun allowed(earned: Set<Sticker>): Outfit = copy(items = items.filterValues { it.unlocked(earned) })
-    /** Item names, then "skin:TONE", "hair:COLOUR" and "pet:COLOUR"; older versions skip the names they do not know. */
+    /** Item names, then "skin:TONE", "hair:COLOUR", "pet:COLOUR", "ride" and "nocape"; older versions skip the names they do not know. */
     fun encode(): String = (items.values.sortedBy { it.slot.ordinal }.map { it.name } +
-        listOfNotNull(skin?.let { "skin:${it.name}" }, hair?.let { "hair:${it.name}" }, pet?.let { "pet:${it.name}" })).joinToString(",")
+        listOfNotNull(skin?.let { "skin:${it.name}" }, hair?.let { "hair:${it.name}" }, pet?.let { "pet:${it.name}" },
+            "ride".takeIf { ride }, "nocape".takeIf { !cape })).joinToString(",")
     companion object {
         fun decode(text: String?): Outfit {
             val parts = text.orEmpty().split(',').map { it.trim() }
@@ -163,7 +172,8 @@ data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = 
                 parts.mapNotNull { name -> Item.entries.firstOrNull { it.name==name } }.associateBy { it.slot },
                 parts.firstNotNullOfOrNull { p -> SkinTone.entries.firstOrNull { "skin:${it.name}"==p } },
                 parts.firstNotNullOfOrNull { p -> HairColour.entries.firstOrNull { "hair:${it.name}"==p } },
-                parts.firstNotNullOfOrNull { p -> PetColour.entries.firstOrNull { "pet:${it.name}"==p } })
+                parts.firstNotNullOfOrNull { p -> PetColour.entries.firstOrNull { "pet:${it.name}"==p } },
+                ride = "ride" in parts, cape = "nocape" !in parts)
         }
     }
 }

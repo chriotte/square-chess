@@ -359,6 +359,18 @@ private fun stageFrame(world: World): Color = when (world) {
                 }
             }
         }
+        // Every buddy has its own vehicle; Magnus can take his cape off.
+        SettingSwitch(stringResource(R.string.buddy_ride, stringResource(settings.buddy.ride)), stringResource(R.string.buddy_ride_help), outfit.ride) {
+            onChange(settings.copy(outfit = outfit.copy(ride = it)))
+        }
+        if (settings.buddy == Buddy.MAGNUS) SettingSwitch(stringResource(R.string.buddy_cape), stringResource(R.string.buddy_cape_help), outfit.cape) {
+            onChange(settings.copy(outfit = outfit.copy(cape = it)))
+        }
+        // Little Robot's metal can be lighter or darker; it follows the same choice as skin.
+        if (settings.buddy == Buddy.ROBOT && !palette.eink) {
+            MenuSection(stringResource(R.string.buddy_metal))
+            ColourChips(SkinTone.entries, outfit.skin, { it.label }, { it.metal }) { onChange(settings.copy(outfit = outfit.copy(skin = it))) }
+        }
         // Skin and hair for the human buddies. Not locked: everyone can make the buddy look like them.
         // E-ink draws the buddy in black and white, so the colours would not show there.
         if (settings.buddy.human && !palette.eink) {

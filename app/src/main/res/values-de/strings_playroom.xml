@@ -181,4 +181,16 @@
     <string name="buddy_pet_colour">Farbe des Haustiers</string>
     <string name="pet_white">Weiß</string>
     <string name="pet_black">Schwarz</string>
+    <string name="buddy_ride">Fahren: %1$s</string>
+    <string name="buddy_ride_help">Dein Buddy sitzt in seinem eigenen Fahrzeug.</string>
+    <string name="buddy_cape">Umhang</string>
+    <string name="buddy_cape_help">Der rote Umhang von Magnus.</string>
+    <string name="buddy_metal">Metall</string>
+    <string name="ride_robot">Fliegender Pfannkuchen</string>
+    <string name="ride_magnus">Bananenrakete</string>
+    <string name="ride_girl">Papierflieger</string>
+    <string name="ride_princess">Fliegende Teetasse</string>
+    <string name="ride_monkey">Bananen-Skateboard</string>
+    <string name="ride_sloth">Riesenschnecke</string>
+    <string name="ride_bob">Raumschiff</string>
 </resources>

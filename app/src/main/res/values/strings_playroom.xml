@@ -196,4 +196,16 @@
     <string name="buddy_pet_colour">Pet colour</string>
     <string name="pet_white">White</string>
     <string name="pet_black">Black</string>
+    <string name="buddy_ride">Ride: %1$s</string>
+    <string name="buddy_ride_help">Your buddy sits in its own vehicle.</string>
+    <string name="buddy_cape">Cape</string>
+    <string name="buddy_cape_help">Magnus\'s red cape.</string>
+    <string name="buddy_metal">Metal</string>
+    <string name="ride_robot">Flying pancake</string>
+    <string name="ride_magnus">Banana Rocket</string>
+    <string name="ride_girl">Paper plane</string>
+    <string name="ride_princess">Flying teacup</string>
+    <string name="ride_monkey">Banana skateboard</string>
+    <string name="ride_sloth">Giant snail</string>
+    <string name="ride_bob">Spaceship</string>
 </resources>
