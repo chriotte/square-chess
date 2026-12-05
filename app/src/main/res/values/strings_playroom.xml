@@ -208,4 +208,12 @@
     <string name="ride_monkey">Banana skateboard</string>
     <string name="ride_sloth">Giant snail</string>
     <string name="ride_bob">Spaceship</string>
+    <string name="ride_miner">Patrol ship</string>
+    <string name="item_moustache">Moustache</string>
+    <string name="item_clown_nose">Clown nose</string>
+    <string name="item_googly_eyes">Googly eyes</string>
+    <string name="item_round_glasses">Round glasses</string>
+    <string name="item_eye_patch">Eye patch</string>
+    <string name="item_hard_hat">Miner’s hat</string>
+    <string name="item_pickaxe">Pickaxe</string>
 </resources>

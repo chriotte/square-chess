@@ -193,4 +193,12 @@
     <string name="ride_monkey">Skate banane</string>
     <string name="ride_sloth">Escargot géant</string>
     <string name="ride_bob">Vaisseau spatial</string>
+    <string name="ride_miner">Vaisseau de patrouille</string>
+    <string name="item_moustache">Moustache</string>
+    <string name="item_clown_nose">Nez de clown</string>
+    <string name="item_googly_eyes">Yeux rigolos</string>
+    <string name="item_round_glasses">Lunettes rondes</string>
+    <string name="item_eye_patch">Bandeau sur l’œil</string>
+    <string name="item_hard_hat">Casque de mineur</string>
+    <string name="item_pickaxe">Pioche</string>
 </resources>

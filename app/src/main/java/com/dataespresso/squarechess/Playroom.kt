@@ -16,7 +16,7 @@ enum class World(@StringRes val label: Int, val light: Color, val dark: Color) {
     SPACE(R.string.world_space, Color(0xFFE6E3F2), Color(0xFF5B5A9A))
 }
 
-/** Square Home's five characters plus two from the Pancakeverse stories. */
+/** Square Home's five characters plus three from the Pancakeverse stories. */
 enum class Buddy(@StringRes val label: Int, @StringRes val intro: Int) {
     ROBOT(R.string.buddy_robot, R.string.buddy_robot_intro),
     MAGNUS(R.string.buddy_magnus, R.string.buddy_magnus_intro),
@@ -24,11 +24,12 @@ enum class Buddy(@StringRes val label: Int, @StringRes val intro: Int) {
     PRINCESS(R.string.buddy_princess, R.string.buddy_princess_intro),
     MONKEY(R.string.buddy_monkey, R.string.buddy_monkey_intro),
     SLOTH(R.string.buddy_sloth, R.string.buddy_sloth_intro),
-    BOB(R.string.buddy_bob, R.string.buddy_bob_intro)
+    BOB(R.string.buddy_bob, R.string.buddy_bob_intro),
+    MINER(R.string.buddy_miner, R.string.buddy_miner_intro)
 }
 
 /** The buddies that are people, and so can have their skin and hair colour chosen. */
-val Buddy.human: Boolean get() = this == Buddy.MAGNUS || this == Buddy.GIRL || this == Buddy.PRINCESS
+val Buddy.human: Boolean get() = this == Buddy.MAGNUS || this == Buddy.GIRL || this == Buddy.PRINCESS || this == Buddy.MINER
 
 /** Skin tones, light to dark, as in the emoji skin-tone range. On Little Robot, [metal] is the same choice. */
 enum class SkinTone(@StringRes val label: Int, val color: Color, val metal: Color) {
@@ -43,7 +44,7 @@ enum class SkinTone(@StringRes val label: Int, val color: Color, val metal: Colo
 @get:StringRes val Buddy.ride: Int get() = when (this) {
     Buddy.ROBOT -> R.string.ride_robot; Buddy.MAGNUS -> R.string.ride_magnus; Buddy.GIRL -> R.string.ride_girl
     Buddy.PRINCESS -> R.string.ride_princess; Buddy.MONKEY -> R.string.ride_monkey; Buddy.SLOTH -> R.string.ride_sloth
-    Buddy.BOB -> R.string.ride_bob
+    Buddy.BOB -> R.string.ride_bob; Buddy.MINER -> R.string.ride_miner
 }
 
 enum class HairColour(@StringRes val label: Int, val color: Color) {
@@ -111,7 +112,13 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
     CROWN(Slot.HEAD, R.string.item_crown, Sticker.PROMOTION),
     WIZARD_HAT(Slot.HEAD, R.string.item_wizard_hat, Sticker.LEVEL_6),
     ADMIRAL_HAT(Slot.HEAD, R.string.item_admiral_hat, Sticker.ADMIRAL),
+    HARD_HAT(Slot.HEAD, R.string.item_hard_hat, Sticker.LEVEL_4),
     SUNGLASSES(Slot.FACE, R.string.item_sunglasses, Sticker.PUZZLES_10),
+    MOUSTACHE(Slot.FACE, R.string.item_moustache, Sticker.FIRST_GAME),
+    CLOWN_NOSE(Slot.FACE, R.string.item_clown_nose, Sticker.LEVEL_2),
+    GOOGLY_EYES(Slot.FACE, R.string.item_googly_eyes, Sticker.PUZZLES_50),
+    ROUND_GLASSES(Slot.FACE, R.string.item_round_glasses, Sticker.PUZZLES_10),
+    EYE_PATCH(Slot.FACE, R.string.item_eye_patch, Sticker.ADMIRAL),
     SCARF(Slot.NECK, R.string.item_scarf, Sticker.REAL_BOARD),
     AMULET(Slot.NECK, R.string.item_amulet, Sticker.KING_OF_BOLSENA),
     CAPE(Slot.BACK, R.string.item_cape, Sticker.SAFE_KING),
@@ -126,6 +133,7 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
     TROPHY(Slot.HAND, R.string.item_trophy, Sticker.CLIMBER),
     TELESCOPE(Slot.HAND, R.string.item_telescope, Sticker.FAR_SIGHT),
     LANTERN(Slot.HAND, R.string.item_lantern, Sticker.GOOD_COMPANY),
+    PICKAXE(Slot.HAND, R.string.item_pickaxe, Sticker.CLIMBER),
     PET_PANCAKE(Slot.PET, R.string.item_pet_pancake, Sticker.FIRST_GAME),
     PET_PAWN(Slot.PET, R.string.item_pet_pawn, Sticker.FIRST_GAME),
     PET_KNIGHT(Slot.PET, R.string.item_pet_knight, Sticker.PUZZLES_200),
@@ -222,6 +230,12 @@ enum class BuddyMoment { HOME, RIGHT, WRONG, WIN, GOOD_GAME, HINT, THINK }
         BuddyMoment.WRONG -> R.string.line_sloth_wrong; BuddyMoment.WIN -> R.string.line_sloth_win
         BuddyMoment.GOOD_GAME -> R.string.line_sloth_gg; BuddyMoment.HINT -> R.string.line_sloth_hint
         BuddyMoment.THINK -> R.string.line_sloth_think
+    }
+    Buddy.MINER -> when(moment) {
+        BuddyMoment.HOME -> R.string.line_miner_home; BuddyMoment.RIGHT -> R.string.line_miner_right
+        BuddyMoment.WRONG -> R.string.line_miner_wrong; BuddyMoment.WIN -> R.string.line_miner_win
+        BuddyMoment.GOOD_GAME -> R.string.line_miner_gg; BuddyMoment.HINT -> R.string.line_miner_hint
+        BuddyMoment.THINK -> R.string.line_miner_think
     }
     Buddy.BOB -> when(moment) {
         BuddyMoment.HOME -> R.string.line_bob_home; BuddyMoment.RIGHT -> R.string.line_bob_right

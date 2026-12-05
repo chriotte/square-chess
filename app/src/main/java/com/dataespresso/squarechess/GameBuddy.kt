@@ -89,4 +89,5 @@ fun remarkMoment(remark: GameRemark): BuddyMoment = when (remark) {
     Buddy.MONKEY -> R.string.line_monkey_nice
     Buddy.SLOTH -> R.string.line_sloth_nice
     Buddy.BOB -> R.string.line_bob_nice
+    Buddy.MINER -> R.string.line_miner_nice
 }

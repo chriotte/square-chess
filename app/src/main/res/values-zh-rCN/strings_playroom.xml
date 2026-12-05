@@ -193,4 +193,12 @@
     <string name="ride_monkey">香蕉滑板</string>
     <string name="ride_sloth">巨型蜗牛</string>
     <string name="ride_bob">宇宙飞船</string>
+    <string name="ride_miner">巡逻飞船</string>
+    <string name="item_moustache">小胡子</string>
+    <string name="item_clown_nose">小丑鼻子</string>
+    <string name="item_googly_eyes">晃晃眼</string>
+    <string name="item_round_glasses">圆眼镜</string>
+    <string name="item_eye_patch">眼罩</string>
+    <string name="item_hard_hat">矿工帽</string>
+    <string name="item_pickaxe">镐</string>
 </resources>

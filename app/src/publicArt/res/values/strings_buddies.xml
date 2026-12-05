@@ -72,4 +72,14 @@
     <string name="line_sloth_nice" translatable="false"></string>
     <string name="line_bob_nice" translatable="false"></string>
     <string name="licence_buddy_art" translatable="false"></string>
+    <string name="buddy_miner" translatable="false">Buddy</string>
+    <string name="buddy_miner_intro" translatable="false"></string>
+    <string name="line_miner_home" translatable="false"></string>
+    <string name="line_miner_right" translatable="false"></string>
+    <string name="line_miner_wrong" translatable="false"></string>
+    <string name="line_miner_win" translatable="false"></string>
+    <string name="line_miner_gg" translatable="false"></string>
+    <string name="line_miner_hint" translatable="false"></string>
+    <string name="line_miner_think" translatable="false"></string>
+    <string name="line_miner_nice" translatable="false"></string>
 </resources>

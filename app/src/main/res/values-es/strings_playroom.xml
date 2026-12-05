@@ -193,4 +193,12 @@
     <string name="ride_monkey">Monopatín plátano</string>
     <string name="ride_sloth">Caracol gigante</string>
     <string name="ride_bob">Nave espacial</string>
+    <string name="ride_miner">Nave patrulla</string>
+    <string name="item_moustache">Bigote</string>
+    <string name="item_clown_nose">Nariz de payaso</string>
+    <string name="item_googly_eyes">Ojos locos</string>
+    <string name="item_round_glasses">Gafas redondas</string>
+    <string name="item_eye_patch">Parche en el ojo</string>
+    <string name="item_hard_hat">Casco de minero</string>
+    <string name="item_pickaxe">Pico</string>
 </resources>

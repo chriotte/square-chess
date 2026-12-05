@@ -193,4 +193,12 @@
     <string name="ride_monkey">Bananskateboard</string>
     <string name="ride_sloth">Kjempesnegl</string>
     <string name="ride_bob">Romskip</string>
+    <string name="ride_miner">Patruljeskip</string>
+    <string name="item_moustache">Bart</string>
+    <string name="item_clown_nose">Klovnenese</string>
+    <string name="item_googly_eyes">Rulleøyne</string>
+    <string name="item_round_glasses">Runde briller</string>
+    <string name="item_eye_patch">Øyelapp</string>
+    <string name="item_hard_hat">Gruvehjelm</string>
+    <string name="item_pickaxe">Hakke</string>
 </resources>

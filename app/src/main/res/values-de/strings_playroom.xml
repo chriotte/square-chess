@@ -193,4 +193,12 @@
     <string name="ride_monkey">Bananen-Skateboard</string>
     <string name="ride_sloth">Riesenschnecke</string>
     <string name="ride_bob">Raumschiff</string>
+    <string name="ride_miner">Patrouillenschiff</string>
+    <string name="item_moustache">Schnurrbart</string>
+    <string name="item_clown_nose">Clownsnase</string>
+    <string name="item_googly_eyes">Wackelaugen</string>
+    <string name="item_round_glasses">Runde Brille</string>
+    <string name="item_eye_patch">Augenklappe</string>
+    <string name="item_hard_hat">Bergmannshelm</string>
+    <string name="item_pickaxe">Spitzhacke</string>
 </resources>
