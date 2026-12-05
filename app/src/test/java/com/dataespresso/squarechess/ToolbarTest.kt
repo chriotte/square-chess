@@ -10,7 +10,9 @@ class ToolbarTest {
         assertTrue(defaultFlipFor(black.copy(mode=GameMode.LOCAL_TWO_PLAYER.name,orientationFlipped=true)))
     }
     @Test fun secondaryActionsCollapseBeforeReview() {
-        assertEquals(ToolbarLayout(true,true,true),toolbarLayout(500f,1f))
+        assertEquals(ToolbarLayout(true,true,true,redo=true),toolbarLayout(500f,1f))
+        // Redo joins Undo only with room to spare; otherwise it is in the menu.
+        assertEquals(ToolbarLayout(true,true,true),toolbarLayout(450f,1f))
         assertEquals(ToolbarLayout(true,false,false),toolbarLayout(360f,1f))
         assertEquals(ToolbarLayout(false,false,false),toolbarLayout(360f,2f))
     }

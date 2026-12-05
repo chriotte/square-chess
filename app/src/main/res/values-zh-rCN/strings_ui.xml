@@ -204,7 +204,7 @@
     <string name="delete_text">%1$s · %2$s，%3$s。此操作无法撤销。如需保留副本，请先导出对局。</string>
     <string name="delete">删除</string>
     <string name="undo_title">撤回上一回合？</string>
-    <string name="undo_text">撤回的走法可以重新走。人机对战时，会尽量同时撤回双方的走法。</string>
+    <string name="undo_text">悔棋后，这步棋仍留在着法列表中（灰色）。在你走出不同的棋之前，可以用“还原”把它放回来。人机对战时，会尽量同时撤回双方的走法。</string>
     <string name="take_back">撤回</string>
     <string name="end_title">结束这局</string>
     <string name="end_text">请选择双方同意的结果。</string>

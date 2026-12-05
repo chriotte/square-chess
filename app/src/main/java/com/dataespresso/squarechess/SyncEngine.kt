@@ -138,7 +138,9 @@ object SyncMerge {
                     store.deleteGame(record.id)
                 } else {
                     val game = record.data?.let { savedGameFromSync(record.id, record.updated, it) } ?: return SyncChanges()
-                    store.saveGame(game)
+                    // Moves taken back stay on this device while the game still ends where they were taken back.
+                    val keep = local?.undone?.takeIf { it.isNotEmpty() && local.moves == game.moves }
+                    store.saveGame(if (keep != null) game.copy(undone = keep) else game)
                 }
                 if (tomb != null) store.setTombstones(tombstones - record.id)
                 SyncChanges(games = setOf(record.id))

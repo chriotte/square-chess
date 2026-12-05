@@ -92,6 +92,8 @@ class MainActivity: ComponentActivity() {
     private var puzzleVisible=false
     private var modalVisible=false
     private var reviewing=false
+    /** Text mode is on: the game has a text field of its own, so keys are not taken as a typed move. */
+    private var textModeShown=false
     private var blockedNotation=false
     private val consumedKeys=mutableSetOf<Int>()
     private var draft by mutableStateOf(NotationDraft())
@@ -266,7 +268,7 @@ class MainActivity: ComponentActivity() {
                         draft=NotationDraft(); entryPromotions=emptyList()
                     }
                 }
-                gameVisible=screen=="game"; reviewing=reviewPly!=null
+                gameVisible=screen=="game"; reviewing=reviewPly!=null; textModeShown=prefs.textMode
                 puzzleVisible=screen=="puzzles" && puzzleUi.session!=null
                 modalVisible=dialog.isNotEmpty() || resultDialog!=null || entryPromotions.isNotEmpty()
                 BackHandler(draft.text.isNotEmpty()) { draft=NotationDraft() }
@@ -476,6 +478,11 @@ class MainActivity: ComponentActivity() {
                                     else { screen="home"; dialog=""; vm.pauseForNavigation() }
                                 }
                                 val san=remember(s.position) { s.position.san }
+                                // The whole timeline: the moves played, then those taken back (in grey).
+                                val line=s.timelineMoves()
+                                val undoneSan=remember(s.position,s.game?.undone) {
+                                    if(line.size==s.position.moves.size) emptyList() else ChessPosition(s.position.initialFen,line).san.drop(s.position.moves.size)
+                                }
                                 val fenFields=s.position.initialFen.split(" ")
                                 val whiteFirst=fenFields.getOrNull(1)!="b"
                                 val firstMoveNumber=fenFields.getOrNull(5)?.toIntOrNull() ?: 1
@@ -488,22 +495,33 @@ class MainActivity: ComponentActivity() {
                                     Box(Modifier.size(1.dp).semantics { liveRegion=LiveRegionMode.Polite; contentDescription=announcement })
                                 }
                                 var moveStripShown by remember { mutableStateOf(false) }
-                                val stepReview={ ply: Int -> reviewPly=ply.coerceIn(0,s.position.moves.size) }
+                                val stepReview={ ply: Int -> reviewPly=ply.coerceIn(0,line.size) }
                                 GameHeader {
                                     GameToolbar(s,reviewPly,
                                         clock=s.clock,
                                         onReview={ beginReview();draft=NotationDraft();reviewPly=s.position.moves.size;vm.pauseForNavigation() },
                                         onReturn={ endReview();reviewPly=null;vm.foreground() },
-                                        onUndo={dialog="undo"},onMenu={dialog="menu"},
+                                        onUndo={dialog="undo"},onMenu={dialog="menu"},onRedo={vm.redo()},
                                         onPauseClock={vm.pauseClock()},onResumeClock={vm.resumeClock()},
                                         onClockExpired={vm.clockExpired()},
                                         reviewNav=if(reviewBarBelow) null else HeaderReviewNav(
                                             onFirst={stepReview(0)},onPrevious={stepReview((reviewPly ?: 0)-1)},
-                                            onNext={stepReview((reviewPly ?: 0)+1)},onLast={stepReview(s.position.moves.size)}),
+                                            onNext={stepReview((reviewPly ?: 0)+1)},onLast={stepReview(line.size)}),
                                         lastMove=if(moveStripShown) null else lastMoveText(san,firstMoveNumber,whiteFirst),
                                         onHint={vm.requestHint()},onHideHint={vm.clearHint()})
                                 }
-                                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
+                                if(prefs.textMode) Column(Modifier.weight(1f).fillMaxWidth().imePadding()) {
+                                    val shown=reviewPly?.let { s.copy(position=ChessPosition(s.position.initialFen,line.take(it))) } ?: s
+                                    val lineSan=remember(s.position,s.game?.undone) { san+undoneSan }
+                                    TextModePanel(shown,lineSan.take(reviewPly ?: san.size),lineSan.drop(reviewPly ?: san.size),firstMoveNumber,whiteFirst,
+                                        reviewPly,canPlay=reviewPly==null && s.canEnterMove(),
+                                        onPlay={ move,done -> vm.enter(move,s.positionKey()) { done(it) } },
+                                        errorText={ getString(entryErrorText(it)) },modifier=Modifier.weight(1f))
+                                    if(reviewPly!=null) ReviewBar(reviewPly!!,line.size,
+                                        onFirst={stepReview(0)},onPrevious={stepReview(reviewPly!!-1)},onMoves={dialog="history"},
+                                        onNext={stepReview(reviewPly!!+1)},onLast={stepReview(line.size)},modifier=Modifier.fillMaxWidth().padding(horizontal=12.dp),
+                                        onPlayFrom=if(reviewPly!=s.position.moves.size) {{ dialog="playfrom" }} else null)
+                                } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
                                     // The board size is decided first and never depends on the optional
                                     // rows: they only use height or width the square board cannot use.
                                     val side=minOf(maxWidth-4.dp,maxHeight)
@@ -529,7 +547,7 @@ class MainActivity: ComponentActivity() {
                                     val panelBelow=!panelBeside && !buddyBelow && panelRoom>=MOVE_PANEL_MIN
                                     SideEffect { reviewBarBelow=barBelow; moveStripShown=stripBelow || panelBeside || panelBelow }
                                     val display=remember(s,reviewPly) {
-                                        reviewPly?.let { s.copy(position=ChessPosition(s.position.initialFen,s.position.moves.take(it)),busy=true,highlightMove=null) } ?: s
+                                        reviewPly?.let { s.copy(position=ChessPosition(s.position.initialFen,line.take(it)),busy=true,highlightMove=null) } ?: s
                                     }
                                     val taken=remember(display.position) { captures(display.position) }
                                     val topWhite=flip
@@ -542,11 +560,11 @@ class MainActivity: ComponentActivity() {
                                         CapturedColumn(takenBy(!topWhite),leadOf(!topWhite),stringResource(if(topWhite) R.string.black else R.string.white),gutter,fromBottom=true,
                                             modifier=(if(panelBeside) Modifier.align(Alignment.TopStart).padding(top=side/2) else Modifier.align(Alignment.TopEnd)).height(if(panelBeside) side/2 else side))
                                     }
-                                    if(panelBeside) MovePanel(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},
+                                    if(panelBeside) MovePanel(san,firstMoveNumber,whiteFirst,reviewPly,undone=undoneSan,onOpen={dialog="history"},
                                         modifier=Modifier.align(Alignment.TopEnd).padding(end=12.dp).width(gutter-24.dp).heightIn(max=side))
                                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
                                     if(capturesBelow) CapturedRow(takenBy(topWhite),leadOf(topWhite),stringResource(if(topWhite) R.string.white else R.string.black),Modifier.width(side))
-                                    Box(Modifier.size(side).then(if(reviewPly!=null) Modifier.pointerInput(s.position.moves.size) {
+                                    Box(Modifier.size(side).then(if(reviewPly!=null) Modifier.pointerInput(line.size) {
                                         // Swipe the board to step through the game while reviewing.
                                         var travelled=0f
                                         detectHorizontalDragGestures(onDragStart={travelled=0f},onDragEnd={
@@ -570,12 +588,13 @@ class MainActivity: ComponentActivity() {
                                         modifier=Modifier.align(Alignment.TopCenter))
                                     }
                                     if(capturesBelow) CapturedRow(takenBy(!topWhite),leadOf(!topWhite),stringResource(if(topWhite) R.string.black else R.string.white),Modifier.width(side))
-                                    if(reviewPly!=null && barBelow) ReviewBar(reviewPly!!,s.position.moves.size,
+                                    if(reviewPly!=null && barBelow) ReviewBar(reviewPly!!,line.size,
                                         onFirst={stepReview(0)},onPrevious={stepReview(reviewPly!!-1)},onMoves={dialog="history"},
-                                        onNext={stepReview(reviewPly!!+1)},onLast={stepReview(s.position.moves.size)},modifier=Modifier.width(side))
-                                    if(panelBelow) MovePanel(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},
+                                        onNext={stepReview(reviewPly!!+1)},onLast={stepReview(line.size)},modifier=Modifier.width(side),
+                                        onPlayFrom=if(reviewPly!=s.position.moves.size) {{ dialog="playfrom" }} else null)
+                                    if(panelBelow) MovePanel(san,firstMoveNumber,whiteFirst,reviewPly,undone=undoneSan,onOpen={dialog="history"},
                                         modifier=Modifier.padding(top=8.dp).width(side).heightIn(max=panelRoom-8.dp))
-                                    else if(stripBelow && !panelBeside) MoveStrip(san,firstMoveNumber,whiteFirst,reviewPly,onOpen={dialog="history"},modifier=Modifier.width(side))
+                                    else if(stripBelow && !panelBeside) MoveStrip(san,firstMoveNumber,whiteFirst,reviewPly,undone=undoneSan,onOpen={dialog="history"},modifier=Modifier.width(side))
                                     if(buddyBelow) {
                                         val large=buddyLeft>=BUDDY_GAME_LARGE_BELOW
                                         GameBuddy(s,prefs,earned,Modifier.padding(top=8.dp).width(if(large) minOf(side,280.dp) else side),large,maxHeight=buddyLeft-8.dp)
@@ -673,6 +692,7 @@ class MainActivity: ComponentActivity() {
                             else TextButton(enabled=s.canEnterMove() && !s.hintBusy,onClick={vm.requestHint();dialog=""}){Text(stringResource(R.string.show_hint))}
                         }
                         if(s.position.moves.isNotEmpty()) TextButton(enabled=!s.busy,onClick={dialog="undo"}){Text(stringResource(R.string.undo_take_back))}
+                        if(s.undoneMoves().isNotEmpty()) TextButton(enabled=!s.busy,onClick={vm.redo();dialog=""}){Text(stringResource(R.string.redo_move))}
                         if(s.position.canClaimDraw()) TextButton(onClick={vm.end("1/2-1/2","Draw claimed");dialog=""}){Text(stringResource(R.string.claim_draw))}
                         if(computerGame) TextButton(onClick={dialog="resign"}){Text(stringResource(R.string.resign))}
                         else TextButton(onClick={dialog="end"}){Text(stringResource(R.string.end_game))}
@@ -680,17 +700,21 @@ class MainActivity: ComponentActivity() {
                     }
                     MenuSection(stringResource(R.string.section_view))
                     if(reviewPly==null) TextButton(enabled=!s.busy,onClick={beginReview();draft=NotationDraft();reviewPly=s.position.moves.size;vm.pauseForNavigation();dialog=""}) { Text(stringResource(R.string.review_game)) }
-                    else TextButton(onClick={endReview();reviewPly=null;vm.foreground();dialog=""}) { Text(stringResource(R.string.return_to_game)) }
+                    else {
+                        TextButton(onClick={endReview();reviewPly=null;vm.foreground();dialog=""}) { Text(stringResource(R.string.return_to_game)) }
+                        if(reviewPly!=s.position.moves.size) TextButton(onClick={dialog="playfrom"}) { Text(stringResource(R.string.play_from_here)) }
+                    }
                     TextButton(onClick={dialog="history"}){Text(stringResource(R.string.move_list))}
-                    TextButton(onClick={flip=!flip;vm.setOrientation(flip);dialog=""}){Text(stringResource(R.string.flip_board))}
+                    TextButton(onClick={saveSettings(settings.copy(textMode=!settings.textMode));dialog=""}){Text(stringResource(if(prefs.textMode) R.string.show_board else R.string.text_mode))}
+                    if(!prefs.textMode) TextButton(onClick={flip=!flip;vm.setOrientation(flip);dialog=""}){Text(stringResource(R.string.flip_board))}
                     TextButton(onClick={
-                        val shown=reviewPly?.let { ChessPosition(s.position.initialFen,s.position.moves.take(it)) } ?: s.position
+                        val shown=reviewPly?.let { ChessPosition(s.position.initialFen,s.timelineMoves().take(it)) } ?: s.position
                         editorFen=shown.board.fen; dialog=""; if(reviewPly!=null) { endReview(); reviewPly=null }; vm.pauseForNavigation(); screen="editor"
                     }){Text(stringResource(R.string.editor_from_game))}
                     s.game?.let { game ->
                         MenuSection(stringResource(R.string.section_share))
                         TextButton(onClick={
-                            val shown=reviewPly?.let { ChessPosition(s.position.initialFen,s.position.moves.take(it)) } ?: s.position
+                            val shown=reviewPly?.let { ChessPosition(s.position.initialFen,s.timelineMoves().take(it)) } ?: s.position
                             startActivity(Intent.createChooser(fenShareIntent(shown),getString(R.string.share_fen_chooser)))
                             dialog=""
                         }) { Text(stringResource(R.string.share_fen)) }
@@ -758,7 +782,35 @@ class MainActivity: ComponentActivity() {
                 }
                 if(dialog=="undo") AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.undo_title))},text={Text(stringResource(R.string.undo_text)+if(isRatedGame(s.game) && s.game?.result=="*") "\n\n"+stringResource(R.string.rating_undo_note) else "")},confirmButton={TextButton(onClick={vm.undo();dialog=""}){Text(stringResource(R.string.take_back))}},dismissButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.keep_playing))}})
                 if(dialog=="end") AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.end_title))},text={Column{ Text(stringResource(R.string.end_text)); listOf(R.string.white_wins to "1-0",R.string.black_wins to "0-1",R.string.draw to "1/2-1/2").forEach{(name,result)->TextButton(onClick={vm.end(result,"Result recorded by the players");dialog=""}){Text(stringResource(name))}} }},confirmButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.cancel))}})
-                if(dialog=="history") AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.moves_title))},text={Column(Modifier.verticalScroll(rememberScrollState())){MoveListSummary(s); if(s.position.moves.isEmpty()) Text(stringResource(R.string.no_moves)) else s.position.san.chunked(2).forEachIndexed { i,pair-> Text("${i+1}.  ${pair.joinToString("    ")}",fontFamily=FontFamily.Monospace,modifier=Modifier.padding(4.dp)) }}},confirmButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.close))}})
+                if(dialog=="history") {
+                    // The moves can be selected (press and hold) or copied in one go; moves taken back follow in grey.
+                    val fields=s.position.initialFen.split(" ")
+                    val whiteFirstHere=fields.getOrNull(1)!="b"; val firstNumber=fields.getOrNull(5)?.toIntOrNull() ?: 1
+                    val playedSan=remember(s.position) { s.position.san }
+                    val takenBack=remember(s.position,s.game?.undone) {
+                        val all=s.timelineMoves(); if(all.size==s.position.moves.size) emptyList() else ChessPosition(s.position.initialFen,all).san.drop(s.position.moves.size)
+                    }
+                    AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.moves_title))},text={Column(Modifier.verticalScroll(rememberScrollState())){
+                        MoveListSummary(s)
+                        if(playedSan.isEmpty() && takenBack.isEmpty()) Text(stringResource(R.string.no_moves))
+                        else SelectableMoveList(playedSan,takenBack,firstNumber,whiteFirstHere,current=reviewPly,modifier=Modifier.padding(vertical=4.dp))
+                        if(takenBack.isNotEmpty()) Text(stringResource(R.string.moves_taken_back_note),fontSize=13.sp,color=palette.muted,modifier=Modifier.padding(top=8.dp))
+                    }},confirmButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.close))}},
+                    dismissButton=if(playedSan.isEmpty()) null else {{ TextButton(onClick={
+                        val clipboard=getSystemService(android.content.ClipboardManager::class.java)
+                        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.moves_title),movesAsText(playedSan,firstNumber,whiteFirstHere)))
+                        // Android 13 and later show their own notice for a copy.
+                        if(android.os.Build.VERSION.SDK_INT<33) android.widget.Toast.makeText(this@MainActivity,R.string.moves_copied,android.widget.Toast.LENGTH_SHORT).show()
+                    }){Text(stringResource(R.string.copy_moves))} }})
+                }
+                if(dialog=="playfrom") AppAlertDialog(onDismissRequest={dialog=""},title={Text(stringResource(R.string.play_from_here_title))},
+                    text={Text(stringResource(R.string.play_from_here_text)+if(isRatedGame(s.game) && s.game?.result=="*" && (reviewPly ?: 0)<s.position.moves.size) "\n\n"+stringResource(R.string.rating_undo_note) else "")},
+                    confirmButton={TextButton(onClick={
+                        val ply=reviewPly ?: s.position.moves.size
+                        endReview(); reviewPly=null; dialog=""
+                        vm.playFrom(ply); vm.foreground()
+                    }){Text(stringResource(R.string.play_from_here))}},
+                    dismissButton={TextButton(onClick={dialog=""}){Text(stringResource(R.string.cancel))}})
                 if(entryPromotions.isNotEmpty()) PromotionDialog(entryPromotions,
                     white=(if(puzzleVisible) puzzleUi.session?.position ?: s.position else s.position).board.sideToMove==Side.WHITE,
                     onPick={ move -> entryPromotions=emptyList();submitDraft(move) },onCancel={entryPromotions=emptyList()})
@@ -810,7 +862,7 @@ class MainActivity: ComponentActivity() {
      * otherwise the game; both use the same NotationDraft handling below.
      */
     private fun entryOpen(): Boolean =
-        if(puzzleVisible) puzzles.state.value.canEnterMove() else gameVisible && !reviewing && vm.state.value.canEnterMove()
+        if(puzzleVisible) puzzles.state.value.canEnterMove() else gameVisible && !reviewing && !textModeShown && vm.state.value.canEnterMove()
     /** The position a typed move belongs to, for the current move-entry target. */
     private fun entryKey(): String =
         (if(puzzleVisible) puzzles.state.value.entryKey() else null) ?: vm.state.value.positionKey()
@@ -1154,7 +1206,7 @@ internal fun historyDate(millis: Long): String =
 }
 
 
-@androidx.annotation.StringRes private fun entryErrorText(error: EntryError): Int = when(error) {
+@androidx.annotation.StringRes internal fun entryErrorText(error: EntryError): Int = when(error) {
     EntryError.POSITION_CHANGED -> R.string.entry_position_changed
     EntryError.ILLEGAL -> R.string.entry_illegal
     EntryError.CLOCK_PAUSED -> R.string.entry_clock_paused

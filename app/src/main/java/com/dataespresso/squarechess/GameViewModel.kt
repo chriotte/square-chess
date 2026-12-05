@@ -28,6 +28,10 @@ data class GameUi(
     /** Engine evaluations of this game's positions, by number of moves played. */
     val evals: Map<Int,Eval> = emptyMap()
 )
+/** Moves taken back and kept, the next one first (Timeline.kt). */
+fun GameUi.undoneMoves(): List<String> = game?.let { movesOf(it.undone) } ?: emptyList()
+/** The game's whole line: the moves played, then those taken back. */
+fun GameUi.timelineMoves(): List<String> = position.moves+undoneMoves()
 /** Why a typed move was not played; the screen shows it in the player's language. */
 enum class EntryError { POSITION_CHANGED, ILLEGAL, CLOCK_PAUSED, TIME_EXPIRED }
 data class ResultEvent(val result: String, val reason: String)
@@ -155,7 +159,7 @@ class GameViewModel private constructor(
         val p=s.position.append(move)
         val result=p.automaticResult() ?: "*"
         if (result != "*" && clock != null) clock = clock.finish(now)
-        val played=g.copy(moves=p.moves.joinToString(" "),result=result,
+        val played=g.copy(moves=p.moves.joinToString(" "),result=result,undone=undoneAfterMove(movesOf(g.undone),uci).joinToString(" "),
             resultReason=if(result!="*") p.automaticResultReason() ?: "Game finished" else "",updated=System.currentTimeMillis())
             .withClock(clock, now)
         val saved=if(result!="*") ratings.rateFinishedGame(played) else played
@@ -278,31 +282,53 @@ class GameViewModel private constructor(
         hintJob=null
         state.value=state.value.copy(hint=null,hintBusy=false,hintFailed=false)
     }
+    /** Takes back the last move (against the computer, its reply too). The moves stay in the timeline. */
     fun undo() = viewModelScope.launch { commitLock.withLock {
         val s=state.value; val g=s.game ?: return@withLock
+        val played=s.position.moves.size
+        moveInTimeline(played-undoCount(played,g.mode==GameMode.COMPUTER.name,humanTurn(s)))
+    }; maybeEngine() }
+    /** Puts back the next move taken back (against the computer, its reply too). */
+    fun redo() = viewModelScope.launch { commitLock.withLock {
+        val s=state.value; s.game ?: return@withLock
+        if(s.undoneMoves().isEmpty()) return@withLock
+        moveInTimeline(s.position.moves.size+1)
+    }; maybeEngine() }
+    /** Carries on the game from move [ply] of its timeline; later moves are kept, as after Undo. */
+    fun playFrom(ply: Int) = viewModelScope.launch { commitLock.withLock { moveInTimeline(ply) }; maybeEngine() }
+    private suspend fun moveInTimeline(requested: Int) {
+        val s=state.value; val g=s.game ?: return
         invalidate()
         val now = SystemClock.elapsedRealtime()
         val settledClock = s.clock?.settled(now)
         if (settledClock?.phase == ClockPhase.FLAGGED) {
             finishOnTime(s, settledClock)
-            return@withLock
+            return
         }
-        val n=if(g.mode==GameMode.COMPUTER.name && humanTurn(s) && s.position.moves.size>=2) 2 else 1
-        val moves = s.position.moves.dropLast(n)
+        val line=s.position.moves+s.undoneMoves()
+        val computer=g.mode==GameMode.COMPUTER.name
+        val ply=timelineTarget(requested,line.size,computer,g.humanWhite,s.position.initialFen)
+        if(ply==s.position.moves.size && g.result=="*") return
+        val moves=line.take(ply)
         val position = ChessPosition(s.position.initialFen, moves)
+        if(position.moves.size!=moves.size) return
         val clock = settledClock?.copy(
             active = if (position.board.sideToMove == Side.WHITE) ClockSide.WHITE else ClockSide.BLACK,
             phase = ClockPhase.PAUSED,
             anchorMs = 0,
             interrupted = false
         )
+        // Back at the end of a finished line, the game is finished again; anywhere else it carries on.
+        val result=position.automaticResult() ?: "*"
         // Taking a move back makes a game against the computer unrated (a rating already given stays).
-        val saved=g.copy(moves=moves.joinToString(" "),result="*",resultReason="",updated=System.currentTimeMillis(),
-            evaluations=encodeEvaluations(s.evals.filterKeys { it<=moves.size }),unrated=g.unrated || g.mode==GameMode.COMPUTER.name)
+        val back=ply<s.position.moves.size
+        val saved=g.copy(moves=moves.joinToString(" "),undone=line.drop(ply).joinToString(" "),result=result,
+            resultReason=if(result!="*") position.automaticResultReason() ?: "Game finished" else "",updated=System.currentTimeMillis(),
+            evaluations=encodeEvaluations(s.evals.filterKeys { it<=moves.size }),unrated=g.unrated || (computer && back))
             .withClock(clock, now)
         db.games().save(saved)
         load(saved, recoverClock=false)
-    }; maybeEngine() }
+    }
     fun end(result: String, reason: String = "Result recorded") = viewModelScope.launch { commitLock.withLock {
         val s=state.value
         val g=s.game ?: return@withLock

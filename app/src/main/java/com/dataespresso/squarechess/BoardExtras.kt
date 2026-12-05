@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,17 +101,20 @@ private fun describe(res: android.content.res.Resources, pieces: List<Piece>, le
 }
 
 /** Last moves as one scrolling line; tapping opens the full move list. */
-@Composable fun MoveStrip(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean, currentPly: Int?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+@Composable fun MoveStrip(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean, currentPly: Int?, onOpen: () -> Unit, modifier: Modifier = Modifier,
+                          undone: List<String> = emptyList()) {
     val scroll = rememberScrollState()
     val eink = LocalPalette.current.eink
     // E-ink jumps instead of scrolling smoothly: each animation frame is a screen refresh.
     LaunchedEffect(san.size, currentPly) { if (eink) scroll.scrollTo(scroll.maxValue) else scroll.animateScrollTo(scroll.maxValue) }
     val description = pluralStringResource(R.plurals.move_strip_description, san.size, san.size)
+    val played = san.size
+    val all = san + undone
     Row(modifier.height(MOVE_STRIP_HEIGHT).clickable(role = Role.Button, onClick = onOpen)
         .semantics { contentDescription = description }
         .horizontalScroll(scroll).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (san.isEmpty()) Text(stringResource(R.string.move_strip_empty), fontSize = 13.sp, color = LocalPalette.current.muted)
-        san.forEachIndexed { ply, move ->
+        if (all.isEmpty()) Text(stringResource(R.string.move_strip_empty), fontSize = 13.sp, color = LocalPalette.current.muted)
+        all.forEachIndexed { ply, move ->
             val whiteMove = (ply % 2 == 0) == whiteFirst
             val number = firstMoveNumber + (ply + if (whiteFirst) 0 else 1) / 2
             val label = when {
@@ -118,8 +122,12 @@ private fun describe(res: android.content.res.Resources, pieces: List<Piece>, le
                 ply == 0 -> "$number… $move"
                 else -> move
             }
-            val current = currentPly?.let { it == ply + 1 } ?: (ply == san.lastIndex)
+            val current = currentPly?.let { it == ply + 1 } ?: (ply == played - 1)
+            // Moves taken back: grey and slanted, still part of the timeline.
+            val takenBack = ply >= played
             Text(label, fontSize = 13.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
+                fontStyle = if (takenBack) FontStyle.Italic else FontStyle.Normal,
+                color = if (takenBack) LocalPalette.current.muted else Color.Unspecified,
                 modifier = Modifier.padding(end = 8.dp).clearAndSetSemantics {})
         }
     }
@@ -134,28 +142,33 @@ val MOVE_PANEL_GUTTER_MIN = 170.dp
  * The moves as a list, one full move per row, for large screens with room below or beside the
  * board. The newest move stays in view; tapping opens the full move list, as the strip does.
  */
-@Composable fun MovePanel(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean, currentPly: Int?, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+@Composable fun MovePanel(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean, currentPly: Int?, onOpen: () -> Unit, modifier: Modifier = Modifier,
+                          undone: List<String> = emptyList()) {
     val palette = LocalPalette.current
     val scroll = rememberScrollState()
     LaunchedEffect(san.size, currentPly) { if (palette.eink) scroll.scrollTo(scroll.maxValue) else scroll.animateScrollTo(scroll.maxValue) }
     val description = pluralStringResource(R.plurals.move_strip_description, san.size, san.size)
     // Rows of full moves; a game that starts with Black to move has an empty first White cell.
-    val cells = (if (whiteFirst) emptyList() else listOf<String?>(null)) + san
+    val played = san.size
+    val cells = (if (whiteFirst) emptyList() else listOf<String?>(null)) + san + undone
     val rows = cells.chunked(2)
     Column(modifier.clip(RoundedCornerShape(12.dp)).card(palette).clickable(role = Role.Button, onClick = onOpen)
         .semantics { contentDescription = description }.padding(horizontal = 12.dp, vertical = 8.dp)) {
         Text(stringResource(R.string.moves_title), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = palette.muted,
             modifier = Modifier.padding(bottom = 4.dp).clearAndSetSemantics {})
-        if (san.isEmpty()) Text(stringResource(R.string.move_strip_empty), fontSize = 14.sp, color = palette.muted, modifier = Modifier.clearAndSetSemantics {})
+        if (san.isEmpty() && undone.isEmpty()) Text(stringResource(R.string.move_strip_empty), fontSize = 14.sp, color = palette.muted, modifier = Modifier.clearAndSetSemantics {})
         Column(Modifier.weight(1f, fill = false).verticalScroll(scroll).clearAndSetSemantics {}) {
             rows.forEachIndexed { r, pair ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                     Text("${firstMoveNumber + r}.", fontSize = 15.sp, color = palette.muted, modifier = Modifier.width(40.dp))
                     pair.forEachIndexed { i, move ->
                         val ply = r * 2 + i - if (whiteFirst) 0 else 1
-                        val current = move != null && (currentPly?.let { it == ply + 1 } ?: (ply == san.lastIndex))
+                        val current = move != null && (currentPly?.let { it == ply + 1 } ?: (ply == played - 1))
+                        val takenBack = move != null && ply >= played
                         Text(move ?: "…", fontSize = 15.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
-                            color = if (current && !palette.eink) palette.accent else palette.text, modifier = Modifier.width(88.dp))
+                            fontStyle = if (takenBack) FontStyle.Italic else FontStyle.Normal,
+                            color = when { takenBack -> palette.muted; current && !palette.eink -> palette.accent; else -> palette.text },
+                            modifier = Modifier.width(88.dp))
                     }
                 }
             }
@@ -174,14 +187,16 @@ fun lastMoveText(san: List<String>, firstMoveNumber: Int, whiteFirst: Boolean): 
 
 /** Review navigation below the board. The same content descriptions as the header version. */
 @Composable fun ReviewBar(ply: Int, total: Int, onFirst: () -> Unit, onPrevious: () -> Unit, onMoves: () -> Unit,
-                          onNext: () -> Unit, onLast: () -> Unit, modifier: Modifier = Modifier) {
+                          onNext: () -> Unit, onLast: () -> Unit, modifier: Modifier = Modifier, onPlayFrom: (() -> Unit)? = null) {
     val first = stringResource(R.string.first_position); val previous = stringResource(R.string.previous_move)
     val next = stringResource(R.string.next_move); val last = stringResource(R.string.last_position)
     Surface(modifier.height(REVIEW_BAR_HEIGHT).padding(top = 4.dp), shape = RoundedCornerShape(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
             TextButton(enabled = ply > 0, onClick = onFirst, modifier = Modifier.semantics { contentDescription = first }) { Text("|‹") }
             TextButton(enabled = ply > 0, onClick = onPrevious, modifier = Modifier.semantics { contentDescription = previous }) { Text("‹") }
-            TextButton(onClick = onMoves) { Text(stringResource(R.string.moves_button), maxLines = 1) }
+            // Away from the game's current move, the middle button carries the game on from here.
+            if (onPlayFrom != null) TextButton(onClick = onPlayFrom) { Text(stringResource(R.string.play_from_here), maxLines = 1) }
+            else TextButton(onClick = onMoves) { Text(stringResource(R.string.moves_button), maxLines = 1) }
             TextButton(enabled = ply < total, onClick = onNext, modifier = Modifier.semantics { contentDescription = next }) { Text("›") }
             TextButton(enabled = ply < total, onClick = onLast, modifier = Modifier.semantics { contentDescription = last }) { Text("›|") }
         }

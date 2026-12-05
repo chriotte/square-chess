@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game as a timeline (moves taken back are kept), copying the moves, and text mode. -->
+<resources>
+    <string name="redo">Wiederholen</string>
+    <string name="redo_description">Den zurückgenommenen Zug wieder spielen</string>
+    <string name="redo_move">Zug wiederholen</string>
+    <string name="play_from_here">Von hier weiterspielen</string>
+    <string name="play_from_here_title">Von hier weiterspielen?</string>
+    <string name="play_from_here_text">Die Partie geht ab dieser Stellung weiter. Die späteren Züge bleiben in der Zugliste (grau), bis du einen anderen Zug spielst.</string>
+    <string name="moves_taken_back_note">Graue Züge wurden zurückgenommen. „Wiederholen“ oder „Nachspielen“ und „Von hier weiterspielen“ holt sie zurück.</string>
+    <string name="copy_moves">Züge kopieren</string>
+    <string name="moves_copied">Züge kopiert</string>
+    <string name="text_mode">Textmodus</string>
+    <string name="text_mode_help">Ohne Brett spielen: Die Züge stehen als Text da und du tippst deinen ein, wie beim Blindschach.</string>
+    <string name="show_board">Brett zeigen</string>
+    <string name="your_move_label">Dein Zug</string>
+    <string name="text_move_placeholder">e4, Nf3, O-O, exd5, e8=Q</string>
+    <string name="text_play">Spielen</string>
+    <string name="show_pieces">Figuren zeigen</string>
+    <string name="hide_pieces">Figuren ausblenden</string>
+    <string name="pieces_white">Weiß: %1$s</string>
+    <string name="pieces_black">Schwarz: %1$s</string>
+    <string name="text_last_move">Letzter Zug: %1$s</string>
+    <string name="text_waiting">Warte, bis du dran bist</string>
+</resources>

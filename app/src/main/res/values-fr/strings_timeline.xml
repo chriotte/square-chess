@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game as a timeline (moves taken back are kept), copying the moves, and text mode. -->
+<resources>
+    <string name="redo">Rétablir</string>
+    <string name="redo_description">Remettre le coup repris</string>
+    <string name="redo_move">Rétablir le coup</string>
+    <string name="play_from_here">Jouer à partir d’ici</string>
+    <string name="play_from_here_title">Jouer à partir d’ici ?</string>
+    <string name="play_from_here_text">La partie reprend à partir de cette position. Les coups suivants restent dans la liste (en gris) tant que tu ne joues pas un autre coup.</string>
+    <string name="moves_taken_back_note">Les coups en gris ont été repris. Rétablir, ou Revoir puis Jouer à partir d’ici, les remet.</string>
+    <string name="copy_moves">Copier les coups</string>
+    <string name="moves_copied">Coups copiés</string>
+    <string name="text_mode">Mode texte</string>
+    <string name="text_mode_help">Jouer sans échiquier : les coups sont écrits et tu tapes le tien, comme aux échecs à l’aveugle.</string>
+    <string name="show_board">Afficher l’échiquier</string>
+    <string name="your_move_label">Ton coup</string>
+    <string name="text_move_placeholder">e4, Nf3, O-O, exd5, e8=Q</string>
+    <string name="text_play">Jouer</string>
+    <string name="show_pieces">Afficher les pièces</string>
+    <string name="hide_pieces">Masquer les pièces</string>
+    <string name="pieces_white">Blancs : %1$s</string>
+    <string name="pieces_black">Noirs : %1$s</string>
+    <string name="text_last_move">Dernier coup : %1$s</string>
+    <string name="text_waiting">Attends ton tour</string>
+</resources>

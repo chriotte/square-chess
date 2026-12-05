@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 
-data class ToolbarLayout(val review: Boolean, val undo: Boolean, val difficulty: Boolean, val hint: Boolean = false)
+data class ToolbarLayout(val review: Boolean, val undo: Boolean, val difficulty: Boolean, val hint: Boolean = false, val redo: Boolean = false)
 /**
  * Buttons that fit beside the status text. The Hint button ranks after Menu: it takes its
  * space from Review, Undo and the level label, which stay in the menu. The board never shrinks.
@@ -30,9 +30,11 @@ fun toolbarLayout(widthDp: Float, fontScale: Float, hints: Boolean = false): Too
     val hintWidth=if(hints) HINT_BUTTON_SPACE else 0f
     val (reviewWidth,undoWidth)=if(hints) 410f to 270f else 270f to 410f
     return ToolbarLayout(review=effective>=reviewWidth+hintWidth,undo=effective>=undoWidth+hintWidth,
-        difficulty=effective>=400+hintWidth,hint=hints && effective>=200)
+        difficulty=effective>=400+hintWidth,hint=hints && effective>=200,redo=effective>=undoWidth+hintWidth+REDO_BUTTON_SPACE)
 }
 private const val HINT_BUTTON_SPACE=72f
+/** Redo shows beside Undo only with this much more room; otherwise it is in the menu. */
+private const val REDO_BUTTON_SPACE=90f
 
 /** Header text while a hint is involved, or null for the normal status. */
 fun hintStatus(res: android.content.res.Resources, s: GameUi): HintText? {
@@ -92,7 +94,7 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
 /** Cutout-safe bounds are supplied by the existing GameHeader container. */
 @Composable fun GameToolbar(
     s: GameUi, reviewPly: Int?, clock: ClockState? = null,
-    onReview: ()->Unit, onReturn: ()->Unit, onUndo: ()->Unit, onMenu: ()->Unit,
+    onReview: ()->Unit, onReturn: ()->Unit, onUndo: ()->Unit, onMenu: ()->Unit, onRedo: ()->Unit = {},
     onPauseClock: ()->Unit = {}, onResumeClock: ()->Unit = {}, onClockExpired: ()->Unit = {},
     reviewNav: HeaderReviewNav? = null, lastMove: String? = null,
     onHint: ()->Unit = {}, onHideHint: ()->Unit = {}
@@ -109,14 +111,16 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 // extra text cannot make the header (and so the board) change size.
                 val move=if(reviewPly==null && lastMove!=null && LocalDensity.current.fontScale<=1.3f) "$lastMove · " else ""
                 val shownPly=reviewPly ?: s.position.moves.size
+                // While reviewing, the whole timeline: the moves played and those taken back.
+                val line=s.timelineMoves()
                 val evaluation=s.evaluationOn()
-                val quality=if(evaluation) qualityAt(s.evals,s.position.initialFen,s.position.moves,shownPly)?.let { stringResource(qualityText(it)) } else null
+                val quality=if(evaluation) qualityAt(s.evals,s.position.initialFen,line,shownPly)?.let { stringResource(qualityText(it)) } else null
                 // While the newest position is still being rated, the previous lead stands in.
                 val leadEval=if(!evaluation) null else s.evals[shownPly] ?: if(reviewPly==null) s.evals[shownPly-1] else null
                 val lead=leadEval?.let { leadText(res,it) }
                 val table=Openings.table
-                val opening=remember(table,s.position,shownPly) {
-                    table?.let { openingAt(it,s.position.initialFen,s.position.moves,shownPly) }
+                val opening=remember(table,line,shownPly) {
+                    table?.let { openingAt(it,s.position.initialFen,line,shownPly) }
                 }?.let { stringResource(R.string.opening_line,it.eco,it.name) }.let { name ->
                     // While a game against the computer is going on, the second line starts with whether it is rated.
                     val g=s.game
@@ -130,7 +134,7 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 val text=when {
                     hint==null -> headerText(move,
                         when {
-                            reviewPly!=null -> stringResource(R.string.status_review,reviewPly,s.position.moves.size)
+                            reviewPly!=null -> stringResource(R.string.status_review,reviewPly,line.size)
                             // Who won and how stays in view after the result card is closed.
                             status==GameStatus.GAME_OVER && s.game!=null -> resultLine(res,s.game)
                             else -> stringResource(statusText(status))
@@ -149,7 +153,7 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 )
             }
             if(reviewPly!=null && reviewNav!=null) {
-                val total=s.position.moves.size
+                val total=s.timelineMoves().size
                 val edges=layout.undo
                 @Composable fun Arrow(label: String, description: String, enabled: Boolean, onClick: ()->Unit) =
                     TextButton(onClick=onClick,enabled=enabled,
@@ -182,6 +186,12 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 FilledTonalButton(onClick=onUndo,enabled=!s.busy,
                     modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=48.dp).semantics { contentDescription=description },
                     contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.undo)) }
+            }
+            if(layout.redo && reviewPly==null && s.undoneMoves().isNotEmpty()) {
+                val description=stringResource(R.string.redo_description)
+                FilledTonalButton(onClick=onRedo,enabled=!s.busy,
+                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=48.dp).semantics { contentDescription=description },
+                    contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.redo)) }
             }
             val menuDescription=stringResource(R.string.menu_description)
             Button(onClick=onMenu,modifier=Modifier.heightIn(min=48.dp).semantics { contentDescription=menuDescription },

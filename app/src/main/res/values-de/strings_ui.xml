@@ -205,7 +205,7 @@
     <string name="delete_text">%1$s · %2$s, %3$s. Das kann nicht rückgängig gemacht werden. Exportiere deine Partien vorher, wenn du eine Kopie willst.</string>
     <string name="delete">Löschen</string>
     <string name="undo_title">Letzten Zug zurücknehmen?</string>
-    <string name="undo_text">Der entfernte Zug kann erneut gespielt werden. Gegen den Computer werden nach Möglichkeit beide Züge entfernt.</string>
+    <string name="undo_text">Der Zug wird zurückgenommen, bleibt aber in der Zugliste (grau). Mit „Wiederholen“ kommt er zurück, bis du einen anderen Zug spielst. Gegen den Computer werden nach Möglichkeit beide Züge zurückgenommen.</string>
     <string name="take_back">Zurücknehmen</string>
     <string name="end_title">Partie beenden</string>
     <string name="end_text">Wähle das vereinbarte Ergebnis.</string>

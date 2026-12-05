@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game as a timeline (moves taken back are kept), copying the moves, and text mode. -->
+<resources>
+    <string name="redo">Gjør om</string>
+    <string name="redo_description">Sett tilbake trekket som ble tatt tilbake</string>
+    <string name="redo_move">Gjør om trekk</string>
+    <string name="play_from_here">Spill herfra</string>
+    <string name="play_from_here_title">Spille herfra?</string>
+    <string name="play_from_here_text">Partiet fortsetter fra denne stillingen. De senere trekkene blir stående i listen (grått) til du spiller et annet trekk.</string>
+    <string name="moves_taken_back_note">Grå trekk ble tatt tilbake. Gjør om, eller Gjennomgå og Spill herfra, henter dem tilbake.</string>
+    <string name="copy_moves">Kopier trekk</string>
+    <string name="moves_copied">Trekk kopiert</string>
+    <string name="text_mode">Tekstmodus</string>
+    <string name="text_mode_help">Spill uten brett: trekkene står skrevet ut og du skriver ditt, som i blindsjakk.</string>
+    <string name="show_board">Vis brettet</string>
+    <string name="your_move_label">Ditt trekk</string>
+    <string name="text_move_placeholder">e4, Nf3, O-O, exd5, e8=Q</string>
+    <string name="text_play">Spill</string>
+    <string name="show_pieces">Vis brikkene</string>
+    <string name="hide_pieces">Skjul brikkene</string>
+    <string name="pieces_white">Hvit: %1$s</string>
+    <string name="pieces_black">Svart: %1$s</string>
+    <string name="text_last_move">Siste trekk: %1$s</string>
+    <string name="text_waiting">Vent på tur</string>
+</resources>

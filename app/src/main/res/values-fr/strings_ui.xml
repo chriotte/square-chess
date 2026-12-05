@@ -206,7 +206,7 @@
     <string name="delete_text">%1$s · %2$s, %3$s. Cette action est définitive. Exportez d’abord vos parties si vous voulez une copie.</string>
     <string name="delete">Supprimer</string>
     <string name="undo_title">Annuler le dernier tour ?</string>
-    <string name="undo_text">Le coup retiré pourra être rejoué. Contre l’ordinateur, les deux coups sont retirés quand c’est possible.</string>
+    <string name="undo_text">Le coup est repris mais reste dans la liste des coups (en gris). Rétablir le remet, tant que tu ne joues pas un autre coup. Contre l’ordinateur, les deux coups sont repris quand c’est possible.</string>
     <string name="take_back">Reprendre le coup</string>
     <string name="end_title">Terminer cette partie</string>
     <string name="end_text">Choisissez le résultat convenu.</string>

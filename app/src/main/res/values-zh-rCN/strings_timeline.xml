@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game as a timeline (moves taken back are kept), copying the moves, and text mode. -->
+<resources>
+    <string name="redo">还原</string>
+    <string name="redo_description">放回撤回的走法</string>
+    <string name="redo_move">还原走法</string>
+    <string name="play_from_here">从这里继续</string>
+    <string name="play_from_here_title">从这里继续？</string>
+    <string name="play_from_here_text">对局将从这个局面继续。后面的走法会留在列表中（灰色），直到你走出不同的棋。</string>
+    <string name="moves_taken_back_note">灰色的走法已被撤回。用“还原”，或“复盘”后“从这里继续”，可以找回它们。</string>
+    <string name="copy_moves">复制着法</string>
+    <string name="moves_copied">已复制着法</string>
+    <string name="text_mode">纯文字模式</string>
+    <string name="text_mode_help">不看棋盘下棋：着法以文字显示，你输入自己的着法，就像盲棋一样。</string>
+    <string name="show_board">显示棋盘</string>
+    <string name="your_move_label">你的着法</string>
+    <string name="text_move_placeholder">e4, Nf3, O-O, exd5, e8=Q</string>
+    <string name="text_play">走棋</string>
+    <string name="show_pieces">显示棋子</string>
+    <string name="hide_pieces">隐藏棋子</string>
+    <string name="pieces_white">白方：%1$s</string>
+    <string name="pieces_black">黑方：%1$s</string>
+    <string name="text_last_move">上一步：%1$s</string>
+    <string name="text_waiting">请等待轮到你</string>
+</resources>

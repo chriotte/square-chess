@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game as a timeline (moves taken back are kept), copying the moves, and text mode. -->
+<resources>
+    <string name="redo">Rehacer</string>
+    <string name="redo_description">Volver a poner la jugada deshecha</string>
+    <string name="redo_move">Rehacer jugada</string>
+    <string name="play_from_here">Jugar desde aquí</string>
+    <string name="play_from_here_title">¿Jugar desde aquí?</string>
+    <string name="play_from_here_text">La partida sigue desde esta posición. Las jugadas posteriores siguen en la lista (en gris) hasta que juegues otra jugada.</string>
+    <string name="moves_taken_back_note">Las jugadas en gris se deshicieron. Rehacer, o Repasar y Jugar desde aquí, las recupera.</string>
+    <string name="copy_moves">Copiar jugadas</string>
+    <string name="moves_copied">Jugadas copiadas</string>
+    <string name="text_mode">Modo texto</string>
+    <string name="text_mode_help">Juega sin tablero: las jugadas aparecen escritas y escribes la tuya, como en el ajedrez a ciegas.</string>
+    <string name="show_board">Mostrar el tablero</string>
+    <string name="your_move_label">Tu jugada</string>
+    <string name="text_move_placeholder">e4, Nf3, O-O, exd5, e8=Q</string>
+    <string name="text_play">Jugar</string>
+    <string name="show_pieces">Mostrar las piezas</string>
+    <string name="hide_pieces">Ocultar las piezas</string>
+    <string name="pieces_white">Blancas: %1$s</string>
+    <string name="pieces_black">Negras: %1$s</string>
+    <string name="text_last_move">Última jugada: %1$s</string>
+    <string name="text_waiting">Espera tu turno</string>
+</resources>

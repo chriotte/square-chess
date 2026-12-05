@@ -52,7 +52,7 @@ class HintTest {
     @Test fun hintButtonTakesSpaceFromSecondaryActionsFirst() {
         // With hints, Undo stays before Review.
         assertEquals(ToolbarLayout(false,true,false,true),toolbarLayout(411f,1f,hints=true))
-        assertEquals(ToolbarLayout(true,true,true,true),toolbarLayout(500f,1f,hints=true))
+        assertEquals(ToolbarLayout(true,true,true,true,redo=true),toolbarLayout(500f,1f,hints=true))
         assertEquals(ToolbarLayout(false,false,false,true),toolbarLayout(300f,1f,hints=true))
         assertEquals(ToolbarLayout(false,false,false,false),toolbarLayout(360f,2f,hints=true))
         assertFalse(toolbarLayout(500f,1f).hint)

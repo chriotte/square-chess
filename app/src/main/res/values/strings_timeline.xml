@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game as a timeline (moves taken back are kept), copying the moves, and text mode. -->
+<resources>
+    <string name="redo">Redo</string>
+    <string name="redo_description">Put back the move taken back</string>
+    <string name="redo_move">Redo move</string>
+    <string name="play_from_here">Play from here</string>
+    <string name="play_from_here_title">Play from here?</string>
+    <string name="play_from_here_text">The game carries on from this position. The later moves stay in the move list (in grey) until you play a different move.</string>
+    <string name="moves_taken_back_note">Grey moves were taken back. Redo, or Review and Play from here, brings them back.</string>
+    <string name="copy_moves">Copy moves</string>
+    <string name="moves_copied">Moves copied</string>
+    <string name="text_mode">Text mode</string>
+    <string name="text_mode_help">Play without the board: the moves are written out and you type yours, as in blindfold chess.</string>
+    <string name="show_board">Show the board</string>
+    <string name="your_move_label">Your move</string>
+    <string name="text_move_placeholder">e4, Nf3, O-O, exd5, e8=Q</string>
+    <string name="text_play">Play</string>
+    <string name="show_pieces">Show the pieces</string>
+    <string name="hide_pieces">Hide the pieces</string>
+    <string name="pieces_white">White: %1$s</string>
+    <string name="pieces_black">Black: %1$s</string>
+    <string name="text_last_move">Last move: %1$s</string>
+    <string name="text_waiting">Wait for your turn</string>
+</resources>

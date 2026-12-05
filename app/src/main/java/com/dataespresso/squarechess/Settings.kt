@@ -57,6 +57,8 @@ data class AppSettings(
     val faceToFace: Boolean = true,
     /** Screen readers say each new move in words ("Knight from g1 to f3") instead of notation ("Nf3"). */
     val spokenMovesInWords: Boolean = true,
+    /** Games without the board: the moves written out and typed (TextMode.kt). A device choice: not synced. */
+    val textMode: Boolean = false,
     /** A drawn world behind Home and the menus, with its own board colours. Classic is the app as before. */
     val world: World = World.CLASSIC,
     /** The buddy and stickers. Off by default, so the app stays as calm as it was. */
@@ -95,6 +97,7 @@ class SettingsStore(context: Context) {
         einkGreySquares = prefs.getBoolean("einkGreySquares", false),
         faceToFace = prefs.getBoolean("faceToFace", true),
         spokenMovesInWords = prefs.getBoolean("spokenMovesInWords", true),
+        textMode = prefs.getBoolean("textMode", false),
         world = World.entries.firstOrNull { it.name == prefs.getString("world", null) } ?: World.CLASSIC,
         playful = prefs.getBoolean("playful", false),
         buddy = Buddy.entries.firstOrNull { it.name == prefs.getString("buddy", null) } ?: Buddy.ROBOT,
@@ -123,6 +126,7 @@ class SettingsStore(context: Context) {
             .putBoolean("einkGreySquares", settings.einkGreySquares)
             .putBoolean("faceToFace", settings.faceToFace)
             .putBoolean("spokenMovesInWords", settings.spokenMovesInWords)
+            .putBoolean("textMode", settings.textMode)
             .putString("world", settings.world.name)
             .putBoolean("playful", settings.playful)
             .putString("buddy", settings.buddy.name)
@@ -203,6 +207,7 @@ class SettingsStore(context: Context) {
         }
         SettingSwitch(stringResource(R.string.face_to_face), stringResource(R.string.face_to_face_help), settings.faceToFace) { onChange(settings.copy(faceToFace = it)) }
         SettingSwitch(stringResource(R.string.spoken_moves_words), stringResource(R.string.spoken_moves_words_help), settings.spokenMovesInWords) { onChange(settings.copy(spokenMovesInWords = it)) }
+        SettingSwitch(stringResource(R.string.text_mode), stringResource(R.string.text_mode_help), settings.textMode) { onChange(settings.copy(textMode = it)) }
         // Optional account and backups. Here in Settings, away from the Playroom screens children use.
         if (account != null) {
             Spacer(Modifier.height(12.dp))

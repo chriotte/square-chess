@@ -206,7 +206,7 @@
     <string name="delete_text">%1$s · %2$s, %3$s. No se puede deshacer. Exporta tus partidas antes si quieres una copia.</string>
     <string name="delete">Eliminar</string>
     <string name="undo_title">¿Deshacer el último turno?</string>
-    <string name="undo_text">La jugada eliminada se puede volver a jugar. Contra el ordenador se eliminan las dos jugadas cuando es posible.</string>
+    <string name="undo_text">La jugada se deshace, pero sigue en la lista de jugadas (en gris). Rehacer la vuelve a poner, hasta que juegues otra jugada. Contra el ordenador se deshacen las dos jugadas cuando es posible.</string>
     <string name="take_back">Deshacer</string>
     <string name="end_title">Terminar esta partida</string>
     <string name="end_text">Elige el resultado acordado.</string>

@@ -42,7 +42,9 @@ data class SavedGame(
     @ColumnInfo(defaultValue="NULL") val ratingAfter: Int? = null,
     @ColumnInfo(defaultValue="NULL") val ratingChange: Int? = null,
     @ColumnInfo(defaultValue="NULL") val ratingOpponent: Int? = null,
-    @ColumnInfo(defaultValue="NULL") val ratingProvisional: Boolean? = null
+    @ColumnInfo(defaultValue="NULL") val ratingProvisional: Boolean? = null,
+    /** Moves taken back, the next one first (Timeline.kt): kept until a different move is played. This device only. */
+    @ColumnInfo(defaultValue="''") val undone: String = ""
 ) {
     val rating: GameRatingChange? get() =
         if(ratingBefore==null || ratingAfter==null || ratingChange==null || ratingOpponent==null) null
@@ -75,7 +77,7 @@ data class SyncBase(val kind: String, val id: String, val updated: Long, val del
     @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun save(base: SyncBase)
     @Query("DELETE FROM sync_base") suspend fun clear()
 }
-@Database(entities=[SavedGame::class, PuzzleProgress::class, SyncBase::class], version=10, exportSchema=true)
+@Database(entities=[SavedGame::class, PuzzleProgress::class, SyncBase::class], version=11, exportSchema=true)
 abstract class ChessDatabase : RoomDatabase() {
     abstract fun games(): GameDao
     abstract fun puzzleProgress(): PuzzleProgressDao
@@ -155,9 +157,15 @@ val MIGRATION_9_10 = object: Migration(9,10) {
         db.execSQL("UPDATE `puzzle_progress` SET `firstResult` = 'FIRST_TRY' WHERE `firstResult` IS NULL AND `attempts` > 0 AND `firstTrySolved` = `attempts`")
     }
 }
+/** Moves taken back stay in the game (Timeline.kt). */
+val MIGRATION_10_11 = object: Migration(10,11) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `games` ADD COLUMN `undone` TEXT NOT NULL DEFAULT ''")
+    }
+}
 fun openChessDatabase(context: Context, name: String="square-chess.db") =
     Room.databaseBuilder(context,ChessDatabase::class.java,name)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build()
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build()
 
 /**
  * The app's one database, open for the life of the process. View models must not close it: a save

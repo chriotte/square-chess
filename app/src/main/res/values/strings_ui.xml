@@ -209,7 +209,7 @@
     <string name="delete_text">%1$s · %2$s, %3$s. This cannot be undone. Export your games first if you want a copy.</string>
     <string name="delete">Delete</string>
     <string name="undo_title">Take back the last turn?</string>
-    <string name="undo_text">The removed move can be played again. Against the computer, both moves are removed when possible.</string>
+    <string name="undo_text">The move is taken back but stays in the move list (in grey). Redo puts it back, until you play a different move. Against the computer, both moves are taken back when possible.</string>
     <string name="take_back">Take back</string>
     <string name="end_title">Finish this game</string>
     <string name="end_text">Choose the agreed result.</string>
