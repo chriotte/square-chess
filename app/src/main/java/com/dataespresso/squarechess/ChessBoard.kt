@@ -55,11 +55,12 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
 /**
  * The interactive board shared by games and puzzles. [interactive] says whether the side to move
  * may move now; the caller decides that (a game's turn and clock, a puzzle's state). [lastMove]
- * (UCI) is marked on its two squares. Moves are reported as UCI through [onMove]; the caller
- * decides what a move means.
+ * (UCI) is marked on its two squares. [spokenLastMove] is the move a screen reader calls "last move";
+ * it stays until the next move even where the mark on the board fades. Moves are reported as UCI
+ * through [onMove]; the caller decides what a move means.
  */
 @Composable fun ChessBoard(position: ChessPosition, flip: Boolean, interactive: Boolean, lastMove: String?, modifier: Modifier,
-                           prefs: AppSettings = AppSettings(), faceToFace: Boolean = false,
+                           prefs: AppSettings = AppSettings(), faceToFace: Boolean = false, spokenLastMove: String? = lastMove,
                            cancelDraft: () -> Boolean = { false }, onMove: (String) -> Unit) {
     var selected by remember(position.initialFen,position.moves) { mutableStateOf<Square?>(null) }
     var promotion by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -116,6 +117,7 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
                 val targets=if(canInteract) legal.filter{it.from==selected && it.to==square} else emptyList()
                 val last=lastMove.orEmpty()
                 val recent=last.startsWith(square.name.lowercase()) || last.drop(2).startsWith(square.name.lowercase())
+                val spoken=spokenLastMove.orEmpty().let { it.startsWith(square.name.lowercase()) || it.drop(2).startsWith(square.name.lowercase()) }
                 val check=piece!=Piece.NONE && piece.pieceType.name=="KING" && piece.pieceSide==position.board.sideToMove && position.board.isKingAttacked
                 val lightCell=(rank+file)%2==1
                 val color=when { eink->if(!lightCell && !hatched) EinkGreySquare else Color.White;selected==square->palette.selectedSquare;check->palette.checkSquare;recent->palette.recentSquare;lightCell->lightSquare;else->darkSquare }
@@ -134,7 +136,7 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
                     // the text: Compose's `selected` is reported as "checked", and stateDescription did not
                     // reach TalkBack's data reliably in tests.
                     val states=listOfNotNull(if(selected==square) res.getString(R.string.square_selected) else null,
-                        if(recent) res.getString(R.string.square_last_move) else null)
+                        if(spoken) res.getString(R.string.square_last_move) else null)
                     contentDescription=res.getString(R.string.square_description,square.name.lowercase(),res.getString(squarePieceName(piece)))+
                     (if(targets.isNotEmpty()) res.getString(R.string.square_legal_suffix) else "")+(if(check) res.getString(R.string.square_check_suffix) else "")+
                     states.joinToString("") { ", $it" } }.clickable(enabled=canInteract,role=Role.Button) {

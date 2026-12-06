@@ -588,7 +588,9 @@ class MainActivity: ComponentActivity() {
                                     ChessBoard(display.position,flip,display.boardInteractive(),
                                         if(palette.eink) display.position.moves.lastOrNull() else display.highlightMove,
                                         Modifier.fillMaxSize(),prefs,
-                                        faceToFace=prefs.faceToFace && s.game?.mode==GameMode.LOCAL_TWO_PLAYER.name, cancelDraft={
+                                        faceToFace=prefs.faceToFace && s.game?.mode==GameMode.LOCAL_TWO_PLAYER.name,
+                                        // A screen reader keeps saying "last move" after the mark on the board has faded.
+                                        spokenLastMove=display.position.moves.lastOrNull(), cancelDraft={
                                         if(draft.text.isNotEmpty()) { draft=NotationDraft(); true } else false
                                     }) { move -> vm.enter(move) }
                                     // Drawn over the board but without pointer input, so moves still reach it.
