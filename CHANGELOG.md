@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 — December 2026
+- Players: everyone who plays on a device has their own games, puzzles, ratings, buddy and settings, offline or signed in to their own squarechess.org account. The player's name and buddy are at the top of Home; tap it to switch.
+- Save for later: keep a copy of a game (or of the position at any move) on Home, with a name, without stopping the game you are playing.
+- The game timeline: moves you take back stay in the move list, greyed out, until you play a different move, with Redo and "Play from here". The move list can be selected and copied.
+- Text mode: play without the board by typing your moves.
+- Puzzles: only Rated puzzles change your puzzle rating. Practise again (a wrong puzzle comes back in 3 days), Try again, Show the solution, and a puzzle of the day.
+- Screen readers keep saying "last move" on the last move's squares until the next move.
+- Play Store app: every buddy has a ride (Banana Rocket, flying pancake, spaceship, paper plane, teacup, banana skateboard, flying banana, drill ship). New: the Evil Miner, the Little Pancake and Mining Robot pets, piece pets in white or black, face items (moustache, beard, clown nose, googly eyes, round glasses, eye patch), the Square Chess cap and T-shirt, Magnus without his cape, and Little Robot's metal lighter or darker. The buddy screen keeps your buddy in sight while you choose, with pictures of each item, and "Surprise me" puts together a random look. A signed-in player's club is a tile on Home.
+
 ## 1.7.2 — 29 November 2026
 - Builds from the source code (F-Droid, GitHub releases) are offline only: no sign-in or sync, and no Internet permission. Backups to a file still work. Sign-in and sync stay in the Play Store app.
 - The buddies are Square Chess's own characters and their artwork is no longer open source: Playful extras (the buddy and stickers) are in the Play Store app only. Builds from the source code, including F-Droid and GitHub releases, keep the worlds and everything else. A synced account keeps its buddy and stickers.
