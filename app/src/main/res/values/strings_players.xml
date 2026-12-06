@@ -17,4 +17,6 @@
     <string name="player_chip">Playing: %1$s</string>
     <string name="players_settings_sub">Playing now: %1$s</string>
     <string name="player_first_default">Player 1</string>
+    <string name="player_manage">Manage players</string>
+    <string name="player_button_description">Playing: %1$s. Switch player</string>
 </resources>

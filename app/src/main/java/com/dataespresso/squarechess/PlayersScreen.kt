@@ -1,6 +1,15 @@
 package com.dataespresso.squarechess
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -89,11 +98,57 @@ import androidx.compose.ui.unit.sp
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
 }
 
-/** On Home when more than one player uses the device: who is playing, and a tap to switch. */
-@Composable fun PlayerChip(onClick: () -> Unit) {
+/**
+ * Who is playing, at the top of Home when more than one person plays on the device: their buddy's
+ * face (or their initial) and name, filled so it is easy to find. Tapping it lists the other
+ * players to switch to straight away, and the page to manage them.
+ */
+@Composable fun PlayerButton(onSwitch: (String) -> Unit, onManage: () -> Unit) {
     val context = LocalContext.current
+    val palette = LocalPalette.current
     val players = remember { Players.all(context) }
     if (players.size < 2) return
-    val player = remember { Players.active(context) }
-    AssistChip(onClick = onClick, label = { Text(stringResource(R.string.player_chip, playerName(player))) })
+    val active = remember { Players.active(context) }
+    var open by remember { mutableStateOf(false) }
+    val name = playerName(active)
+    val description = stringResource(R.string.player_button_description, name)
+    val shape = RoundedCornerShape(24.dp)
+    Box {
+        Row(Modifier.heightIn(min = 48.dp).clip(shape)
+            .background(if (palette.eink) palette.card else palette.accent)
+            .then(if (palette.eink) Modifier.border(2.dp, palette.text, shape) else Modifier)
+            .clickable(role = Role.Button) { open = true }
+            .padding(start = 6.dp, end = 14.dp, top = 4.dp, bottom = 4.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PlayerAvatar(active, Modifier.size(38.dp))
+            Text(name, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 160.dp), color = if (palette.eink) palette.text else palette.onAccent)
+            Text("▾", fontSize = 16.sp, color = if (palette.eink) palette.text else palette.onAccent)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            players.filter { it.id != active.id }.forEach { player ->
+                DropdownMenuItem(text = { Text(playerName(player), fontSize = 17.sp) },
+                    leadingIcon = { PlayerAvatar(player, Modifier.size(36.dp)) },
+                    onClick = { open = false; onSwitch(player.id) }, modifier = Modifier.heightIn(min = 56.dp))
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text(stringResource(R.string.player_manage)) }, onClick = { open = false; onManage() })
+        }
+    }
+}
+
+/** A player's buddy's face when they use the buddy, else their initial, in a circle. */
+@Composable fun PlayerAvatar(player: Player, modifier: Modifier) {
+    val context = LocalContext.current
+    val palette = LocalPalette.current
+    val settings = remember(player.id) { Players.settingsOf(context, player.id) }
+    val name = playerName(player)
+    Box(modifier.clip(CircleShape).background(if (palette.eink) Color.White else palette.card)
+        .border(1.5.dp, palette.text.copy(alpha = 0.5f), CircleShape).clipToBounds(), contentAlignment = Alignment.Center) {
+        if (settings.showPlayroom) BuddyFigure(settings.buddy, settings.outfit.copy(ride = false), BuddyPose.STAND,
+            Modifier.align(Alignment.TopCenter).wrapContentSize(unbounded = true, align = Alignment.TopCenter).requiredSize(76.dp, 99.dp).offset(y = (-17).dp),
+            mono = palette.eink, animate = false)
+        else Text(name.take(1).uppercase(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = palette.text)
+    }
 }

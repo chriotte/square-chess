@@ -17,4 +17,6 @@
     <string name="player_chip">玩家：%1$s</string>
     <string name="players_settings_sub">正在玩：%1$s</string>
     <string name="player_first_default">玩家 1</string>
+    <string name="player_manage">管理玩家</string>
+    <string name="player_button_description">当前玩家：%1$s。切换玩家</string>
 </resources>

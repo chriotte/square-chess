@@ -40,7 +40,9 @@ class HomeActions(
     /** Games kept with Save for later, and a long press to delete one. */
     val saved: List<SavedGame> = emptyList(), val onDeleteSaved: (SavedGame) -> Unit = {},
     /** The player's club on the website (Play Store app, signed in): a tile beside Puzzles that opens its page. */
-    val club: ClubLink? = null, val onClub: () -> Unit = {}
+    val club: ClubLink? = null, val onClub: () -> Unit = {},
+    /** Switches straight to another player on this device, from the button at the top. */
+    val onSwitchPlayer: (String) -> Unit = {}
 )
 
 /**
@@ -63,9 +65,9 @@ class HomeActions(
                     Image(painterResource(R.drawable.ic_square_chess), contentDescription = null, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)))
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(R.string.app_name_title), color = palette.text, fontSize = 23.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    PlayerButton(actions.onSwitchPlayer, actions.onPlayers)
                     TextButton(onClick = actions.onClose) { Text(stringResource(R.string.close_app)) }
                 }
-                PlayerChip(actions.onPlayers)
                 if (wide) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(14.dp)) { PlayColumn(game, settings, actions) }
                     Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(14.dp)) {

@@ -17,4 +17,6 @@
     <string name="player_chip">Spiller: %1$s</string>
     <string name="players_settings_sub">Spiller nå: %1$s</string>
     <string name="player_first_default">Spiller 1</string>
+    <string name="player_manage">Administrer spillere</string>
+    <string name="player_button_description">Spiller nå: %1$s. Bytt spiller</string>
 </resources>

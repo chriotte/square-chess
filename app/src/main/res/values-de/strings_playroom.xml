@@ -22,6 +22,7 @@
     <string name="buddy_tab_pets">Haustiere</string>
     <string name="buddy_tab_colours">Farben</string>
     <string name="buddy_back">‹ Dein Kumpel</string>
+    <string name="buddy_random">Überrasch mich</string>
     <string name="buddy_choose">Wähle einen Kumpel</string>
     <string name="sticker_book">Stickerbuch</string>
     <string name="sticker_count">%1$d von %2$d Stickern</string>

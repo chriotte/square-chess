@@ -256,4 +256,16 @@ class GameRemarkTest {
         assertEquals(GameRemark.WON, gameRemark(ui(SCHOLARS_MATE, result = "1-0")))
         assertEquals(GameRemark.GOOD_GAME, gameRemark(ui(FOOLS_MATE, result = "0-1")))
     }
+
+    @Test fun surpriseMeUsesOnlyUnlockedItemsAndKeepsColoursAndRide() {
+        val earned = setOf(Sticker.FIRST_GAME, Sticker.LEVEL_4)
+        val start = Outfit(skin = SkinTone.DARK, hair = HairColour.BLONDE, ride = true, cape = false)
+        repeat(50) { seed ->
+            val next = randomOutfit(start, earned, kotlin.random.Random(seed))
+            assertTrue(next.items.values.all { it.unlocked(earned) })
+            assertEquals(SkinTone.DARK, next.skin); assertEquals(HairColour.BLONDE, next.hair)
+            assertTrue(next.ride); assertFalse(next.cape)
+            assertNotEquals(start.items, next.items)
+        }
+    }
 }

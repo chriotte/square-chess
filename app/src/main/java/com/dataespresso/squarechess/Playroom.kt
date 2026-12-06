@@ -188,6 +188,25 @@ data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = 
     }
 }
 
+/**
+ * "Surprise me": a random item, or nothing, in every slot, from the items that are unlocked, and a
+ * random colour for a piece pet. Skin, hair, the ride and Magnus's cape stay as they are. Tries a
+ * few times so the look changes.
+ */
+fun randomOutfit(current: Outfit, earned: Set<Sticker>, random: kotlin.random.Random = kotlin.random.Random): Outfit {
+    var next = current
+    repeat(5) {
+        val items = Slot.entries.mapNotNull { slot ->
+            val choices = Item.entries.filter { it.slot == slot && it.unlocked(earned) }
+            // Now and then a slot stays empty, so not every look is a full costume.
+            if (choices.isEmpty() || random.nextInt(4) == 0) null else slot to choices.random(random)
+        }.toMap()
+        next = current.copy(items = items, pet = if (items[Slot.PET]?.piecePet == true) PetColour.entries.random(random) else current.pet)
+        if (next.items != current.items) return next
+    }
+    return next
+}
+
 /** Stickers in the order the sticker book shows them, encoded for SharedPreferences. */
 fun encodeStickers(stickers: Set<Sticker>): String = stickers.sortedBy { it.ordinal }.joinToString(",") { it.name }
 fun decodeStickers(text: String?): Set<Sticker> =

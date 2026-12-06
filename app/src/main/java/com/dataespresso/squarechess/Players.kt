@@ -94,6 +94,9 @@ object Players {
         activity.finish()
     }
 
+    /** A player's own settings, for example to draw their buddy on the switch button. */
+    fun settingsOf(context: Context, id: String): AppSettings = SettingsStore(context, fileFor(SETTINGS, id)).load()
+
     const val SETTINGS = "settings"
     const val ACCOUNT = "account"
 }

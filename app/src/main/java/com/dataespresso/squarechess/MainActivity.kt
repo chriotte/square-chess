@@ -304,6 +304,7 @@ class MainActivity: ComponentActivity() {
                                 onHistory={ screen="history" }, onSettings={ screen="settings" },
                                 onHelp={ screen="help"; vm.pauseForNavigation() }, onClose={ finish() },
                                 onBuddy={ screen="buddy" }, onPlayers={ screen="players" },
+                                onSwitchPlayer={ id -> lifecycleScope.launch { vm.pauseForNavigation().join(); Players.switchTo(this@MainActivity,id) } },
                                 onOpenGame={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
                                 saved=savedGames, onDeleteSaved={ pendingDelete=it },
                                 club=if(ONLINE) accountUi.club else null,
@@ -323,9 +324,9 @@ class MainActivity: ComponentActivity() {
                                     Text(stringResource(R.string.app_name_title),color=palette.text,fontSize=24.sp,fontWeight=FontWeight.Medium,
                                         modifier=Modifier.weight(1f))
                                     // For e-ink devices with the navigation bar hidden; a game is already saved on Home.
+                                    PlayerButton({ id -> lifecycleScope.launch { vm.pauseForNavigation().join(); Players.switchTo(this@MainActivity,id) } }) { screen="players" }
                                     TextButton(onClick={finish()}) { Text(stringResource(R.string.close_app)) }
                                 }
-                                PlayerChip { screen="players" }
                                 if(settings.showPlayroom) HomeBuddyCard(settings,earned) { screen="buddy" }
                                 if(s.game!=null) Button(
                                     onClick={ flip=defaultFlipFor(s.game); reviewPly=null; screen="game"; vm.foreground() },

@@ -17,4 +17,6 @@
     <string name="player_chip">Juega: %1$s</string>
     <string name="players_settings_sub">Jugando ahora: %1$s</string>
     <string name="player_first_default">Jugador 1</string>
+    <string name="player_manage">Gestionar jugadores</string>
+    <string name="player_button_description">Juega: %1$s. Cambiar de jugador</string>
 </resources>

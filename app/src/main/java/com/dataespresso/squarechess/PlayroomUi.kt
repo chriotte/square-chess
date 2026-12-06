@@ -384,7 +384,7 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
                     stickerButton()
                 }
                 BuddyStage(settings, outfit, Modifier.weight(1f).fillMaxWidth(), showIntro = true)
-                QuickToggles(settings, outfit, onChange, Modifier.fillMaxWidth())
+                QuickToggles(settings, outfit, wearable, onChange, Modifier.fillMaxWidth())
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.buddy_title), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
@@ -401,7 +401,7 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
             }
             Box(Modifier.fillMaxWidth().height((screenH * 0.36f).coerceIn(190.dp, 380.dp))) {
                 BuddyStage(settings, outfit, Modifier.fillMaxSize(), showIntro = false)
-                QuickToggles(settings, outfit, onChange, Modifier.align(Alignment.TopEnd).padding(10.dp), vertical = true)
+                QuickToggles(settings, outfit, wearable, onChange, Modifier.align(Alignment.TopEnd).padding(10.dp), vertical = true)
             }
             tabRow(false)
             choices(Modifier.weight(1f).fillMaxWidth(), if (screenW >= 600.dp) 5 else 3)
@@ -423,7 +423,7 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
 }
 
 /** Ride and, for Magnus, his cape: pressed right by the buddy, so the change shows at once. */
-@Composable private fun QuickToggles(settings: AppSettings, outfit: Outfit, onChange: (AppSettings) -> Unit, modifier: Modifier, vertical: Boolean = false) {
+@Composable private fun QuickToggles(settings: AppSettings, outfit: Outfit, wearable: Set<Sticker>, onChange: (AppSettings) -> Unit, modifier: Modifier, vertical: Boolean = false) {
     val ride = stringResource(settings.buddy.ride)
     val rideToggle: @Composable (Modifier) -> Unit = { m ->
         ToggleChip(ride, stringResource(R.string.buddy_ride, ride), outfit.ride, m) { onChange(settings.copy(outfit = outfit.copy(ride = it))) }
@@ -431,21 +431,31 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
     val capeToggle: @Composable (Modifier) -> Unit = { m ->
         ToggleChip(stringResource(R.string.buddy_cape), stringResource(R.string.buddy_cape), outfit.cape, m) { onChange(settings.copy(outfit = outfit.copy(cape = it))) }
     }
+    // "Surprise me": random items from the ones that are unlocked.
+    // Only when there is something unlocked to choose from.
+    val canSurprise = Item.entries.any { it.unlocked(wearable) }
+    val surprise: @Composable (Modifier) -> Unit = { m ->
+        val label = stringResource(R.string.buddy_random)
+        ToggleChip("🎲 " + label, label, false, m, role = Role.Button) { onChange(settings.copy(outfit = randomOutfit(outfit, wearable))) }
+    }
     val magnus = settings.buddy == Buddy.MAGNUS
     if (vertical) Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        rideToggle(Modifier); if (magnus) capeToggle(Modifier)
-    } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        rideToggle(Modifier.weight(1f)); if (magnus) capeToggle(Modifier.weight(1f))
+        if (canSurprise) surprise(Modifier); rideToggle(Modifier); if (magnus) capeToggle(Modifier)
+    } else Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (canSurprise) surprise(Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            rideToggle(Modifier.weight(1f)); if (magnus) capeToggle(Modifier.weight(1f))
+        }
     }
 }
 
-@Composable private fun ToggleChip(label: String, description: String, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
+@Composable private fun ToggleChip(label: String, description: String, on: Boolean, modifier: Modifier, role: Role = Role.Switch, onToggle: (Boolean) -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(22.dp)
     Box(modifier.heightIn(min = 44.dp).clip(shape)
         .background(if (on) palette.accent else palette.card)
         .border(1.5.dp, if (on) palette.accent else palette.muted.copy(alpha = 0.6f), shape)
-        .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
+        .toggleable(value = on, role = role, onValueChange = onToggle)
         .padding(horizontal = 14.dp, vertical = 10.dp)
         .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,

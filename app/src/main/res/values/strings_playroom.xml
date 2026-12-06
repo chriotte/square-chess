@@ -28,6 +28,7 @@
     <string name="buddy_tab_pets">Pets</string>
     <string name="buddy_tab_colours">Colours</string>
     <string name="buddy_back">‹ Your buddy</string>
+    <string name="buddy_random">Surprise me</string>
     <string name="buddy_choose">Choose a buddy</string>
     <string name="sticker_book">Sticker book</string>
     <string name="sticker_count">%1$d of %2$d stickers</string>

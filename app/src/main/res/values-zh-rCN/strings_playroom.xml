@@ -22,6 +22,7 @@
     <string name="buddy_tab_pets">宠物</string>
     <string name="buddy_tab_colours">颜色</string>
     <string name="buddy_back">‹ 你的小伙伴</string>
+    <string name="buddy_random">随机搭配</string>
     <string name="buddy_choose">选择小伙伴</string>
     <string name="sticker_book">贴纸册</string>
     <string name="sticker_count">贴纸 %1$d / %2$d</string>
