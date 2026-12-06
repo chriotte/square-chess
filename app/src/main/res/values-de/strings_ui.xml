@@ -422,4 +422,10 @@
     <string name="quick_hints">Genutzte Tipps: %1$d</string>
     <string name="quick_another">Noch 5</string>
     <string name="quick_done">Fertig</string>
+    <string name="reason_white_resigned">Weiß hat aufgegeben</string>
+    <string name="reason_black_resigned">Schwarz hat aufgegeben</string>
+    <string name="reason_draw_agreed">Remis vereinbart</string>
+    <string name="reason_blocked">Partie durch eine Sperre beendet</string>
+    <string name="reason_left">Der andere Spieler hat Square Chess verlassen</string>
+    <string name="filter_online">Online-Partien</string>
 </resources>

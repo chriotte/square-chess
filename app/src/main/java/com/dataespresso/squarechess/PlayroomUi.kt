@@ -242,6 +242,7 @@ private fun stageFrame(world: World): Color = when (world) {
     val who = when (game.mode) {
         GameMode.COMPUTER.name -> levelLabel(game.level)
         GameMode.PHYSICAL_BOARD_RECORDING.name -> stringResource(R.string.mode_recorded)
+        GameMode.ONLINE.name -> stringResource(R.string.web_mode_online)
         else -> stringResource(R.string.mode_over_board)
     }
     val plies = game.moves.split(' ').count { it.isNotBlank() }

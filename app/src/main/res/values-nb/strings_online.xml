@@ -113,4 +113,5 @@
     <string name="online_white">Hvit</string>
     <string name="online_black">Svart</string>
     <string name="online_finished">Ferdige</string>
+    <string name="web_mode_online">Nettparti</string>
 </resources>

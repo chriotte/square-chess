@@ -113,4 +113,5 @@
     <string name="online_white">Weiß</string>
     <string name="online_black">Schwarz</string>
     <string name="online_finished">Beendet</string>
+    <string name="web_mode_online">Online-Partie</string>
 </resources>

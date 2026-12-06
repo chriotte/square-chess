@@ -9,7 +9,8 @@ import com.github.bhlangonijr.chesslib.move.Move
 import com.github.bhlangonijr.chesslib.move.MoveList
 
 const val START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
-enum class GameMode { COMPUTER, LOCAL_TWO_PLAYER, PHYSICAL_BOARD_RECORDING, POST_GAME_REVIEW }
+/** [ONLINE]: a finished game with a friend on squarechess.org, kept for the history (Play Store app). */
+enum class GameMode { COMPUTER, LOCAL_TWO_PLAYER, PHYSICAL_BOARD_RECORDING, POST_GAME_REVIEW, ONLINE }
 
 class ChessPosition(val initialFen: String = START_FEN, val moves: List<String> = emptyList()) {
     val board = Board().apply {

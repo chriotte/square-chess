@@ -113,4 +113,5 @@
     <string name="online_white">Blancs</string>
     <string name="online_black">Noirs</string>
     <string name="online_finished">Terminées</string>
+    <string name="web_mode_online">Partie en ligne</string>
 </resources>

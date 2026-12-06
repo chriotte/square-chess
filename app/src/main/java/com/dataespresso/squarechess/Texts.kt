@@ -44,7 +44,14 @@ private val REASONS = mapOf(
     "White ran out of time" to R.string.white_ran_out,
     "Black ran out of time" to R.string.black_ran_out,
     "Game finished" to R.string.reason_game_finished,
-    "Imported result" to R.string.reason_imported
+    "Imported result" to R.string.reason_imported,
+    // Online games: the website's words.
+    "White resigned" to R.string.reason_white_resigned,
+    "Black resigned" to R.string.reason_black_resigned,
+    "Draw agreed" to R.string.reason_draw_agreed,
+    "Game called off" to R.string.web_on_aborted,
+    "Game ended by a block" to R.string.reason_blocked,
+    "The other player left Square Chess" to R.string.reason_left
 )
 
 fun reasonText(res: Resources, reason: String): String = REASONS[reason]?.let(res::getString) ?: reason

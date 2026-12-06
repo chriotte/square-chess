@@ -432,4 +432,10 @@
     <string name="quick_done">Done</string>
     <!-- ECO code and the opening's name, which stays in English, for example "C60 Ruy Lopez". -->
     <string name="opening_line" translatable="false">%1$s %2$s</string>
+    <string name="reason_white_resigned">White resigned</string>
+    <string name="reason_black_resigned">Black resigned</string>
+    <string name="reason_draw_agreed">Draw agreed</string>
+    <string name="reason_blocked">Game ended by a block</string>
+    <string name="reason_left">The other player left Square Chess</string>
+    <string name="filter_online">Online games</string>
 </resources>

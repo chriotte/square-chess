@@ -19,7 +19,7 @@ fun feedbackDiagnostics(context: Context, mode: String?): FeedbackDiagnostics = 
     appInformation(context).version, "${Build.MANUFACTURER} ${Build.MODEL}",
     "${Build.VERSION.RELEASE} / API ${Build.VERSION.SDK_INT}",
     mode?.let { runCatching { GameMode.valueOf(it) }.getOrNull() }?.let {
-        when(it) { GameMode.COMPUTER -> "Computer"; GameMode.LOCAL_TWO_PLAYER -> "Two players"; GameMode.PHYSICAL_BOARD_RECORDING -> "Physical board recording"; GameMode.POST_GAME_REVIEW -> "Game review" }
+        when(it) { GameMode.COMPUTER -> "Computer"; GameMode.LOCAL_TWO_PLAYER -> "Two players"; GameMode.PHYSICAL_BOARD_RECORDING -> "Physical board recording"; GameMode.POST_GAME_REVIEW -> "Game review"; GameMode.ONLINE -> "Online game" }
     })
 
 fun feedbackEmailIntent(report: FeedbackReport): Intent {

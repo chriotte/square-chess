@@ -113,4 +113,5 @@
     <string name="online_white">白棋</string>
     <string name="online_black">黑棋</string>
     <string name="online_finished">已结束</string>
+    <string name="web_mode_online">在线对局</string>
 </resources>

@@ -101,6 +101,25 @@ class OnlineApi(private val api: SyncApi, private val token: String) {
     fun report(id: Long, reason: String) { post("online/report", JSONObject().put("id", id).put("reason", reason)) }
 }
 
+/** The history id of an online game, the same as on the website, so the two keep one copy. */
+fun onlineHistoryId(gameId: Long) = "online-$gameId"
+
+/**
+ * A finished online game as a game in the history (it syncs like other games), or null when the
+ * game did not finish with moves or [old] already has it. [deleted] names a player who left.
+ */
+fun onlineSavedGame(g: OnlineGame, deleted: String, old: SavedGame? = null): SavedGame? {
+    val moves = g.moves ?: return null
+    if (g.status != "finished" || runCatching { ChessPosition(g.initialFen, moves) }.isFailure) return null
+    if (old != null && old.moves.split(' ').count { it.isNotBlank() } == moves.size && old.result == g.result) return null
+    return SavedGame(
+        id = onlineHistoryId(g.id), mode = GameMode.ONLINE.name, initialFen = g.initialFen, moves = moves.joinToString(" "),
+        white = g.white ?: deleted, black = g.black ?: deleted, humanWhite = g.you == "w", level = DEFAULT_LEVEL,
+        result = g.result, resultReason = g.reason ?: "Game finished", updated = g.updated,
+        orientationFlipped = (g.you == "b").takeIf { it }, unrated = true, savedName = old?.savedName
+    )
+}
+
 /** Games that want something from this player first, then the ones waiting on the other, then the rest. */
 fun byAttention(games: List<OnlineGame>, now: Long): List<OnlineGame> {
     fun rank(g: OnlineGame) = when {

@@ -429,4 +429,10 @@
     <string name="quick_hints">Pistas usadas: %1$d</string>
     <string name="quick_another">Otros 5</string>
     <string name="quick_done">Listo</string>
+    <string name="reason_white_resigned">Las blancas abandonaron</string>
+    <string name="reason_black_resigned">Las negras abandonaron</string>
+    <string name="reason_draw_agreed">Tablas acordadas</string>
+    <string name="reason_blocked">Partida terminada por un bloqueo</string>
+    <string name="reason_left">El otro jugador dejó Square Chess</string>
+    <string name="filter_online">Partidas en línea</string>
 </resources>

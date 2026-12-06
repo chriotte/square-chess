@@ -14,6 +14,7 @@ private fun modeEvent(mode: String) = when (mode) {
     GameMode.COMPUTER.name -> "Game against computer"
     GameMode.LOCAL_TWO_PLAYER.name -> "Over the board"
     GameMode.PHYSICAL_BOARD_RECORDING.name -> "Recorded physical game"
+    GameMode.ONLINE.name -> "Online game"
     else -> "Casual game"
 }
 
@@ -67,7 +68,8 @@ enum class ExportModeFilter(@StringRes val label: Int, val mode: GameMode?) {
     ALL(R.string.filter_all, null),
     COMPUTER(R.string.filter_computer, GameMode.COMPUTER),
     OVER_THE_BOARD(R.string.filter_over_board, GameMode.LOCAL_TWO_PLAYER),
-    RECORDED(R.string.filter_recorded, GameMode.PHYSICAL_BOARD_RECORDING)
+    RECORDED(R.string.filter_recorded, GameMode.PHYSICAL_BOARD_RECORDING),
+    ONLINE_GAMES(R.string.filter_online, GameMode.ONLINE)
 }
 enum class ExportPeriod(@StringRes val label: Int, val days: Int?) {
     ALL_TIME(R.string.period_all, null), LAST_30_DAYS(R.string.period_30_days, 30), LAST_YEAR(R.string.period_12_months, 365)

@@ -429,4 +429,10 @@
     <string name="quick_hints">Indices utilisés : %1$d</string>
     <string name="quick_another">5 de plus</string>
     <string name="quick_done">Terminé</string>
+    <string name="reason_white_resigned">Les Blancs ont abandonné</string>
+    <string name="reason_black_resigned">Les Noirs ont abandonné</string>
+    <string name="reason_draw_agreed">Nulle acceptée</string>
+    <string name="reason_blocked">Partie terminée par un blocage</string>
+    <string name="reason_left">L’autre joueur a quitté Square Chess</string>
+    <string name="filter_online">Parties en ligne</string>
 </resources>

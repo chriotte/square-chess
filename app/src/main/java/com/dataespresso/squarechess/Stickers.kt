@@ -32,7 +32,7 @@ internal data class GameFacts(
 )
 
 private fun playerSides(game: SavedGame): Set<Side> =
-    if(game.mode==GameMode.COMPUTER.name) setOf(if(game.humanWhite) Side.WHITE else Side.BLACK) else setOf(Side.WHITE,Side.BLACK)
+    if(game.mode==GameMode.COMPUTER.name || game.mode==GameMode.ONLINE.name) setOf(if(game.humanWhite) Side.WHITE else Side.BLACK) else setOf(Side.WHITE,Side.BLACK)
 
 private val KNIGHT_STEPS=listOf(1 to 2,2 to 1,2 to -1,1 to -2,-1 to -2,-2 to -1,-2 to 1,-1 to 2)
 

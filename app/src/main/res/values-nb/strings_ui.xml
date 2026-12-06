@@ -422,4 +422,10 @@
     <string name="quick_hints">Tips brukt: %1$d</string>
     <string name="quick_another">5 til</string>
     <string name="quick_done">Ferdig</string>
+    <string name="reason_white_resigned">Hvit ga opp</string>
+    <string name="reason_black_resigned">Svart ga opp</string>
+    <string name="reason_draw_agreed">Remis avtalt</string>
+    <string name="reason_blocked">Partiet ble avsluttet av en blokkering</string>
+    <string name="reason_left">Den andre spilleren forlot Square Chess</string>
+    <string name="filter_online">Nettpartier</string>
 </resources>

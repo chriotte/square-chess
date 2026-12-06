@@ -38,6 +38,22 @@ import kotlinx.coroutines.withContext
 /** The online API for the signed-in player, or null when signed out. */
 private fun onlineApi(sync: SyncManager): OnlineApi? = sync.token?.let { OnlineApi(sync.webApi, it) }
 
+/** Keeps a finished game (with its moves) in this player's game history; it syncs like other games. */
+private suspend fun keepInHistory(context: android.content.Context, sync: SyncManager, g: OnlineGame) = withContext(Dispatchers.IO) {
+    val games = appChessDatabase(context).games()
+    val game = onlineSavedGame(g, context.getString(R.string.web_on_deleted), games.get(onlineHistoryId(g.id))) ?: return@withContext
+    games.save(game)
+    sync.requestSync()
+}
+
+/** Finished games from the list (which has no moves) that are not in the history yet, a few at a time. */
+private suspend fun keepFinished(context: android.content.Context, sync: SyncManager, api: OnlineApi, list: List<OnlineGame>) {
+    val games = appChessDatabase(context).games()
+    val missing = list.filter { it.status == "finished" }
+        .filter { g -> withContext(Dispatchers.IO) { games.get(onlineHistoryId(g.id)) }?.result != g.result }
+    for (g in missing.take(5)) runCatching { withContext(Dispatchers.IO) { api.game(g.id).game } }.getOrNull()?.let { keepInHistory(context, sync, it) }
+}
+
 /** "1 day per move", "3 days per move" or "10+5". */
 @Composable fun speedText(g: OnlineGame): String =
     if (g.speed == "daily") stringResource(if (g.days == 1) R.string.web_on_day_move else R.string.web_on_days_move, g.days ?: 1)
@@ -113,6 +129,7 @@ private fun onlineApi(sync: SyncManager): OnlineApi? = sync.token?.let { OnlineA
             val (list, serverNow) = withContext(Dispatchers.IO) { api.games() }
             val info = withContext(Dispatchers.IO) { api.friends() }
             games = byAttention(list, serverNow); friends = info; now = serverNow; problem = null
+            keepFinished(context, sync, api, list)
         } catch (e: Throwable) { problem = e }
     }
     fun act(block: suspend (OnlineApi) -> Unit) {
@@ -313,6 +330,7 @@ private fun onlineApi(sync: SyncManager): OnlineApi? = sync.token?.let { OnlineA
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun OnlineGameScreen(sync: SyncManager, id: Long, prefs: AppSettings, onExit: () -> Unit, onPlayAgain: (String) -> Unit) {
     val palette = LocalPalette.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val res = appResources()
     var game by remember(id) { mutableStateOf<OnlineGame?>(null) }
@@ -336,6 +354,7 @@ private fun onlineApi(sync: SyncManager): OnlineApi? = sync.token?.let { OnlineA
             signalNote = res.getString(R.string.web_sig_strange) + " “" + res.getString(signalLabel(it.key)) + "”"
         }
         seenSignal = maxOf(seenSignal, newest)
+        if (next.ended && game?.ended != true) scope.launch { keepInHistory(context, sync, next) }
         game = next
         if ((next.moves?.size ?: 0) > before && prefs.sound) lastMoveSound(ChessPosition(next.initialFen, next.moves.orEmpty()))?.let(sounds::play)
     }
@@ -434,7 +453,7 @@ private fun onlineApi(sync: SyncManager): OnlineApi? = sync.token?.let { OnlineA
             else -> endedText(g)
         }
         Text(status, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        if (g.ended && g.reason != null) Text(g.reason, color = palette.muted)
+        if (g.ended && g.reason != null) Text(reasonText(LocalContext.current.resources, g.reason), color = palette.muted)
         val theirTimeUp = g.active && g.speed == "daily" && !g.myTurn && g.deadline != null && g.deadline <= serverNow()
         if (theirTimeUp) Text(stringResource(R.string.web_on_their_time_up, who), color = palette.muted)
         problem?.let { Text(problemText(it), color = palette.accent) }

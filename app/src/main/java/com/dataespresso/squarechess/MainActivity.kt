@@ -800,7 +800,7 @@ class MainActivity: ComponentActivity() {
                         Text(stringResource(R.string.export_text),fontSize=13.sp)
                         MenuSection(stringResource(R.string.section_games))
                         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            ExportModeFilter.entries.forEach { option ->
+                            ExportModeFilter.entries.filter { ONLINE || it.mode != GameMode.ONLINE }.forEach { option ->
                                 FilterChip(selected=exportMode==option,onClick={exportMode=option},label={Text(stringResource(option.label))})
                             }
                         }
@@ -1242,6 +1242,7 @@ internal fun historyDate(millis: Long): String =
         GameMode.COMPUTER.name -> stringResource(R.string.mode_computer)
         GameMode.LOCAL_TWO_PLAYER.name -> stringResource(R.string.mode_over_board)
         GameMode.PHYSICAL_BOARD_RECORDING.name -> stringResource(R.string.mode_recorded)
+        GameMode.ONLINE.name -> stringResource(R.string.web_mode_online)
         else -> game.mode.lowercase().replace('_',' ')
     }
     val deleteLabel=stringResource(R.string.delete_game_action)
