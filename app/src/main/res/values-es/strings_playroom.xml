@@ -204,6 +204,9 @@
     <string name="ride_bob">Nave espacial</string>
     <string name="ride_miner">Nave perforadora</string>
     <string name="item_moustache">Bigote</string>
+    <string name="item_square_chess_tshirt">Camiseta de Square Chess</string>
+    <string name="item_square_chess_cap">Gorra de Square Chess</string>
+    <string name="slot_body">Camiseta</string>
     <string name="item_beard">Barba</string>
     <string name="item_clown_nose">Nariz de payaso</string>
     <string name="item_googly_eyes">Ojos locos</string>

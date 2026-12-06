@@ -219,6 +219,9 @@
     <string name="ride_bob">Spaceship</string>
     <string name="ride_miner">Drill ship</string>
     <string name="item_moustache">Moustache</string>
+    <string name="item_square_chess_tshirt">Square Chess T-shirt</string>
+    <string name="item_square_chess_cap">Square Chess cap</string>
+    <string name="slot_body">Shirt</string>
     <string name="item_beard">Beard</string>
     <string name="item_clown_nose">Clown nose</string>
     <string name="item_googly_eyes">Googly eyes</string>

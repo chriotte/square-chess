@@ -335,7 +335,7 @@ private fun stageFrame(world: World): Color = when (world) {
 /** The buddy screen's tabs: one kind of thing at a time, so the list stays short. */
 private enum class BuddyTab(@StringRes val label: Int, val slots: List<Slot>) {
     BUDDY(R.string.buddy_tab_buddy, emptyList()), HATS(R.string.buddy_tab_hats, listOf(Slot.HEAD)),
-    FACE(R.string.slot_face, listOf(Slot.FACE)), CLOTHES(R.string.buddy_tab_clothes, listOf(Slot.NECK, Slot.BACK)),
+    FACE(R.string.slot_face, listOf(Slot.FACE)), CLOTHES(R.string.buddy_tab_clothes, listOf(Slot.BODY, Slot.NECK, Slot.BACK)),
     HANDS(R.string.buddy_tab_hands, listOf(Slot.HAND)), PETS(R.string.buddy_tab_pets, listOf(Slot.PET)),
     COLOURS(R.string.buddy_tab_colours, emptyList())
 }

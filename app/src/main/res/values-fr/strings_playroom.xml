@@ -204,6 +204,9 @@
     <string name="ride_bob">Vaisseau spatial</string>
     <string name="ride_miner">Vaisseau foreuse</string>
     <string name="item_moustache">Moustache</string>
+    <string name="item_square_chess_tshirt">T-shirt Square Chess</string>
+    <string name="item_square_chess_cap">Casquette Square Chess</string>
+    <string name="slot_body">Haut</string>
     <string name="item_beard">Barbe</string>
     <string name="item_clown_nose">Nez de clown</string>
     <string name="item_googly_eyes">Yeux rigolos</string>

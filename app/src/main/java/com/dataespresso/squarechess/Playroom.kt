@@ -60,7 +60,7 @@ enum class HairColour(@StringRes val label: Int, val color: Color) {
 
 enum class Slot(@StringRes val label: Int) {
     HEAD(R.string.slot_head), FACE(R.string.slot_face), NECK(R.string.slot_neck),
-    BACK(R.string.slot_back), HAND(R.string.slot_hand), PET(R.string.slot_pet)
+    BACK(R.string.slot_back), HAND(R.string.slot_hand), PET(R.string.slot_pet), BODY(R.string.slot_body)
 }
 
 /**
@@ -114,6 +114,8 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
     ADMIRAL_HAT(Slot.HEAD, R.string.item_admiral_hat, Sticker.ADMIRAL),
     HARD_HAT(Slot.HEAD, R.string.item_hard_hat, Sticker.LEVEL_4),
     SUNGLASSES(Slot.FACE, R.string.item_sunglasses, Sticker.PUZZLES_10),
+    SQUARE_CHESS_CAP(Slot.HEAD, R.string.item_square_chess_cap, Sticker.FIRST_GAME),
+    SQUARE_CHESS_TSHIRT(Slot.BODY, R.string.item_square_chess_tshirt, Sticker.FIRST_GAME),
     MOUSTACHE(Slot.FACE, R.string.item_moustache, Sticker.FIRST_GAME),
     BEARD(Slot.FACE, R.string.item_beard, Sticker.FIRST_GAME),
     CLOWN_NOSE(Slot.FACE, R.string.item_clown_nose, Sticker.LEVEL_2),

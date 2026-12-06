@@ -204,6 +204,9 @@
     <string name="ride_bob">宇宙飞船</string>
     <string name="ride_miner">钻头飞船</string>
     <string name="item_moustache">小胡子</string>
+    <string name="item_square_chess_tshirt">Square Chess T恤</string>
+    <string name="item_square_chess_cap">Square Chess 棒球帽</string>
+    <string name="slot_body">上衣</string>
     <string name="item_beard">胡子</string>
     <string name="item_clown_nose">小丑鼻子</string>
     <string name="item_googly_eyes">晃晃眼</string>

@@ -204,6 +204,9 @@
     <string name="ride_bob">Romskip</string>
     <string name="ride_miner">Boreskip</string>
     <string name="item_moustache">Bart</string>
+    <string name="item_square_chess_tshirt">Square Chess-T-skjorte</string>
+    <string name="item_square_chess_cap">Square Chess-caps</string>
+    <string name="slot_body">Overdel</string>
     <string name="item_beard">Skjegg</string>
     <string name="item_clown_nose">Klovnenese</string>
     <string name="item_googly_eyes">Rulleøyne</string>

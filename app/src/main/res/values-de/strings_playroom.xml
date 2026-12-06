@@ -204,6 +204,9 @@
     <string name="ride_bob">Raumschiff</string>
     <string name="ride_miner">Bohrschiff</string>
     <string name="item_moustache">Schnurrbart</string>
+    <string name="item_square_chess_tshirt">Square-Chess-T-Shirt</string>
+    <string name="item_square_chess_cap">Square-Chess-Kappe</string>
+    <string name="slot_body">Oberteil</string>
     <string name="item_beard">Bart</string>
     <string name="item_clown_nose">Clownsnase</string>
     <string name="item_googly_eyes">Wackelaugen</string>
