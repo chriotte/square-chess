@@ -103,6 +103,8 @@ android {
     }
     // The open source build is also offline only: its manifest removes the internet permission and the
     // sign-in screen (a build type's manifest is merged over main's).
+    // The Play Store app's own tests (clubs) live with its private code.
+    if (buddyArt) sourceSets.getByName("test").java.srcDir(privateCopy.resolve("test"))
     if (!buddyArt) listOf("debug", "release").forEach { sourceSets.getByName(it).manifest.srcFile("src/publicArt/AndroidManifest.xml") }
 }
 dependencies {
@@ -117,6 +119,8 @@ dependencies {
     implementation("androidx.room:room-runtime:2.7.2")
     implementation("androidx.room:room-ktx:2.7.2")
     kapt("androidx.room:room-compiler:2.7.2")
+    // Play Store app only: QR codes on the clubs' printed sign-in cards (Apache-2.0, no network or Google services).
+    if (buddyArt) implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
     // JVM tests only: the real org.json (Android's is a stub off-device). The fake server is the JDK's own HttpServer.
     testImplementation("org.json:json:20240303")

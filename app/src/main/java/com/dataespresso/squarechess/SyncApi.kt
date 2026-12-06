@@ -134,6 +134,14 @@ class SyncApi(internal val server: String = SignInConfig.server, private val tim
     }
 }
 
+/** Where a club task's Start button goes in the app (clubs are in the Play Store app only). */
+sealed interface ClubStart {
+    data class Chapter(val id: String) : ClubStart
+    data class Theme(val tag: String) : ClubStart
+    data class Computer(val level: Int) : ClubStart
+    data object Puzzles : ClubStart
+}
+
 /** The player's club for the Home tile: [name] (a group, or a club), its club, how many, and the page to open. */
 data class ClubLink(val name: String, val club: String?, val count: Int, val url: String) {
     fun toJson(): String = org.json.JSONObject().put("name", name).put("club", club).put("count", count).put("url", url).toString()

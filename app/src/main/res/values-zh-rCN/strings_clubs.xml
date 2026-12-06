@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The club tile on Home (Play Store app, signed in): it opens the player's group or club on the website. -->
+<!-- The club tile on Home (Play Store app, signed in): it opens Clubs in the app. -->
 <resources>
     <string name="club_tile_several">你的小组</string>
-    <string name="club_tile_sub">你在 squarechess.org 上的俱乐部</string>
+    <string name="club_tile_sub">任务、排行榜和你的俱乐部</string>
 </resources>

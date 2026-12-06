@@ -72,7 +72,7 @@ interface BackupFiles {
  * Optional sign-in, sync and backups. Reached only from Settings, away from the Playroom.
  * Plain text and buttons, without progress animations, so it reads the same in e-ink mode.
  */
-@Composable fun AccountScreen(account: AccountUi, sync: SyncManager, files: BackupFiles, onExit: () -> Unit) {
+@Composable fun AccountScreen(account: AccountUi, sync: SyncManager, files: BackupFiles, onExit: () -> Unit, onClubs: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
@@ -129,6 +129,10 @@ interface BackupFiles {
                 // A club account is often on a shared club device: signing out offers to remove its data.
                 AccountButton(R.string.sync_sign_out) { if (account.managed) confirmClubSignOut = true else sync.signOut() }
                 Text(stringResource(R.string.sync_sign_out_help), fontSize = 12.sp, color = LocalPalette.current.muted)
+                HorizontalDivider()
+                Text(stringResource(R.string.web_clubs_title), fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.web_clubs_text), fontSize = 12.sp, color = LocalPalette.current.muted)
+                AccountButton(R.string.web_clubs_title, onClick = onClubs)
                 HorizontalDivider()
                 if (account.managed) {
                     // Set up by a club: the password, email and deletion belong to whoever set it up.

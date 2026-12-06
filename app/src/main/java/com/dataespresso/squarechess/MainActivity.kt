@@ -175,6 +175,9 @@ class MainActivity: ComponentActivity() {
                 // Online games (Play Store app): the open game, a friend to challenge, and how many games wait for you.
                 var onlineGameId by rememberSaveable { mutableLongStateOf(0L) }
                 var onlineChallenge by rememberSaveable { mutableStateOf<String?>(null) }
+                var onlineChallengeGroup by rememberSaveable { mutableStateOf<Long?>(null) }
+                // Clubs (Play Store app): where to open them, from a link or a tile.
+                var clubsStart by rememberSaveable { mutableStateOf<String?>(null) }
                 var onlineWaitingCount by remember { mutableIntStateOf(0) }
                 if(ONLINE) LaunchedEffect(screen=="home",accountUi.signedIn) {
                     if(screen=="home" && accountUi.signedIn) onlineWaitingCount=onlineWaiting(sync) ?: onlineWaitingCount
@@ -315,9 +318,9 @@ class MainActivity: ComponentActivity() {
                                 onOpenGame={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
                                 saved=savedGames, onDeleteSaved={ pendingDelete=it },
                                 online=ONLINE, onlineWaiting=if(accountUi.signedIn) onlineWaitingCount else 0,
-                                onOnline={ onlineChallenge=null; screen="online"; vm.pauseForNavigation() },
+                                onOnline={ onlineChallenge=null; onlineChallengeGroup=null; screen="online"; vm.pauseForNavigation() },
                                 club=if(ONLINE) accountUi.club else null,
-                                onClub={ accountUi.club?.let { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(it.url))) } } }
+                                onClub={ clubsStart=null; screen="clubs"; vm.pauseForNavigation() }
                             )) else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) { Column(Modifier.fillMaxHeight().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=24.dp)) {
                               // On a drawn world the header and footer sit on cards, so their text never lies on the picture.
                               val onCard=if(world!=World.CLASSIC) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
@@ -349,7 +352,7 @@ class MainActivity: ComponentActivity() {
                                 }
                                 if(ONLINE) accountUi.club?.let { club ->
                                     LandingOption(if(club.count>1) stringResource(R.string.club_tile_several) else club.name,club.club ?: stringResource(R.string.club_tile_sub)) {
-                                        runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(club.url))) }
+                                        clubsStart=null; screen="clubs"; vm.pauseForNavigation()
                                     }
                                 }
                                 if(ONLINE) LandingOption(stringResource(R.string.web_on_play_friend),
@@ -427,8 +430,18 @@ class MainActivity: ComponentActivity() {
                             "online" -> {
                                 BackHandler { screen="home" }
                                 OnlineScreen(sync,accountUi.signedIn,onExit={screen="home"},onSignIn={screen="account"},
-                                    onOpenGame={ id -> onlineGameId=id; screen="onlinegame" },challengeFirst=onlineChallenge)
+                                    onOpenGame={ id -> onlineGameId=id; screen="onlinegame" },challengeFirst=onlineChallenge,challengeGroup=onlineChallengeGroup)
                             }
+                            "clubs" -> if(ONLINE) {
+                                ClubsScreen(sync,accountUi.signedIn,accountUi.managed,clubsStart,onExit={screen="home"},onSignIn={screen="account"},
+                                    onStart={ start -> when(start) {
+                                        is ClubStart.Chapter -> { puzzles.startChapter(start.id); screen="puzzles" }
+                                        is ClubStart.Theme -> { puzzles.startTag(start.tag); screen="puzzles" }
+                                        is ClubStart.Computer -> { screen="home"; openNewGame(GameMode.COMPUTER); level=maxOf(level,start.level.coerceIn(1,10)) }
+                                        ClubStart.Puzzles -> { puzzles.openView(PuzzleView.HOME); screen="puzzles" }
+                                    } },
+                                    onChallenge={ name, group -> onlineChallenge=name; onlineChallengeGroup=group; screen="online" })
+                            } else LaunchedEffect(Unit) { screen="home" }
                             "onlinegame" -> {
                                 BackHandler { screen="online" }
                                 OnlineGameScreen(sync,onlineGameId,prefs,onExit={screen="online"},
@@ -436,7 +449,7 @@ class MainActivity: ComponentActivity() {
                             }
                             "account" -> {
                               BackHandler { screen="settings" }
-                              AccountScreen(accountUi,sync,backupFiles,onExit={screen="settings"})
+                              AccountScreen(accountUi,sync,backupFiles,onExit={screen="settings"},onClubs={ clubsStart=null; screen="clubs" })
                             }
                             "puzzles" -> when {
                                 puzzleUi.session!=null -> {

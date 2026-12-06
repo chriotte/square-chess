@@ -109,7 +109,7 @@ private suspend fun keepFinished(context: android.content.Context, sync: SyncMan
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun OnlineScreen(sync: SyncManager, signedIn: Boolean, onExit: () -> Unit, onSignIn: () -> Unit,
-                             onOpenGame: (Long) -> Unit, challengeFirst: String? = null) {
+                             onOpenGame: (Long) -> Unit, challengeFirst: String? = null, challengeGroup: Long? = null) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -256,7 +256,7 @@ private suspend fun keepFinished(context: android.content.Context, sync: SyncMan
         ChallengeDialog(name, onDismiss = { challenge = null }) { speed, days, base, inc, colour ->
             challenge = null
             act { api ->
-                val reply = withContext(Dispatchers.IO) { api.challenge(name, speed, days, base, inc, colour) }
+                val reply = withContext(Dispatchers.IO) { api.challenge(name, speed, days, base, inc, colour, challengeGroup.takeIf { name == challengeFirst }) }
                 reply.game?.let { onOpenGame(it.id) }
             }
         }
