@@ -114,4 +114,9 @@
     <string name="online_black">Negras</string>
     <string name="online_finished">Terminadas</string>
     <string name="web_mode_online">Partida en línea</string>
+    <!-- Home: the Play a friend tile, which asks between this device and online, and the Clubs tile for someone in no club. -->
+    <string name="home_friend_sub">En este dispositivo o en línea</string>
+    <string name="home_online">En línea</string>
+    <string name="home_online_sub">Una jugada al día, o en directo</string>
+    <string name="home_clubs_sub">Únete a un grupo o lleva un club</string>
 </resources>

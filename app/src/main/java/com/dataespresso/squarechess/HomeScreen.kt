@@ -11,6 +11,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,7 +57,9 @@ class HomeActions(
  * (tablets) get two columns. E-ink keeps the plain list in MainActivity, which suits e-paper.
  * Every label is the same as in the list, so finding an option by its name works in both.
  */
-@Composable fun TileHome(game: SavedGame?, settings: AppSettings, earned: Set<Sticker>, recent: List<SavedGame>, actions: HomeActions) {
+@Composable fun TileHome(game: SavedGame?, settings: AppSettings, earned: Set<Sticker>, allRecent: List<SavedGame>, actions: HomeActions) {
+    // The game on the Continue card is not repeated under Recent games.
+    val recent = allRecent.filter { it.id != game?.id }
     val palette = LocalPalette.current
     val drawn = LocalWorld.current != World.CLASSIC
     val onCard = if (drawn) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
@@ -93,8 +99,12 @@ class HomeActions(
     }
 }
 
-/** The current game, the main tiles and the small buttons. */
+/**
+ * The current game, then four tiles (computer, puzzles, a friend, clubs or setting up a position),
+ * then the occasional tools in one row of small buttons.
+ */
 @Composable private fun PlayColumn(game: SavedGame?, settings: AppSettings, actions: HomeActions) {
+    var choosingFriend by remember { mutableStateOf(false) }
     if (game != null) ContinueCard(game, settings, actions.onContinue)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         // One accent block at a time: the game to continue, or else the computer tile.
@@ -103,32 +113,80 @@ class HomeActions(
         HomeTile(stringResource(R.string.puzzles), stringResource(R.string.puzzles_subtitle),
             modifier = Modifier.weight(1f), onClick = actions.onPuzzles) { PuzzleIcon() }
     }
-    if (actions.online) HomeTile(stringResource(R.string.web_on_play_friend),
-        if (actions.onlineWaiting > 0) stringResource(R.string.online_needs_you, actions.onlineWaiting) else stringResource(R.string.web_on_play_friend_sub),
-        modifier = Modifier.fillMaxWidth(), primary = game != null && actions.onlineWaiting > 0, onClick = actions.onOnline) {
-        Row { PieceIcon(Piece.WHITE_KNIGHT, 30.dp); PieceIcon(Piece.BLACK_KNIGHT, 30.dp) }
-    }
     val club = actions.club
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        // The club takes Set up a position's place; that moves to the small tiles, as on the website.
-        if (club != null) HomeTile(if (club.count > 1) stringResource(R.string.club_tile_several) else club.name,
-            club.club ?: stringResource(R.string.club_tile_sub), modifier = Modifier.weight(1f), onClick = actions.onClub) {
-            Row { PieceIcon(Piece.WHITE_PAWN, 26.dp); PieceIcon(Piece.WHITE_KING, 26.dp); PieceIcon(Piece.WHITE_PAWN, 26.dp) }
-        }
-        HomeTile(stringResource(R.string.over_the_board), stringResource(R.string.tile_two_players_sub),
+        // Play a friend covers both ways (this device or online) where there is online play; the open-source app shares one board.
+        if (actions.online) HomeTile(stringResource(R.string.web_on_play_friend),
+            if (actions.onlineWaiting > 0) stringResource(R.string.online_needs_you, actions.onlineWaiting) else stringResource(R.string.home_friend_sub),
+            modifier = Modifier.weight(1f), primary = game != null && actions.onlineWaiting > 0, onClick = { choosingFriend = true }) {
+            Row { PieceIcon(Piece.WHITE_PAWN, 30.dp); PieceIcon(Piece.BLACK_PAWN, 30.dp) }
+        } else HomeTile(stringResource(R.string.over_the_board), stringResource(R.string.tile_two_players_sub),
             modifier = Modifier.weight(1f), onClick = actions.onTwoPlayers) {
             Row { PieceIcon(Piece.WHITE_PAWN, 30.dp); PieceIcon(Piece.BLACK_PAWN, 30.dp) }
         }
-        if (club == null) HomeTile(stringResource(R.string.editor_title), stringResource(R.string.tile_setup_sub),
+        // Clubs always have a place in the Play Store app: the player's club, or a way to join or run one.
+        if (actions.online) HomeTile(
+            when { club == null -> stringResource(R.string.web_clubs_title); club.count > 1 -> stringResource(R.string.club_tile_several); else -> club.name },
+            if (club == null) stringResource(R.string.home_clubs_sub) else club.club ?: stringResource(R.string.club_tile_sub),
+            modifier = Modifier.weight(1f), onClick = actions.onClub) {
+            Row { PieceIcon(Piece.WHITE_PAWN, 26.dp); PieceIcon(Piece.WHITE_KING, 26.dp); PieceIcon(Piece.WHITE_PAWN, 26.dp) }
+        } else HomeTile(stringResource(R.string.editor_title), stringResource(R.string.tile_setup_sub),
             modifier = Modifier.weight(1f), onClick = actions.onSetUp) { PieceIcon(Piece.WHITE_ROOK) }
     }
-    if (club != null) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        SmallTile(stringResource(R.string.editor_title), Modifier.weight(1f), actions.onSetUp, stringResource(R.string.tile_setup_sub)) { PieceIcon(Piece.WHITE_ROOK, 28.dp) }
-        SmallTile(stringResource(R.string.record_physical_game), Modifier.weight(1f), actions.onRecord) { PieceIcon(Piece.BLACK_BISHOP, 28.dp) }
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (actions.online) ToolTile(stringResource(R.string.editor_title), Modifier.weight(1f).fillMaxHeight(), actions.onSetUp) { PieceIcon(Piece.WHITE_ROOK, 26.dp) }
+        ToolTile(stringResource(R.string.record_physical_game), Modifier.weight(1f).fillMaxHeight(), actions.onRecord) { PieceIcon(Piece.BLACK_BISHOP, 26.dp) }
+        ToolTile(stringResource(R.string.chess_clock), Modifier.weight(1f).fillMaxHeight(), actions.onClock) { ClockIcon() }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (club == null) SmallTile(stringResource(R.string.record_physical_game), Modifier.weight(1f), actions.onRecord) { PieceIcon(Piece.BLACK_BISHOP, 28.dp) }
-        SmallTile(stringResource(R.string.chess_clock), Modifier.weight(1f), actions.onClock, stringResource(R.string.chess_clock_subtitle)) { ClockIcon() }
+    if (choosingFriend) FriendChooser(actions.onlineWaiting, onDismiss = { choosingFriend = false },
+        onHere = { choosingFriend = false; actions.onTwoPlayers() }, onOnline = { choosingFriend = false; actions.onOnline() })
+}
+
+/** Play a friend: on this device (one shared board) or online. */
+@Composable private fun FriendChooser(waiting: Int, onDismiss: () -> Unit, onHere: () -> Unit, onOnline: () -> Unit) {
+    val palette = LocalPalette.current
+    AlertDialog(onDismissRequest = onDismiss, confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        title = { Text(stringResource(R.string.web_on_play_friend)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                FriendOption(stringResource(R.string.over_the_board), stringResource(R.string.tile_two_players_sub), onHere) {
+                    Row { PieceIcon(Piece.WHITE_PAWN, 26.dp); PieceIcon(Piece.BLACK_PAWN, 26.dp) }
+                }
+                FriendOption(stringResource(R.string.home_online),
+                    if (waiting > 0) stringResource(R.string.online_needs_you, waiting) else stringResource(R.string.home_online_sub), onOnline,
+                    highlight = waiting > 0) {
+                    Row { PieceIcon(Piece.WHITE_KNIGHT, 26.dp); PieceIcon(Piece.BLACK_KNIGHT, 26.dp) }
+                }
+            }
+        }, containerColor = palette.background)
+}
+
+@Composable private fun FriendOption(title: String, subtitle: String, onClick: () -> Unit, highlight: Boolean = false, icon: @Composable () -> Unit) {
+    val palette = LocalPalette.current
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(14.dp)).card(palette)
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically) {
+        icon()
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(title, color = palette.text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text(subtitle, color = if (highlight) palette.accent else palette.muted, fontSize = 13.sp, lineHeight = 16.sp)
+        }
+    }
+}
+
+/** An occasional tool: its icon above its name, three to a row. */
+@Composable private fun ToolTile(title: String, modifier: Modifier, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    val palette = LocalPalette.current
+    Column(
+        modifier.heightIn(min = 84.dp).clip(RoundedCornerShape(14.dp)).card(palette).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) { icon() }
+        Text(title, color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, lineHeight = 16.sp,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

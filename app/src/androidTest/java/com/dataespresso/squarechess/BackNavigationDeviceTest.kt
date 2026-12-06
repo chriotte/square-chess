@@ -93,7 +93,7 @@ class BackNavigationDeviceTest {
         val context=instrumentation.targetContext
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val activity=activityOf(scenario)
-            tap("Over the board")
+            if(ONLINE) tap("Play a friend"); tap("Over the board")
             tap("Start game")
             node("e4, empty")
             instrumentation.sendStringSync("e4"); instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_ENTER)
@@ -122,7 +122,7 @@ class BackNavigationDeviceTest {
 
     @Test fun gameBackClearsTypingThenLeavesReviewThenSavesAndGoesHome() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            tap("Over the board")
+            if(ONLINE) tap("Play a friend"); tap("Over the board")
             tap("Start game")
             node("e4, empty")
             instrumentation.sendStringSync("e4")

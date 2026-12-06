@@ -115,4 +115,9 @@
     <string name="online_black">Black</string>
     <string name="online_finished">Finished</string>
     <string name="web_mode_online">Online game</string>
+    <!-- Home: the Play a friend tile, which asks between this device and online, and the Clubs tile for someone in no club. -->
+    <string name="home_friend_sub">On this device or online</string>
+    <string name="home_online">Online</string>
+    <string name="home_online_sub">One move a day, or live</string>
+    <string name="home_clubs_sub">Join a group or run a club</string>
 </resources>

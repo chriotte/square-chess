@@ -114,4 +114,9 @@
     <string name="online_black">黑棋</string>
     <string name="online_finished">已结束</string>
     <string name="web_mode_online">在线对局</string>
+    <!-- Home: the Play a friend tile, which asks between this device and online, and the Clubs tile for someone in no club. -->
+    <string name="home_friend_sub">在本设备上或在线</string>
+    <string name="home_online">在线</string>
+    <string name="home_online_sub">每天一步，或实时对弈</string>
+    <string name="home_clubs_sub">加入组或管理俱乐部</string>
 </resources>

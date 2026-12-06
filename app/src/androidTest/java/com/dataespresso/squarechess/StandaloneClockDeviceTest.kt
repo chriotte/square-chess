@@ -50,7 +50,6 @@ class StandaloneClockDeviceTest {
         try {
             db.clearAllTables()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                node("For games played on a physical board")
                 tap("Chess clock")
                 tap("Preset · 5+0")
                 tap("1+0")

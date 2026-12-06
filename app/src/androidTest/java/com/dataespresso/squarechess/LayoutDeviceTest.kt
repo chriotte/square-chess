@@ -54,7 +54,7 @@ class LayoutDeviceTest {
             tap("Help & About");node("Report a bug");capture("help")
             tap("Report a bug");node("What happened? (required)");capture("bug")
             tap("Back");tap("Back")
-            tap("Over the board");tap("Time control: Untimed");tap("3+2");tap("Start game")
+            if(ONLINE) tap("Play a friend"); tap("Over the board");tap("Time control: Untimed");tap("3+2");tap("Start game")
             node("Pause clock");node("e4, empty");capture("clock")
             val first=Rect().also {node("a8, black rook").getBoundsInScreen(it)}
             val last=Rect().also {node("h1, white rook").getBoundsInScreen(it)}

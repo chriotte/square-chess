@@ -114,4 +114,9 @@
     <string name="online_black">Svart</string>
     <string name="online_finished">Ferdige</string>
     <string name="web_mode_online">Nettparti</string>
+    <!-- Home: the Play a friend tile, which asks between this device and online, and the Clubs tile for someone in no club. -->
+    <string name="home_friend_sub">På denne enheten eller på nett</string>
+    <string name="home_online">På nett</string>
+    <string name="home_online_sub">Ett trekk om dagen, eller direkte</string>
+    <string name="home_clubs_sub">Bli med i en gruppe eller driv en klubb</string>
 </resources>

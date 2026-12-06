@@ -47,11 +47,12 @@ class EinkDeviceTest {
             ActivityScenario.launch(MainActivity::class.java).use {
                 tap("Settings")
                 tap("E-ink mode")
-                // The theme change must not reset navigation to the home screen.
-                node("Move sounds")
+                // The theme change must not reset navigation to the home screen: still on Settings.
+                // (Move sounds, at the top, may have scrolled away on short screens.)
                 node("E-ink mode")
                 assertTrue(store.load().eink)
-                tap("‹ Home")
+                // Settings may have scrolled past its Home button on short screens.
+                instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
                 tap("Over the board")
                 tap("Start game")
                 tap("e2, white pawn")
@@ -62,7 +63,7 @@ class EinkDeviceTest {
                 tap("Settings")
                 assertTrue(store.load().eink)
                 tap("E-ink mode")
-                node("Move sounds")
+                node("E-ink mode")
                 assertFalse(store.load().eink)
             }
         } finally { store.save(store.load().copy(eink=false)) }

@@ -30,6 +30,9 @@ class PlayroomDeviceTest {
             runBlocking {
                 games().save(SavedGame(id="playroom-1",mode=GameMode.COMPUTER.name,moves="e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7",
                     white="You",black="Computer (Level 3)",humanWhite=true,level=3,result="1-0",resultReason="Checkmate",updated=1_000L))
+                // A newer game in progress takes the Continue card, so the finished one shows under Recent games.
+                games().save(SavedGame(id="playroom-2",mode=GameMode.COMPUTER.name,moves="d2d4",
+                    white="You",black="Computer (Level 3)",humanWhite=true,level=3,updated=2_000L))
             }
             close()
         }

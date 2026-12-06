@@ -214,7 +214,7 @@ class ClockDeviceTest {
             try {
                 db.clearAllTables()
                 ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                    tap("Over the board")
+                    if(ONLINE) tap("Play a friend"); tap("Over the board")
                     tap("Time control: Untimed")
                     tap("3+2")
                     tap("Start game")
@@ -318,7 +318,7 @@ class ClockDeviceTest {
                 try {
                     db.clearAllTables()
                     ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                        tap("Over the board")
+                        if(ONLINE) tap("Play a friend"); tap("Over the board")
                         tap("Time control: Untimed")
                         tap("3+2")
                         tap("Start game")
@@ -434,7 +434,7 @@ class ClockDeviceTest {
             try {
                 db.clearAllTables()
                 ActivityScenario.launch(MainActivity::class.java).use {
-                    tap("Over the board")
+                    if(ONLINE) tap("Play a friend"); tap("Over the board")
                     tap("Time control: Untimed")
                     tap("3+2")
                     tap("Start game")
@@ -481,7 +481,7 @@ class ClockDeviceTest {
             try {
                 db.clearAllTables()
                 ActivityScenario.launch(MainActivity::class.java).use {
-                    tap("Over the board")
+                    if(ONLINE) tap("Play a friend"); tap("Over the board")
                     tap("Time control: Untimed")
                     tap("3+2")
                     tap("Start game")

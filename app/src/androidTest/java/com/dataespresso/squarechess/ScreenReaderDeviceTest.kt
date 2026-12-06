@@ -53,7 +53,7 @@ class ScreenReaderDeviceTest {
         store.save(store.load().copy(spokenMovesInWords=true))
         try {
             ActivityScenario.launch(MainActivity::class.java).use {
-                tap("Over the board")
+                if(ONLINE) tap("Play a friend"); tap("Over the board")
                 tap("Start game")
                 tap("e2, white pawn")
                 node("e2, white pawn, selected")
