@@ -193,6 +193,7 @@
     <string name="pieces_classic">Classic</string>
     <string name="pieces_buddies">Buddies</string>
     <string name="item_pet_pancake">Little Pancake</string>
+    <string name="item_pet_mining_robot">Mining Robot</string>
     <string name="buddy_pet_colour">Pet colour</string>
     <string name="pet_white">White</string>
     <string name="pet_black">Black</string>
@@ -208,8 +209,9 @@
     <string name="ride_monkey">Banana skateboard</string>
     <string name="ride_sloth">Giant snail</string>
     <string name="ride_bob">Spaceship</string>
-    <string name="ride_miner">Patrol ship</string>
+    <string name="ride_miner">Drill ship</string>
     <string name="item_moustache">Moustache</string>
+    <string name="item_beard">Beard</string>
     <string name="item_clown_nose">Clown nose</string>
     <string name="item_googly_eyes">Googly eyes</string>
     <string name="item_round_glasses">Round glasses</string>

@@ -178,6 +178,7 @@
     <string name="pieces_classic">Clásicas</string>
     <string name="pieces_buddies">Compañeros</string>
     <string name="item_pet_pancake">Tortita pequeña</string>
+    <string name="item_pet_mining_robot">Robot minero</string>
     <string name="buddy_pet_colour">Color de la mascota</string>
     <string name="pet_white">Blanca</string>
     <string name="pet_black">Negra</string>
@@ -193,8 +194,9 @@
     <string name="ride_monkey">Monopatín plátano</string>
     <string name="ride_sloth">Caracol gigante</string>
     <string name="ride_bob">Nave espacial</string>
-    <string name="ride_miner">Nave patrulla</string>
+    <string name="ride_miner">Nave perforadora</string>
     <string name="item_moustache">Bigote</string>
+    <string name="item_beard">Barba</string>
     <string name="item_clown_nose">Nariz de payaso</string>
     <string name="item_googly_eyes">Ojos locos</string>
     <string name="item_round_glasses">Gafas redondas</string>

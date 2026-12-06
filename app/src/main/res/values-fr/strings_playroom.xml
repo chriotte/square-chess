@@ -178,6 +178,7 @@
     <string name="pieces_classic">Classiques</string>
     <string name="pieces_buddies">Compagnons</string>
     <string name="item_pet_pancake">Petite crêpe</string>
+    <string name="item_pet_mining_robot">Robot mineur</string>
     <string name="buddy_pet_colour">Couleur de l\'animal</string>
     <string name="pet_white">Blanc</string>
     <string name="pet_black">Noir</string>
@@ -193,8 +194,9 @@
     <string name="ride_monkey">Skate banane</string>
     <string name="ride_sloth">Escargot géant</string>
     <string name="ride_bob">Vaisseau spatial</string>
-    <string name="ride_miner">Vaisseau de patrouille</string>
+    <string name="ride_miner">Vaisseau foreuse</string>
     <string name="item_moustache">Moustache</string>
+    <string name="item_beard">Barbe</string>
     <string name="item_clown_nose">Nez de clown</string>
     <string name="item_googly_eyes">Yeux rigolos</string>
     <string name="item_round_glasses">Lunettes rondes</string>

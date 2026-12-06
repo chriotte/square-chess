@@ -178,6 +178,7 @@
     <string name="pieces_classic">经典</string>
     <string name="pieces_buddies">小伙伴</string>
     <string name="item_pet_pancake">小煎饼</string>
+    <string name="item_pet_mining_robot">挖矿机器人</string>
     <string name="buddy_pet_colour">宠物颜色</string>
     <string name="pet_white">白色</string>
     <string name="pet_black">黑色</string>
@@ -193,8 +194,9 @@
     <string name="ride_monkey">香蕉滑板</string>
     <string name="ride_sloth">巨型蜗牛</string>
     <string name="ride_bob">宇宙飞船</string>
-    <string name="ride_miner">巡逻飞船</string>
+    <string name="ride_miner">钻头飞船</string>
     <string name="item_moustache">小胡子</string>
+    <string name="item_beard">胡子</string>
     <string name="item_clown_nose">小丑鼻子</string>
     <string name="item_googly_eyes">晃晃眼</string>
     <string name="item_round_glasses">圆眼镜</string>

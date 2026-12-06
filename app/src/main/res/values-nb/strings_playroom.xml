@@ -178,6 +178,7 @@
     <string name="pieces_classic">Klassisk</string>
     <string name="pieces_buddies">Kompiser</string>
     <string name="item_pet_pancake">Lille pannekake</string>
+    <string name="item_pet_mining_robot">Gruverobot</string>
     <string name="buddy_pet_colour">Farge på kjæledyret</string>
     <string name="pet_white">Hvit</string>
     <string name="pet_black">Svart</string>
@@ -193,8 +194,9 @@
     <string name="ride_monkey">Bananskateboard</string>
     <string name="ride_sloth">Kjempesnegl</string>
     <string name="ride_bob">Romskip</string>
-    <string name="ride_miner">Patruljeskip</string>
+    <string name="ride_miner">Boreskip</string>
     <string name="item_moustache">Bart</string>
+    <string name="item_beard">Skjegg</string>
     <string name="item_clown_nose">Klovnenese</string>
     <string name="item_googly_eyes">Rulleøyne</string>
     <string name="item_round_glasses">Runde briller</string>

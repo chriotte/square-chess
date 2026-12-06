@@ -389,8 +389,11 @@ private fun stageFrame(world: World): Color = when (world) {
         if (settings.buddy.human && !palette.eink) {
             MenuSection(stringResource(R.string.buddy_skin))
             ColourChips(SkinTone.entries, outfit.skin, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(skin = it))) }
-            MenuSection(stringResource(R.string.buddy_hair))
-            ColourChips(HairColour.entries, outfit.hair, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(hair = it))) }
+            // The Evil Miner's hair is under his hard hat, and his beard is always white.
+            if (settings.buddy != Buddy.MINER) {
+                MenuSection(stringResource(R.string.buddy_hair))
+                ColourChips(HairColour.entries, outfit.hair, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(hair = it))) }
+            }
         }
         // A club can choose that its club accounts earn items with stickers; the switch is then theirs.
         if (clubUnlockOff) Text(stringResource(R.string.web_unlock_club_off), fontSize = 13.sp, color = LocalPalette.current.muted)
