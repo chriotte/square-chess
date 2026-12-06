@@ -15,6 +15,13 @@
     <string name="recent_games">Partidas recientes</string>
     <string name="buddy_open">Viste a tu compañero</string>
     <string name="buddy_title">Tu compañero</string>
+    <string name="buddy_tab_buddy">Compañero</string>
+    <string name="buddy_tab_hats">Sombreros</string>
+    <string name="buddy_tab_clothes">Ropa</string>
+    <string name="buddy_tab_hands">Manos</string>
+    <string name="buddy_tab_pets">Mascotas</string>
+    <string name="buddy_tab_colours">Colores</string>
+    <string name="buddy_back">‹ Tu compañero</string>
     <string name="buddy_choose">Elige un compañero</string>
     <string name="sticker_book">Álbum de pegatinas</string>
     <string name="sticker_count">%1$d de %2$d pegatinas</string>
@@ -192,7 +199,7 @@
     <string name="ride_girl">Avión de papel</string>
     <string name="ride_princess">Taza voladora</string>
     <string name="ride_monkey">Monopatín plátano</string>
-    <string name="ride_sloth">Caracol gigante</string>
+    <string name="ride_sloth">Plátano volador</string>
     <string name="ride_bob">Nave espacial</string>
     <string name="ride_miner">Nave perforadora</string>
     <string name="item_moustache">Bigote</string>

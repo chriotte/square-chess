@@ -21,6 +21,13 @@
 
     <!-- Buddy screen -->
     <string name="buddy_title">Your buddy</string>
+    <string name="buddy_tab_buddy">Buddy</string>
+    <string name="buddy_tab_hats">Hats</string>
+    <string name="buddy_tab_clothes">Clothes</string>
+    <string name="buddy_tab_hands">Hands</string>
+    <string name="buddy_tab_pets">Pets</string>
+    <string name="buddy_tab_colours">Colours</string>
+    <string name="buddy_back">‹ Your buddy</string>
     <string name="buddy_choose">Choose a buddy</string>
     <string name="sticker_book">Sticker book</string>
     <string name="sticker_count">%1$d of %2$d stickers</string>
@@ -207,7 +214,7 @@
     <string name="ride_girl">Paper plane</string>
     <string name="ride_princess">Flying teacup</string>
     <string name="ride_monkey">Banana skateboard</string>
-    <string name="ride_sloth">Giant snail</string>
+    <string name="ride_sloth">Flying banana</string>
     <string name="ride_bob">Spaceship</string>
     <string name="ride_miner">Drill ship</string>
     <string name="item_moustache">Moustache</string>

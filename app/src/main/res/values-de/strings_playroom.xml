@@ -15,6 +15,13 @@
     <string name="recent_games">Letzte Partien</string>
     <string name="buddy_open">Deinen Kumpel anziehen</string>
     <string name="buddy_title">Dein Kumpel</string>
+    <string name="buddy_tab_buddy">Kumpel</string>
+    <string name="buddy_tab_hats">Hüte</string>
+    <string name="buddy_tab_clothes">Kleidung</string>
+    <string name="buddy_tab_hands">Hände</string>
+    <string name="buddy_tab_pets">Haustiere</string>
+    <string name="buddy_tab_colours">Farben</string>
+    <string name="buddy_back">‹ Dein Kumpel</string>
     <string name="buddy_choose">Wähle einen Kumpel</string>
     <string name="sticker_book">Stickerbuch</string>
     <string name="sticker_count">%1$d von %2$d Stickern</string>
@@ -192,7 +199,7 @@
     <string name="ride_girl">Papierflieger</string>
     <string name="ride_princess">Fliegende Teetasse</string>
     <string name="ride_monkey">Bananen-Skateboard</string>
-    <string name="ride_sloth">Riesenschnecke</string>
+    <string name="ride_sloth">Fliegende Banane</string>
     <string name="ride_bob">Raumschiff</string>
     <string name="ride_miner">Bohrschiff</string>
     <string name="item_moustache">Schnurrbart</string>

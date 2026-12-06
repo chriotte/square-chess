@@ -15,6 +15,13 @@
     <string name="recent_games">最近的对局</string>
     <string name="buddy_open">给小伙伴换装</string>
     <string name="buddy_title">你的小伙伴</string>
+    <string name="buddy_tab_buddy">伙伴</string>
+    <string name="buddy_tab_hats">帽子</string>
+    <string name="buddy_tab_clothes">服饰</string>
+    <string name="buddy_tab_hands">手持</string>
+    <string name="buddy_tab_pets">宠物</string>
+    <string name="buddy_tab_colours">颜色</string>
+    <string name="buddy_back">‹ 你的小伙伴</string>
     <string name="buddy_choose">选择小伙伴</string>
     <string name="sticker_book">贴纸册</string>
     <string name="sticker_count">贴纸 %1$d / %2$d</string>
@@ -192,7 +199,7 @@
     <string name="ride_girl">纸飞机</string>
     <string name="ride_princess">飞天茶杯</string>
     <string name="ride_monkey">香蕉滑板</string>
-    <string name="ride_sloth">巨型蜗牛</string>
+    <string name="ride_sloth">飞天香蕉</string>
     <string name="ride_bob">宇宙飞船</string>
     <string name="ride_miner">钻头飞船</string>
     <string name="item_moustache">小胡子</string>

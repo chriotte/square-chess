@@ -23,6 +23,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -330,86 +332,286 @@ private fun stageFrame(world: World): Color = when (world) {
     }
 }
 
+/** The buddy screen's tabs: one kind of thing at a time, so the list stays short. */
+private enum class BuddyTab(@StringRes val label: Int, val slots: List<Slot>) {
+    BUDDY(R.string.buddy_tab_buddy, emptyList()), HATS(R.string.buddy_tab_hats, listOf(Slot.HEAD)),
+    FACE(R.string.slot_face, listOf(Slot.FACE)), CLOTHES(R.string.buddy_tab_clothes, listOf(Slot.NECK, Slot.BACK)),
+    HANDS(R.string.buddy_tab_hands, listOf(Slot.HAND)), PETS(R.string.buddy_tab_pets, listOf(Slot.PET)),
+    COLOURS(R.string.buddy_tab_colours, emptyList())
+}
+
+/** Which part of the buddy a tile zooms in on, so a hat or a pet is big enough to see. */
+private enum class TileCrop { WHOLE, HAT, FACE, PET }
+
 /**
- * Choose the buddy, dress it, and see the sticker book. Locked items say which sticker opens
- * them; nothing here can be lost or bought.
+ * Choose the buddy and dress it. The buddy stays in sight the whole time: above the choices on a
+ * phone, beside them on a wide screen. Every choice is a picture of the buddy wearing it, so it
+ * can be chosen without reading. Locked items say which sticker opens them; nothing here can be
+ * lost or bought. The sticker book is a page of its own.
  */
 @Composable fun BuddyScreen(settings: AppSettings, earned: Set<Sticker>, onChange: (AppSettings) -> Unit, onExit: () -> Unit,
                             clubUnlockOff: Boolean = false) {
     val palette = LocalPalette.current
     val wearable = settings.wearable(earned)
     val outfit = settings.outfit.allowed(wearable)
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-    Column(Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = onExit, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.home_back)) }
-        Text(stringResource(R.string.buddy_title), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            BuddyFigure(settings.buddy, outfit, BuddyPose.STAND, Modifier.size(120.dp, 156.dp), mono = palette.eink,
-                description = stringResource(settings.buddy.label), trigger = settings.buddy, tapToReplay = true)
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(settings.buddy.label), fontSize = 20.sp, fontWeight = FontWeight.Medium)
-                Text(stringResource(settings.buddy.intro), fontSize = 14.sp)
-                Text(stringResource(R.string.sticker_count, earned.size, Sticker.entries.size), fontSize = 12.sp, color = palette.muted)
-            }
+    var tabName by rememberSaveable { mutableStateOf(BuddyTab.BUDDY.name) }
+    var stickers by rememberSaveable { mutableStateOf(false) }
+    // Colours mean nothing on e-ink, and only some buddies have them.
+    val colours = !palette.eink && (settings.buddy.human || settings.buddy == Buddy.ROBOT)
+    val tabs = BuddyTab.entries.filter { it != BuddyTab.COLOURS || colours }
+    val tab = BuddyTab.valueOf(tabName).takeIf { it in tabs } ?: BuddyTab.BUDDY
+    if (stickers) {
+        androidx.activity.compose.BackHandler { stickers = false }
+        StickerBookPage(earned) { stickers = false }
+        return
+    }
+    val stickerButton: @Composable () -> Unit = {
+        OutlinedButton(onClick = { stickers = true }, contentPadding = PaddingValues(horizontal = 14.dp)) {
+            Text(stringResource(R.string.sticker_book) + " · " + "${earned.size}/${Sticker.entries.size}", fontSize = 14.sp, maxLines = 1)
         }
-        MenuSection(stringResource(R.string.buddy_choose))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Buddy.entries.forEach { buddy ->
-                val selected = buddy == settings.buddy
-                val name = stringResource(buddy.label)
-                Column(
-                    Modifier.clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = if (palette.eink) 1f else 0.25f) else Color.Transparent)
-                        .then(if (palette.eink && selected) Modifier.border(2.dp, Color.Black, RoundedCornerShape(10.dp)) else Modifier)
-                        .selectable(selected = selected, role = Role.RadioButton) { onChange(settings.copy(buddy = buddy)) }
-                        .padding(6.dp).semantics(mergeDescendants = true) {},
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    BuddyFigure(buddy, outfit, BuddyPose.STAND, Modifier.size(56.dp, 72.dp), mono = palette.eink, animate = false)
-                    Text(name, fontSize = 12.sp, maxLines = 1, color = if (selected && palette.eink) Color.Black else Color.Unspecified)
+    }
+    val choices: @Composable (Modifier, Int) -> Unit = { modifier, columns ->
+        BuddyChoices(tab, settings, outfit, wearable, columns, clubUnlockOff, onChange, modifier)
+    }
+    val tabRow: @Composable (Boolean) -> Unit = { wrap -> BuddyTabs(tabs, tab, wrap) { tabName = it.name } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val screenW = maxWidth; val screenH = maxHeight
+        val wide = screenW >= 720.dp && screenW > screenH
+        if (wide) Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.width(screenW * 0.36f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = onExit, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.home_back)) }
+                    stickerButton()
+                }
+                BuddyStage(settings, outfit, Modifier.weight(1f).fillMaxWidth(), showIntro = true)
+                QuickToggles(settings, outfit, onChange, Modifier.fillMaxWidth())
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.buddy_title), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
+                tabRow(true)
+                choices(Modifier.weight(1f).fillMaxWidth(), if (screenW >= 1100.dp) 5 else 4)
+            }
+        } else Column(Modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 760.dp).fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onExit, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.home_back)) }
+                Text(stringResource(R.string.buddy_title), fontFamily = FontFamily.Serif, fontSize = 22.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() }, textAlign = TextAlign.Center)
+                stickerButton()
+            }
+            Box(Modifier.fillMaxWidth().height((screenH * 0.36f).coerceIn(190.dp, 380.dp))) {
+                BuddyStage(settings, outfit, Modifier.fillMaxSize(), showIntro = false)
+                QuickToggles(settings, outfit, onChange, Modifier.align(Alignment.TopEnd).padding(10.dp), vertical = true)
+            }
+            tabRow(false)
+            choices(Modifier.weight(1f).fillMaxWidth(), if (screenW >= 600.dp) 5 else 3)
+        }
+    }
+}
+
+/** The buddy, big, in its world: it stays put while the choices change it. */
+@Composable private fun BuddyStage(settings: AppSettings, outfit: Outfit, modifier: Modifier, showIntro: Boolean) {
+    val palette = LocalPalette.current
+    Column(modifier.clip(RoundedCornerShape(20.dp)).card(palette).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        WorldStage(Modifier.weight(1f).fillMaxWidth()) { inner ->
+            BuddyFigure(settings.buddy, outfit, BuddyPose.STAND, inner, mono = palette.eink,
+                description = stringResource(settings.buddy.label), trigger = outfit, tapToReplay = true)
+        }
+        Text(stringResource(settings.buddy.label), fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
+        if (showIntro) Text(stringResource(settings.buddy.intro), fontSize = 14.sp, textAlign = TextAlign.Center, color = palette.muted)
+    }
+}
+
+/** Ride and, for Magnus, his cape: pressed right by the buddy, so the change shows at once. */
+@Composable private fun QuickToggles(settings: AppSettings, outfit: Outfit, onChange: (AppSettings) -> Unit, modifier: Modifier, vertical: Boolean = false) {
+    val ride = stringResource(settings.buddy.ride)
+    val rideToggle: @Composable (Modifier) -> Unit = { m ->
+        ToggleChip(ride, stringResource(R.string.buddy_ride, ride), outfit.ride, m) { onChange(settings.copy(outfit = outfit.copy(ride = it))) }
+    }
+    val capeToggle: @Composable (Modifier) -> Unit = { m ->
+        ToggleChip(stringResource(R.string.buddy_cape), stringResource(R.string.buddy_cape), outfit.cape, m) { onChange(settings.copy(outfit = outfit.copy(cape = it))) }
+    }
+    val magnus = settings.buddy == Buddy.MAGNUS
+    if (vertical) Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rideToggle(Modifier); if (magnus) capeToggle(Modifier)
+    } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        rideToggle(Modifier.weight(1f)); if (magnus) capeToggle(Modifier.weight(1f))
+    }
+}
+
+@Composable private fun ToggleChip(label: String, description: String, on: Boolean, modifier: Modifier, onToggle: (Boolean) -> Unit) {
+    val palette = LocalPalette.current
+    val shape = RoundedCornerShape(22.dp)
+    Box(modifier.heightIn(min = 44.dp).clip(shape)
+        .background(if (on) palette.accent else palette.card)
+        .border(1.5.dp, if (on) palette.accent else palette.muted.copy(alpha = 0.6f), shape)
+        .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
+        .padding(horizontal = 14.dp, vertical = 10.dp)
+        .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (on) palette.onAccent else palette.text)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun BuddyTabs(tabs: List<BuddyTab>, current: BuddyTab, wrap: Boolean, onPick: (BuddyTab) -> Unit) {
+    val palette = LocalPalette.current
+    val pill: @Composable (BuddyTab) -> Unit = { t ->
+        val on = t == current
+        val shape = RoundedCornerShape(22.dp)
+        Box(Modifier.heightIn(min = 44.dp).clip(shape)
+            .background(if (on) palette.accent else palette.card)
+            .then(if (palette.eink || !on) Modifier.border(1.5.dp, if (on) palette.text else palette.muted.copy(alpha = 0.5f), shape) else Modifier)
+            .selectable(selected = on, role = Role.Tab) { onPick(t) }
+            .padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(stringResource(t.label), fontSize = 15.sp, fontWeight = FontWeight.Medium, color = if (on) palette.onAccent else palette.text)
+        }
+    }
+    if (wrap) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { tabs.forEach { pill(it) } }
+    else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { tabs.forEach { pill(it) } }
+}
+
+/** The choices for one tab, as a grid of pictures; the only part of the screen that scrolls. */
+@Composable private fun BuddyChoices(tab: BuddyTab, settings: AppSettings, outfit: Outfit, wearable: Set<Sticker>, columns: Int,
+                                     clubUnlockOff: Boolean, onChange: (AppSettings) -> Unit, modifier: Modifier) {
+    val palette = LocalPalette.current
+    val res = appResources()
+    var explained by remember(tab) { mutableStateOf<Item?>(null) }
+    val full = androidx.compose.foundation.lazy.grid.GridItemSpan(columns)
+    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(columns), modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(bottom = 24.dp)
+    ) {
+        when (tab) {
+            BuddyTab.BUDDY -> {
+                items(Buddy.entries.size) { i ->
+                    val buddy = Buddy.entries[i]
+                    OutfitTile(stringResource(buddy.label), buddy == settings.buddy, false, TileCrop.WHOLE, buddy, outfit) {
+                        onChange(settings.copy(buddy = buddy))
+                    }
+                }
+                item(span = { full }) {
+                    // A club can choose that its club accounts earn items with stickers; the switch is then theirs.
+                    if (clubUnlockOff) Text(stringResource(R.string.web_unlock_club_off), fontSize = 13.sp, color = palette.muted)
+                    else SettingSwitch(stringResource(R.string.unlock_all_title), stringResource(R.string.unlock_all_help), settings.unlockAll) {
+                        onChange(settings.copy(unlockAll = it))
+                    }
+                }
+            }
+            BuddyTab.COLOURS -> item(span = { full }) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Little Robot's metal can be lighter or darker; it follows the same choice as skin.
+                    if (settings.buddy == Buddy.ROBOT) {
+                        MenuSection(stringResource(R.string.buddy_metal))
+                        ColourChips(SkinTone.entries, outfit.skin, { it.label }, { it.metal }) { onChange(settings.copy(outfit = outfit.copy(skin = it))) }
+                    } else {
+                        // Not locked: everyone can make the buddy look like them.
+                        MenuSection(stringResource(R.string.buddy_skin))
+                        ColourChips(SkinTone.entries, outfit.skin, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(skin = it))) }
+                        // The Evil Miner's hair is under his hard hat, and his beard is always white.
+                        if (settings.buddy != Buddy.MINER) {
+                            MenuSection(stringResource(R.string.buddy_hair))
+                            ColourChips(HairColour.entries, outfit.hair, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(hair = it))) }
+                        }
+                    }
+                }
+            }
+            else -> {
+                val locked = explained?.takeIf { !it.unlocked(wearable) }
+                val sticker = locked?.sticker
+                // Tapping a locked item says, above the pictures, which sticker opens it and how to earn it.
+                if (locked != null && sticker != null) item(span = { full }) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).padding(12.dp)
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.item_locked_title, stringResource(locked.label)), fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.item_locked_need, stringResource(sticker.label), stringResource(sticker.how)), fontSize = 14.sp)
+                    }
+                }
+                tab.slots.forEach { slot ->
+                    if (tab.slots.size > 1) item(span = { full }) { MenuSection(stringResource(slot.label)) }
+                    // Item pictures leave the vehicle out, so the buddy stands and the item is easy to see.
+                    val crop = when (slot) { Slot.HEAD -> TileCrop.HAT; Slot.FACE -> TileCrop.FACE; Slot.PET -> TileCrop.PET; else -> TileCrop.WHOLE }
+                    item {
+                        OutfitTile(stringResource(R.string.item_none), outfit[slot] == null, false, crop, settings.buddy, outfit.with(slot, null).copy(ride = false)) {
+                            explained = null; onChange(settings.copy(outfit = outfit.with(slot, null)))
+                        }
+                    }
+                    val list = Item.entries.filter { it.slot == slot }
+                    items(list.size) { i ->
+                        val item = list[i]
+                        val unlocked = item.unlocked(wearable)
+                        val name = stringResource(item.label)
+                        val stickerName = item.sticker?.let { res.getString(it.label) }
+                        val description = if (unlocked || stickerName == null) name else stringResource(R.string.item_locked_description, name, stickerName)
+                        OutfitTile(name, outfit[slot] == item || explained == item, !unlocked, crop, settings.buddy, outfit.with(slot, item).copy(ride = false), description) {
+                            if (unlocked) { explained = null; onChange(settings.copy(outfit = outfit.with(slot, item))) }
+                            else explained = if (explained == item) null else item
+                        }
+                    }
+                    // A chess-piece pet can be a white piece or a black one.
+                    if (slot == Slot.PET && outfit[Slot.PET]?.piecePet == true) item(span = { full }) {
+                        Column {
+                            MenuSection(stringResource(R.string.buddy_pet_colour))
+                            ColourChips(PetColour.entries, outfit.pet, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(pet = it))) }
+                        }
+                    }
                 }
             }
         }
-        // Every buddy has its own vehicle; Magnus can take his cape off.
-        SettingSwitch(stringResource(R.string.buddy_ride, stringResource(settings.buddy.ride)), stringResource(R.string.buddy_ride_help), outfit.ride) {
-            onChange(settings.copy(outfit = outfit.copy(ride = it)))
-        }
-        if (settings.buddy == Buddy.MAGNUS) SettingSwitch(stringResource(R.string.buddy_cape), stringResource(R.string.buddy_cape_help), outfit.cape) {
-            onChange(settings.copy(outfit = outfit.copy(cape = it)))
-        }
-        // Little Robot's metal can be lighter or darker; it follows the same choice as skin.
-        if (settings.buddy == Buddy.ROBOT && !palette.eink) {
-            MenuSection(stringResource(R.string.buddy_metal))
-            ColourChips(SkinTone.entries, outfit.skin, { it.label }, { it.metal }) { onChange(settings.copy(outfit = outfit.copy(skin = it))) }
-        }
-        // Skin and hair for the human buddies. Not locked: everyone can make the buddy look like them.
-        // E-ink draws the buddy in black and white, so the colours would not show there.
-        if (settings.buddy.human && !palette.eink) {
-            MenuSection(stringResource(R.string.buddy_skin))
-            ColourChips(SkinTone.entries, outfit.skin, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(skin = it))) }
-            // The Evil Miner's hair is under his hard hat, and his beard is always white.
-            if (settings.buddy != Buddy.MINER) {
-                MenuSection(stringResource(R.string.buddy_hair))
-                ColourChips(HairColour.entries, outfit.hair, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(hair = it))) }
+    }
+}
+
+/** One choice: a picture of the buddy wearing it, zoomed in on the part that changes, with its name. */
+@Composable private fun OutfitTile(name: String, selected: Boolean, locked: Boolean, crop: TileCrop, buddy: Buddy, outfit: Outfit,
+                                   description: String = name, onClick: () -> Unit) {
+    val palette = LocalPalette.current
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.clip(shape)
+            .background(if (selected && !palette.eink) palette.accent.copy(alpha = 0.28f) else palette.card)
+            .border(if (selected) 2.5.dp else if (palette.eink) 1.dp else 0.dp, if (selected) (if (palette.eink) palette.text else palette.accent) else palette.muted.copy(alpha = 0.4f), shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(6.dp).semantics(mergeDescendants = true) { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (palette.eink) Color.White else palette.background.copy(alpha = 0.35f)).clipToBounds()) {
+            // Sized from the picture's height, so a wide tile on a tablet zooms in no further than a phone's.
+            val figure = when (crop) {
+                TileCrop.HAT, TileCrop.FACE -> Modifier.align(Alignment.TopCenter).wrapContentSize(unbounded = true, align = Alignment.TopCenter)
+                    .requiredSize(160.dp, 208.dp).offset(y = if (crop == TileCrop.HAT) (-5).dp else (-16).dp)
+                TileCrop.PET -> Modifier.align(Alignment.BottomEnd).wrapContentSize(unbounded = true, align = Alignment.BottomEnd)
+                    .requiredSize(220.dp, 286.dp).offset(x = 4.dp, y = 8.dp)
+                TileCrop.WHOLE -> Modifier.align(Alignment.Center).size(64.dp, 83.dp)
+            }
+            BuddyFigure(buddy, outfit, BuddyPose.STAND, figure, mono = palette.eink, animate = false)
+            if (locked) Box(Modifier.matchParentSize().background((if (palette.eink) Color.White else palette.card).copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+                LockIcon(palette.text, Modifier.size(24.dp))
             }
         }
-        // A club can choose that its club accounts earn items with stickers; the switch is then theirs.
-        if (clubUnlockOff) Text(stringResource(R.string.web_unlock_club_off), fontSize = 13.sp, color = LocalPalette.current.muted)
-        else SettingSwitch(stringResource(R.string.unlock_all_title), stringResource(R.string.unlock_all_help), settings.unlockAll) {
-            onChange(settings.copy(unlockAll = it))
-        }
-        Slot.entries.forEach { slot ->
-            MenuSection(stringResource(slot.label))
-            ItemChips(slot, outfit, wearable) { item -> onChange(settings.copy(outfit = outfit.with(slot, item))) }
-            // A chess-piece pet can be a white piece or a black one.
-            if (slot == Slot.PET && outfit[Slot.PET]?.piecePet == true) {
-                MenuSection(stringResource(R.string.buddy_pet_colour))
-                ColourChips(PetColour.entries, outfit.pet, { it.label }, { it.color }) { onChange(settings.copy(outfit = outfit.copy(pet = it))) }
-            }
-        }
-        MenuSection(stringResource(R.string.sticker_book))
+        Text(name, fontSize = 13.sp, maxLines = 2, textAlign = TextAlign.Center, lineHeight = 15.sp,
+            color = if (locked) palette.muted else palette.text, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A small padlock, drawn, so the app needs no icon set. */
+@Composable private fun LockIcon(color: Color, modifier: Modifier) {
+    Canvas(modifier.clearAndSetSemantics {}) {
+        val s = size.minDimension; val stroke = s * 0.1f
+        drawArc(color, 180f, 180f, false, topLeft = Offset(s * 0.28f, s * 0.12f), size = Size(s * 0.44f, s * 0.5f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+        drawRoundRect(color, topLeft = Offset(s * 0.18f, s * 0.42f), size = Size(s * 0.64f, s * 0.48f), cornerRadius = CornerRadius(s * 0.1f))
+    }
+}
+
+/** The sticker book, on its own page so the buddy screen stays short. */
+@Composable private fun StickerBookPage(earned: Set<Sticker>, onBack: () -> Unit) {
+    val palette = LocalPalette.current
+    Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.buddy_back)) }
+        Text(stringResource(R.string.sticker_book), fontFamily = FontFamily.Serif, fontSize = 30.sp, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.sticker_count, earned.size, Sticker.entries.size), fontSize = 14.sp, color = palette.muted)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette)) {
             Sticker.entries.forEachIndexed { i, sticker ->
                 if (i > 0) HorizontalDivider(color = palette.muted.copy(alpha = 0.25f))
@@ -417,7 +619,6 @@ private fun stageFrame(world: World): Color = when (world) {
             }
         }
         Spacer(Modifier.height(16.dp))
-    }
     }
 }
 
@@ -433,41 +634,6 @@ private fun stageFrame(world: World): Color = when (world) {
                         .border(1.dp, Color.Black.copy(alpha = 0.35f), CircleShape))
                 })
         }
-    }
-}
-
-/**
- * One slot's items. Tapping a locked item explains, right under the chips, which sticker opens it
- * and how to earn it, so nobody has to look it up in the sticker book.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable private fun ItemChips(slot: Slot, outfit: Outfit, wearable: Set<Sticker>, onPick: (Item?) -> Unit) {
-    val res = appResources()
-    val palette = LocalPalette.current
-    var explained by remember(slot) { mutableStateOf<Item?>(null) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = outfit[slot] == null, onClick = { explained = null; onPick(null) }, label = { Text(stringResource(R.string.item_none)) })
-        Item.entries.filter { it.slot == slot }.forEach { item ->
-            val unlocked = item.unlocked(wearable)
-            val name = stringResource(item.label)
-            val sticker = item.sticker?.let { res.getString(it.label) }
-            val label = if (unlocked) name else stringResource(R.string.item_locked, name)
-            val description = if (unlocked || sticker == null) name else stringResource(R.string.item_locked_description, name, sticker)
-            FilterChip(selected = outfit[slot] == item || explained == item,
-                onClick = { if (unlocked) { explained = null; onPick(item) } else explained = if (explained == item) null else item },
-                label = { Text(label, color = if (unlocked || explained == item) Color.Unspecified else palette.muted) },
-                modifier = Modifier.semantics { contentDescription = description })
-        }
-    }
-    val locked = explained?.takeIf { !it.unlocked(wearable) }
-    val sticker = locked?.sticker
-    if (locked != null && sticker != null) Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).card(palette).padding(12.dp)
-            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(stringResource(R.string.item_locked_title, stringResource(locked.label)), fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.item_locked_need, stringResource(sticker.label), stringResource(sticker.how)), fontSize = 14.sp)
     }
 }
 

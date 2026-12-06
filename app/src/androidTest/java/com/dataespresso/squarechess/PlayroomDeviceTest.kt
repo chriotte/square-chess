@@ -79,9 +79,13 @@ class PlayroomDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             tap("Beep boop. That means hello.")
             assertNotNull(node("Your buddy"))
-            assertNotNull(node("Grey, boxy and pancake-powered."))
-            // Last: finding it scrolls the screen down to the sticker book.
-            assertNotNull(node("STICKER BOOK",timeoutMs=40_000))
+            // The buddy stays in sight above the choices, which come in tabs of pictures.
+            assertNotNull(node("Little Robot"))
+            tap("Hats")
+            assertNotNull(node("Party hat"))
+            // The sticker book is a page of its own.
+            tap("Sticker book")
+            assertNotNull(node("First game"))
         }
         // Opening the buddy screen marked the stickers as seen.
         val seen=SettingsStore(context).load().seenStickers

@@ -15,6 +15,13 @@
     <string name="recent_games">Siste partier</string>
     <string name="buddy_open">Kle på kompisen din</string>
     <string name="buddy_title">Kompisen din</string>
+    <string name="buddy_tab_buddy">Kompis</string>
+    <string name="buddy_tab_hats">Hatter</string>
+    <string name="buddy_tab_clothes">Klær</string>
+    <string name="buddy_tab_hands">Hender</string>
+    <string name="buddy_tab_pets">Kjæledyr</string>
+    <string name="buddy_tab_colours">Farger</string>
+    <string name="buddy_back">‹ Kompisen din</string>
     <string name="buddy_choose">Velg en kompis</string>
     <string name="sticker_book">Klistremerkebok</string>
     <string name="sticker_count">%1$d av %2$d klistremerker</string>
@@ -192,7 +199,7 @@
     <string name="ride_girl">Papirfly</string>
     <string name="ride_princess">Flygende tekopp</string>
     <string name="ride_monkey">Bananskateboard</string>
-    <string name="ride_sloth">Kjempesnegl</string>
+    <string name="ride_sloth">Flygende banan</string>
     <string name="ride_bob">Romskip</string>
     <string name="ride_miner">Boreskip</string>
     <string name="item_moustache">Bart</string>

@@ -15,6 +15,13 @@
     <string name="recent_games">Parties récentes</string>
     <string name="buddy_open">Habiller votre compagnon</string>
     <string name="buddy_title">Votre compagnon</string>
+    <string name="buddy_tab_buddy">Compagnon</string>
+    <string name="buddy_tab_hats">Chapeaux</string>
+    <string name="buddy_tab_clothes">Vêtements</string>
+    <string name="buddy_tab_hands">Mains</string>
+    <string name="buddy_tab_pets">Animaux</string>
+    <string name="buddy_tab_colours">Couleurs</string>
+    <string name="buddy_back">‹ Votre compagnon</string>
     <string name="buddy_choose">Choisir un compagnon</string>
     <string name="sticker_book">Album d’autocollants</string>
     <string name="sticker_count">%1$d autocollants sur %2$d</string>
@@ -192,7 +199,7 @@
     <string name="ride_girl">Avion en papier</string>
     <string name="ride_princess">Tasse volante</string>
     <string name="ride_monkey">Skate banane</string>
-    <string name="ride_sloth">Escargot géant</string>
+    <string name="ride_sloth">Banane volante</string>
     <string name="ride_bob">Vaisseau spatial</string>
     <string name="ride_miner">Vaisseau foreuse</string>
     <string name="item_moustache">Moustache</string>
