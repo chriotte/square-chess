@@ -209,6 +209,11 @@ class SyncManager internal constructor(
     private fun initialState() = if (account.signedIn) AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed, club = account.club) else AccountUi()
     private fun idle() = AccountUi(SyncStatus.IDLE, account.username, account.lastSync, managed = account.managed, club = account.club)
 
+    /** The signed-in account's token, for the online games and clubs screens; null when signed out. */
+    internal val token: String? get() = account.token
+    /** The website's API, shared with online games and clubs. */
+    internal val webApi: SyncApi get() = api
+
     /** Whether "Unlock all items" is turned off by the account's club. */
     val clubUnlockOff: Boolean get() = account.signedIn && account.clubUnlockOff
 

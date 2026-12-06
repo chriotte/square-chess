@@ -9,7 +9,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 /** Why a call to the website did not work. Play is never affected; sync tries again later. */
-sealed class SyncError(message: String) : Exception(message) {
+sealed class SyncError(message: String, /** The server's own words, in English, for the online screens. */ val serverMessage: String? = null) : Exception(message) {
     /** No connection, or the server could not be reached. */
     class Offline(cause: Throwable? = null) : SyncError("offline") { init { cause?.let(::initCause) } }
     /** The token is no longer valid (signed out on the website, expired, or the account was deleted). */
@@ -17,9 +17,9 @@ sealed class SyncError(message: String) : Exception(message) {
     /** The sign-in code was wrong, used before or expired. */
     class InvalidGrant : SyncError("invalid_grant")
     class WrongPassword : SyncError("wrong_password")
-    class TooManyAttempts : SyncError("too_many_attempts")
+    class TooManyAttempts(serverMessage: String? = null) : SyncError("too_many_attempts", serverMessage)
     /** Any other answer: [code] is the server's error code, or "http_<status>". */
-    class Server(val code: String, val status: Int) : SyncError(code)
+    class Server(val code: String, val status: Int, serverMessage: String? = null) : SyncError(code, serverMessage)
 }
 
 data class SyncReply(val cursor: Long, val records: List<SyncRecord>, val more: Boolean)
@@ -28,7 +28,7 @@ data class SyncReply(val cursor: Long, val records: List<SyncRecord>, val more: 
  * The website's account API (site/api/index.php), with the platform's HttpURLConnection and
  * org.json, so no network library is added. Every call blocks: run it off the main thread.
  */
-class SyncApi(private val server: String = SignInConfig.server, private val timeoutMs: Int = 15_000) {
+class SyncApi(internal val server: String = SignInConfig.server, private val timeoutMs: Int = 15_000) {
 
     /** Exchanges the browser's one-time code for a long-lived app token. */
     fun token(code: String, verifier: String, device: String): String {
@@ -91,7 +91,8 @@ class SyncApi(private val server: String = SignInConfig.server, private val time
         }
     }
 
-    private fun call(method: String, path: String, token: String?, body: String? = null, type: String? = null): JSONObject {
+    /** One call to the website's API: [path] after /api/, answered with JSON; errors become [SyncError]. */
+    internal fun call(method: String, path: String, token: String?, body: String? = null, type: String? = null): JSONObject {
         val connection = try {
             (URL("${server.trimEnd('/')}/api/$path").openConnection() as HttpURLConnection).apply {
                 requestMethod = method
@@ -122,10 +123,11 @@ class SyncApi(private val server: String = SignInConfig.server, private val time
                 (status == 401 && json != null) || error == "signed_out" -> throw SyncError.SignedOut()
                 error == "invalid_grant" -> throw SyncError.InvalidGrant()
                 error == "wrong_password" -> throw SyncError.WrongPassword()
-                status == 429 -> throw SyncError.TooManyAttempts()
+                status == 429 -> throw SyncError.TooManyAttempts(json?.optString("message")?.takeIf { it.isNotEmpty() && it != error })
                 // A preview password, a captive portal or a proxy page: not this API.
                 json == null -> throw SyncError.Server("http_$status", status)
-                status !in 200..299 || json.optBoolean("ok") != true -> throw SyncError.Server(error.ifEmpty { "http_$status" }, status)
+                status !in 200..299 || json.optBoolean("ok") != true -> throw SyncError.Server(error.ifEmpty { "http_$status" }, status,
+                    json.optString("message").takeIf { it.isNotEmpty() && it != error })
             }
             return json!!
         } finally { connection.disconnect() }

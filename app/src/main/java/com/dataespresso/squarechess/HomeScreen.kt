@@ -41,6 +41,8 @@ class HomeActions(
     val saved: List<SavedGame> = emptyList(), val onDeleteSaved: (SavedGame) -> Unit = {},
     /** The player's club on the website (Play Store app, signed in): a tile beside Puzzles that opens its page. */
     val club: ClubLink? = null, val onClub: () -> Unit = {},
+    /** Friends and online games (Play Store app): a tile under the first row, with how many games wait for you. */
+    val online: Boolean = false, val onlineWaiting: Int = 0, val onOnline: () -> Unit = {},
     /** Switches straight to another player on this device, from the button at the top. */
     val onSwitchPlayer: (String) -> Unit = {}
 )
@@ -100,6 +102,11 @@ class HomeActions(
             modifier = Modifier.weight(1f), onClick = actions.onComputer) { PieceIcon(Piece.BLACK_KNIGHT) }
         HomeTile(stringResource(R.string.puzzles), stringResource(R.string.puzzles_subtitle),
             modifier = Modifier.weight(1f), onClick = actions.onPuzzles) { PuzzleIcon() }
+    }
+    if (actions.online) HomeTile(stringResource(R.string.web_on_play_friend),
+        if (actions.onlineWaiting > 0) stringResource(R.string.online_needs_you, actions.onlineWaiting) else stringResource(R.string.web_on_play_friend_sub),
+        modifier = Modifier.fillMaxWidth(), primary = game != null && actions.onlineWaiting > 0, onClick = actions.onOnline) {
+        Row { PieceIcon(Piece.WHITE_KNIGHT, 30.dp); PieceIcon(Piece.BLACK_KNIGHT, 30.dp) }
     }
     val club = actions.club
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

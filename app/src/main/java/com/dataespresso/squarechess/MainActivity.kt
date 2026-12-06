@@ -172,6 +172,13 @@ class MainActivity: ComponentActivity() {
                     }
                 }
                 var screen by rememberSaveable { mutableStateOf("home") }
+                // Online games (Play Store app): the open game, a friend to challenge, and how many games wait for you.
+                var onlineGameId by rememberSaveable { mutableLongStateOf(0L) }
+                var onlineChallenge by rememberSaveable { mutableStateOf<String?>(null) }
+                var onlineWaitingCount by remember { mutableIntStateOf(0) }
+                if(ONLINE) LaunchedEffect(screen=="home",accountUi.signedIn) {
+                    if(screen=="home" && accountUi.signedIn) onlineWaitingCount=onlineWaiting(sync) ?: onlineWaitingCount
+                }
                 var dialog by rememberSaveable { mutableStateOf("") }
                 var resultDialog by remember { mutableStateOf<ResultEvent?>(null) }
                 var selectedMode by rememberSaveable { mutableStateOf(GameMode.COMPUTER) }
@@ -307,6 +314,8 @@ class MainActivity: ComponentActivity() {
                                 onSwitchPlayer={ id -> lifecycleScope.launch { vm.pauseForNavigation().join(); Players.switchTo(this@MainActivity,id) } },
                                 onOpenGame={ g -> flip=defaultFlipFor(g); reviewPly=null; vm.resume(g); screen="game" },
                                 saved=savedGames, onDeleteSaved={ pendingDelete=it },
+                                online=ONLINE, onlineWaiting=if(accountUi.signedIn) onlineWaitingCount else 0,
+                                onOnline={ onlineChallenge=null; screen="online"; vm.pauseForNavigation() },
                                 club=if(ONLINE) accountUi.club else null,
                                 onClub={ accountUi.club?.let { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(it.url))) } } }
                             )) else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) { Column(Modifier.fillMaxHeight().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=24.dp)) {
@@ -342,6 +351,10 @@ class MainActivity: ComponentActivity() {
                                     LandingOption(if(club.count>1) stringResource(R.string.club_tile_several) else club.name,club.club ?: stringResource(R.string.club_tile_sub)) {
                                         runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(club.url))) }
                                     }
+                                }
+                                if(ONLINE) LandingOption(stringResource(R.string.web_on_play_friend),
+                                    if(accountUi.signedIn && onlineWaitingCount>0) stringResource(R.string.online_needs_you,onlineWaitingCount) else stringResource(R.string.web_on_play_friend_sub)) {
+                                    onlineChallenge=null; screen="online"; vm.pauseForNavigation()
                                 }
                                 LandingOption(stringResource(R.string.over_the_board)) { openNewGame(GameMode.LOCAL_TWO_PLAYER) }
                                 LandingOption(stringResource(R.string.record_physical_game)) { openNewGame(GameMode.PHYSICAL_BOARD_RECORDING) }
@@ -410,6 +423,16 @@ class MainActivity: ComponentActivity() {
                                 language=remember { LanguageSetting.chosen(this@MainActivity) },
                                 onLanguage={ LanguageSetting.set(this@MainActivity,it) },
                                 account=accountUi,onAccount={screen="account"},onPlayers={screen="players"})
+                            }
+                            "online" -> {
+                                BackHandler { screen="home" }
+                                OnlineScreen(sync,accountUi.signedIn,onExit={screen="home"},onSignIn={screen="account"},
+                                    onOpenGame={ id -> onlineGameId=id; screen="onlinegame" },challengeFirst=onlineChallenge)
+                            }
+                            "onlinegame" -> {
+                                BackHandler { screen="online" }
+                                OnlineGameScreen(sync,onlineGameId,prefs,onExit={screen="online"},
+                                    onPlayAgain={ name -> onlineChallenge=name; screen="online" })
                             }
                             "account" -> {
                               BackHandler { screen="settings" }
