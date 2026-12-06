@@ -22,9 +22,11 @@ class LayoutDeviceTest {
         return null
     }
     private fun node(text: String): AccessibilityNodeInfo {
-        repeat(70) {
+        repeat(70) { i ->
             dismissImmersiveModePrompt()
             find(activeRoot(),text)?.let { return it }
+            // On short screens a tile can sit below the fold (Home scrolls); Compose only reports what is on screen.
+            if(i>=20 && i%5==0) scrollForward()
             SystemClock.sleep(100)
         }
         error("Missing $text")
