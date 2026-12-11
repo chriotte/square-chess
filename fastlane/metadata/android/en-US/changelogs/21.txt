@@ -1,0 +1,1 @@
+Home: the game you are carrying on is no longer repeated under Recent games, and Record a game and the chess clock are smaller buttons in one row.

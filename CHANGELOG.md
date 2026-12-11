@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 — December 2026
+- Home: the game you are carrying on is no longer repeated under Recent games. Record a game and the chess clock are smaller buttons in one row.
+- Play Store app: online games with friends. Add a friend by code, link or username, then play daily games (one move a day, or every 3 or 7 days) or live games, with Little Robot's signals. Finished online games go to the game history. Play a friend on Home asks whether you play on this device or online.
+- Play Store app: Clubs in the app. Players see their club, groups and tasks, and a task opens the chapter, theme or computer game it asks for. Play someone in your group challenges a group mate. Coaches and club admins run groups, join codes, sign-in cards, tasks, players and club settings from the app.
+- Play Store app: Home has four main tiles: Play against computer, Puzzles, Play a friend and Clubs.
+
 ## 1.8.0 — December 2026
 - Players: everyone who plays on a device has their own games, puzzles, ratings, buddy and settings, offline or signed in to their own squarechess.org account. The player's name and buddy are at the top of Home; tap it to switch.
 - Save for later: keep a copy of a game (or of the position at any move) on Home, with a name, without stopping the game you are playing.
