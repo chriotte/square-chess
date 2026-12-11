@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.sp
 @Composable fun PuzzleLanding(
     ui: PuzzleUi, onHome: () -> Unit, onTraining: () -> Unit, onQuick: () -> Unit,
     onReview: () -> Unit, onTheme: (ThemeGroup) -> Unit, onTag: (String) -> Unit = {}, onView: (PuzzleView) -> Unit = {},
-    onGoal: (Int) -> Unit = {}, onDaily: () -> Unit = {}, onShowRating: (Boolean) -> Unit = {}
+    onGoal: (Int) -> Unit = {}, onDaily: () -> Unit = {}, onShowRating: (Boolean) -> Unit = {},
+    /** My puzzles (Play Store app): puzzles friends sent and not opened yet; null hides it. */
+    myPuzzlesWaiting: Int? = null, onMyPuzzles: () -> Unit = {}
 ) {
     val palette=LocalPalette.current
     var themes by rememberSaveable { mutableStateOf(false) }
@@ -64,6 +66,10 @@ import androidx.compose.ui.unit.sp
         LandingOption(stringResource(R.string.repeat_title),(ui.repeatSet?.let { set ->
             stringResource(R.string.repeat_progress,set.round.index,set.round.results.size,set.ids.size) } ?: stringResource(R.string.repeat_help))+" · "+stringResource(R.string.pz_practice_word)) {
             onView(PuzzleView.REPEAT)
+        }
+        myPuzzlesWaiting?.let { n ->
+            LandingOption(stringResource(R.string.mp_title),
+                if(n>0) pluralStringResource(R.plurals.mp_waiting,n,n) else stringResource(R.string.mp_sub),onMyPuzzles)
         }
         LandingOption(stringResource(R.string.puzzle_theme),stringResource(R.string.pz_themes_help)) { themes=!themes }
         if(themes) Column(Modifier.padding(start=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -103,6 +109,7 @@ import androidx.compose.ui.unit.sp
     val nextLabel=when {
         ui.mode==PuzzleMode.QUICK && ui.quick.size>=QUICK_SET_SIZE -> R.string.puzzle_results
         ui.mode==PuzzleMode.COURSE && ui.queue.isEmpty() -> R.string.course_finish
+        ui.mode==PuzzleMode.CUSTOM && ui.queue.isEmpty() -> R.string.puzzle_results
         ui.mode==PuzzleMode.REPEAT && ui.repeatSet?.current==null -> R.string.repeat_finish
         else -> R.string.puzzle_next
     }
@@ -135,7 +142,8 @@ import androidx.compose.ui.unit.sp
     }
     val record=ui.progress[session.puzzle.id]
     val canRetry=solved && (ui.solution || note?.let { it.result!=AttemptResult.FIRST_TRY } ?: !session.firstTry)
-    val canSave=solved && record!=null && !record.onList
+    val custom=session.puzzle.custom
+    val canSave=solved && record!=null && !record.onList && custom==null
     val canRemove=solved && record!=null && record.onList && ui.mode==PuzzleMode.REVIEW
     // Room for a note beside or below the board; without it the explanation takes the header's line.
     var noteRoom by remember { mutableStateOf(true) }
@@ -145,18 +153,23 @@ import androidx.compose.ui.unit.sp
                 val hint=if(ui.hintShown) session.expectedMove?.let { hintMove(session.position,it) }?.let { hintText(res,it) } else null
                 val first=when {
                     ui.solution && session.state==PuzzleState.SOLVED -> stringResource(R.string.pz_solution_done)
-                    ui.solution -> stringResource(R.string.pz_solution_line,session.ply-1,session.puzzle.moves.size-1)
+                    ui.solution -> stringResource(R.string.pz_solution_line,session.ply-session.puzzle.start,session.puzzle.moves.size-session.puzzle.start)
                     hint!=null -> stringResource(R.string.hint_line,hint.san,hint.detail)
                     session.state==PuzzleState.SOLVED -> stringResource(R.string.puzzle_solved)
                     ui.feedback==PuzzleFeedback.WRONG -> stringResource(R.string.puzzle_wrong)
                     ui.feedback==PuzzleFeedback.CORRECT && session.state==PuzzleState.OPPONENT_TO_MOVE -> stringResource(R.string.puzzle_correct)
                     ui.feedback==PuzzleFeedback.CORRECT -> stringResource(R.string.puzzle_correct_continue)
+                    ui.themeShown && custom?.hint!=null && session.state==PuzzleState.SOLVING -> stringResource(R.string.mp_hint_shown,themeText(custom.hint))
+                    custom!=null -> myPuzzleTitle(session.puzzle.fen,session.puzzle.moves.size,custom.goal)
                     else -> stringResource(if(session.solverWhite) R.string.puzzle_white_to_move else R.string.puzzle_black_to_move)
                 }
                 // Themes only after the solve, so they do not give the idea away; a chosen theme is known.
                 val second=when {
                     // Without room for the note, the explanation of a wrong move takes the second line.
                     refuteLine!=null && !noteRoom && hint==null -> refuteLine
+                    session.state==PuzzleState.SOLVED && custom!=null -> listOfNotNull(custom.author?.let { stringResource(R.string.mp_by,it) },
+                        stringResource(R.string.mp_not_rated)).joinToString(" · ")
+                    custom!=null -> customLine(ui,session)
                     session.state==PuzzleState.SOLVED -> (listOfNotNull(ratedLine,listLine,if(ui.showRating) res.getString(R.string.rating_puzzle_this,session.puzzle.rating).trimEnd('.','。') else null)+
                         session.puzzle.group.map { res.getString(groupName(it)) }).joinToString(" · ")
                     ui.retry==session.puzzle.id -> stringResource(R.string.pz_retry_line)
@@ -332,4 +345,13 @@ private val NOTE_MIN=100.dp
     PuzzleNote.REVIEW_DONE -> R.string.note_review_done
     PuzzleNote.NO_PUZZLE -> R.string.note_no_puzzle
     PuzzleNote.PACK_MISSING -> R.string.note_pack_missing
+}
+
+/** "Puzzles 1 · 2 of 5 · By ann", or "Puzzle · By ann": where a puzzle players made sits in its set. */
+@Composable private fun customLine(ui: PuzzleUi, session: PuzzleSession): String {
+    val run=ui.custom
+    val by=run?.author?.let { " · "+stringResource(R.string.mp_by,it) } ?: ""
+    if(run==null || !run.isSet) return stringResource(R.string.mp_puzzle_word)+by
+    val at=run.puzzles.indexOfFirst { CUSTOM_PUZZLE_PREFIX+it.code==session.puzzle.id }+1
+    return puzzleSetName(run.name,run.number)+" · "+stringResource(R.string.mp_progress,at,run.puzzles.size)+by
 }

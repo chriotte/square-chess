@@ -506,3 +506,30 @@ private fun percent(x: Double): String = "${(x*100).roundToInt()}%"
     }
 }
 
+
+/** After a puzzle or set players made: solved and first-try counts, stars for a finished set, and where next. */
+@Composable fun CustomSummary(ui: PuzzleUi, onAgain: (CustomRun) -> Unit, onMyPuzzles: (() -> Unit)?, onBack: () -> Unit) {
+    val palette=LocalPalette.current
+    val done=ui.customDone ?: return
+    val run=done.run
+    val status=chapterStatus(Chapter(run.code,"custom",1,run.puzzles.map { CUSTOM_PUZZLE_PREFIX+it.code }),ui.progress)
+    val roundClean=done.round.count { it==AttemptResult.FIRST_TRY }
+    TrainingPage(stringResource(R.string.mp_title),onBack,backTo=stringResource(R.string.puzzles)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text(if(run.isSet) puzzleSetName(run.name,run.number) else run.puzzles.firstOrNull()?.let { myPuzzleTitle(it) } ?: "",color=palette.muted)
+            Text(stringResource(when { !status.done -> R.string.mp_title; run.isSet -> R.string.mp_set_done; else -> R.string.puzzle_solved }),fontFamily=FontFamily.Serif,fontSize=24.sp,
+                modifier=Modifier.semantics { heading(); liveRegion=LiveRegionMode.Polite })
+            if(status.done) Stars(status.stars)
+            Text(stringResource(R.string.course_solved,status.solved,status.total))
+            Text(stringResource(R.string.course_done_text,status.clean,status.total))
+            if(done.round.isNotEmpty()) Text(stringResource(R.string.course_round_clean,roundClean,done.round.size),fontSize=13.sp,color=palette.muted)
+            run.author?.let { Text(stringResource(R.string.mp_by,it),fontSize=13.sp,color=palette.muted) }
+            Text(stringResource(R.string.mp_not_rated),fontSize=13.sp,color=palette.muted)
+            Button(onClick={ onAgain(run) },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
+                Text(stringResource(if(status.done) R.string.course_retry else R.string.course_keep_going))
+            }
+            onMyPuzzles?.let { OutlinedButton(onClick=it,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(stringResource(R.string.mp_title)) } }
+            OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(stringResource(R.string.puzzles)) }
+        }
+    }
+}

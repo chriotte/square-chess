@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puzzles players make (My puzzles): the Play Store app and the website. -->
+<resources>
+    <string name="mp_title">Mis problemas</string>
+    <string name="mp_sub">Crea problemas y compártelos</string>
+    <string name="mp_make">Crear un problema</string>
+    <string name="mp_make_help">Juega la solución en el tablero: tus jugadas y las respuestas. Termina con una jugada del bando que juega.</string>
+    <string name="mp_goal">Objetivo</string>
+    <string name="mp_goal_mate">Jaque mate</string>
+    <string name="mp_goal_win">Ganar material</string>
+    <string name="mp_goal_best">Encontrar la mejor jugada</string>
+    <string name="mp_title_white">Juegan las blancas</string>
+    <string name="mp_title_black">Juegan las negras</string>
+    <string name="mp_hint_label">Pista</string>
+    <string name="mp_hint_none">Sin pista</string>
+    <string name="mp_hint_shown">Pista: %1$s</string>
+    <string name="mp_solution">Solución</string>
+    <string name="mp_solution_empty">Juega la primera jugada en el tablero.</string>
+    <string name="mp_undo">Deshacer una jugada</string>
+    <string name="mp_edit_position">Cambiar la posición</string>
+    <string name="mp_save">Guardar problema</string>
+    <string name="mp_saved">Guardado en tu cuenta.</string>
+    <string name="mp_need_end">Termina con una jugada del bando que juega.</string>
+    <string name="mp_mate_needed">Para «Jaque mate», la solución debe acabar en mate.</string>
+    <string name="mp_sign_in">Inicia sesión para guardar problemas en tu cuenta y compartirlos.</string>
+    <string name="mp_share">Compartir</string>
+    <string name="mp_copy_link">Copiar enlace</string>
+    <string name="mp_link_copied">Enlace copiado</string>
+    <string name="mp_send">Enviar a un amigo</string>
+    <string name="mp_sent">Enviado a %1$s</string>
+    <string name="mp_no_friends">Añade amigos para enviarles problemas.</string>
+    <string name="mp_delete">Eliminar</string>
+    <string name="mp_delete_confirm">¿Eliminar este problema? Los enlaces dejarán de funcionar.</string>
+    <string name="mp_delete_set_confirm">¿Eliminar esta colección? Sus problemas se quedan.</string>
+    <string name="mp_edit">Editar</string>
+    <string name="mp_solve">Resolver</string>
+    <string name="mp_sets">Colecciones</string>
+    <string name="mp_new_set">Nueva colección</string>
+    <string name="mp_set_name">Nombre</string>
+    <string name="mp_set_add">Añadir a una colección</string>
+    <string name="mp_set_none">En ninguna colección</string>
+    <string name="mp_set_full">Esta colección está llena.</string>
+    <string name="mp_from_friends">De tus amigos</string>
+    <string name="mp_from">De %1$s</string>
+    <string name="mp_by">Por %1$s</string>
+    <string name="mp_open_code">Abrir un código de problema</string>
+    <string name="mp_code_label">Código o enlace</string>
+    <string name="mp_open">Abrir</string>
+    <string name="mp_no_puzzle">No hay ningún problema con ese código.</string>
+    <string name="mp_set_done">Colección terminada</string>
+    <string name="mp_progress">%1$d de %2$d</string>
+    <string name="mp_empty">Aún no has creado ningún problema.</string>
+    <string name="mp_offline">No se puede conectar con squarechess.org. Inténtalo de nuevo cuando tengas conexión.</string>
+    <string name="mp_not_rated">Los problemas creados por jugadores no cambian tu puntuación.</string>
+    <string name="mp_set_play">Jugar la colección</string>
+    <string name="mp_inbox_empty">Aquí aparecen los problemas que te envían tus amigos.</string>
+    <string name="mp_remove">Quitar</string>
+    <string name="mp_your_move">Tu jugada</string>
+    <string name="mp_reply">Respuesta</string>
+    <string name="mp_task_kind">Una colección de problemas que has creado</string>
+    <string name="mp_shared_note">Cualquiera con el enlace puede resolverlo. Tu nombre de usuario aparece como autor.</string>
+    <string name="mp_puzzle_word">Problema</string>
+    <plurals name="mp_title_mate">
+        <item quantity="one">Mate en %d</item>
+        <item quantity="other">Mate en %d</item>
+    </plurals>
+    <plurals name="mp_count">
+        <item quantity="one">%d problema</item>
+        <item quantity="other">%d problemas</item>
+    </plurals>
+    <plurals name="mp_waiting">
+        <item quantity="one">%d problema nuevo de tus amigos</item>
+        <item quantity="other">%d problemas nuevos de tus amigos</item>
+    </plurals>
+</resources>

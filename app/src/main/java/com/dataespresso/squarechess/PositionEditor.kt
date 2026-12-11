@@ -124,7 +124,9 @@ private val PALETTE_BLACK = listOf(Piece.BLACK_KING, Piece.BLACK_QUEEN, Piece.BL
  * then play it against the computer or with a friend. Tapping a square that already holds the
  * chosen piece empties it, so a slip is undone with a second tap.
  */
-@Composable fun PositionEditorScreen(initialFen: String, prefs: AppSettings, onBack: () -> Unit, onPlay: (String, GameMode) -> Unit) {
+@Composable fun PositionEditorScreen(initialFen: String, prefs: AppSettings, onBack: () -> Unit, onPlay: (String, GameMode) -> Unit,
+                                     /** Make a puzzle from the position (My puzzles, Play Store app); null hides the button. */
+                                     onMakePuzzle: ((String) -> Unit)? = null) {
     val palette = LocalPalette.current
     // Kept as FEN, so the board survives rotation and the app being closed in the background.
     var fen by rememberSaveable { mutableStateOf(initialFen) }
@@ -160,6 +162,11 @@ private val PALETTE_BLACK = listOf(Piece.BLACK_KING, Piece.BLACK_QUEEN, Piece.BL
                 }
                 OutlinedButton(onClick = { onPlay(current.toFen(), GameMode.LOCAL_TWO_PLAYER) }, enabled = problem == null, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.over_the_board))
+                }
+                onMakePuzzle?.let { make ->
+                    OutlinedButton(onClick = { make(current.toFen()) }, enabled = problem == null, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.mp_make))
+                    }
                 }
             }
         }

@@ -5,7 +5,8 @@ import com.github.bhlangonijr.chesslib.Side
 /**
  * A puzzle from the bundled Lichess pack (see docs/puzzles). [fen] is the position before the
  * opponent's setup move; [moves] (UCI) start with that setup move, then alternate between the
- * solver and the opponent, and end with the solver's last move.
+ * solver and the opponent, and end with the solver's last move. A puzzle a player made ([custom])
+ * has no setup move: its position has the solver to move.
  */
 data class Puzzle(
     val id: String,
@@ -13,10 +14,28 @@ data class Puzzle(
     val moves: List<String>,
     val rating: Int,
     val popularity: Int,
-    val themes: Set<String>
+    val themes: Set<String>,
+    /** Set for a puzzle a player made (My puzzles): no setup move, no rating. */
+    val custom: CustomPuzzleInfo? = null,
 ) {
     val group: Set<ThemeGroup> = themeGroups(themes)
+    /** How many of [moves] are on the board when solving starts: the pack's setup move, or none. */
+    val start: Int get() = if(custom!=null) 0 else 1
 }
+
+/**
+ * What a puzzle a player made carries besides the line (squarechess.org api/puzzles.php): its share
+ * [code], the [goal] ("mate", "win" or "best"), a theme as the [hint], and the maker's name.
+ */
+data class CustomPuzzleInfo(val code: String, val goal: String, val hint: String?, val author: String?)
+
+const val CUSTOM_PUZZLE_PREFIX="u-"
+/** A puzzle a player made, as the solver uses it. Its progress record id is "u-" + code. */
+fun customPuzzle(code: String, fen: String, moves: List<String>, goal: String, hint: String?, author: String?): Puzzle =
+    Puzzle(CUSTOM_PUZZLE_PREFIX+code,fen,moves,0,0,setOfNotNull(hint),CustomPuzzleInfo(code,goal,hint,author))
+fun isCustomPuzzleId(id: String): Boolean = id.startsWith(CUSTOM_PUZZLE_PREFIX)
+/** The solver's moves in a puzzle a player made, for "Mate in 2". */
+val Puzzle.solverMoves: Int get() = (moves.size+1)/2
 
 /** Parses one pack line: "id fen moves rating popularity themes", tab separated. Null when unreadable. */
 fun parsePuzzleLine(line: String): Puzzle? {
@@ -66,11 +85,11 @@ data class PuzzleSession(
     val position: ChessPosition by lazy { ChessPosition(puzzle.fen,puzzle.moves.take(ply)+listOfNotNull(finalMove)) }
     val state: PuzzleState get() = when {
         finalMove!=null || ply>=puzzle.moves.size -> PuzzleState.SOLVED
-        ply%2==0 -> PuzzleState.OPPONENT_TO_MOVE
-        else -> PuzzleState.SOLVING
+        (ply-puzzle.start)%2==0 -> PuzzleState.SOLVING
+        else -> PuzzleState.OPPONENT_TO_MOVE
     }
-    /** The solver's colour: the side to move after the setup move. */
-    val solverWhite: Boolean get() = puzzle.fen.split(' ')[1]=="b"
+    /** The solver's colour: the side to move after the setup move (a player's puzzle: the side to move). */
+    val solverWhite: Boolean get() = (puzzle.fen.split(' ')[1]=="w")==(puzzle.start%2==0)
     /** The move the solver should find now, or null when it is not the solver's turn. */
     val expectedMove: String? get() = if(state==PuzzleState.SOLVING) puzzle.moves[ply] else null
     /** The opponent's scripted reply waiting to be played, or null. */
@@ -110,12 +129,12 @@ data class PuzzleSession(
         fun start(puzzle: Puzzle): PuzzleSession? = runCatching {
             val position=ChessPosition(puzzle.fen,puzzle.moves)
             check(position.moves.size==puzzle.moves.size)
-            PuzzleSession(puzzle,1)
+            PuzzleSession(puzzle,puzzle.start)
         }.getOrNull()
 
         /** Rebuilds a session saved as its fields, for example after the app was recreated. */
         fun restore(puzzle: Puzzle, ply: Int, mistakes: Int, hintUsed: Boolean): PuzzleSession? =
-            start(puzzle)?.copy(ply=ply.coerceIn(1,puzzle.moves.size),mistakes=mistakes,hintUsed=hintUsed)
+            start(puzzle)?.copy(ply=ply.coerceIn(puzzle.start,puzzle.moves.size),mistakes=mistakes,hintUsed=hintUsed)
     }
 }
 

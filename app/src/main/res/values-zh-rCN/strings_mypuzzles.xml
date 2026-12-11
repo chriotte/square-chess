@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puzzles players make (My puzzles): the Play Store app and the website. -->
+<resources>
+    <string name="mp_title">我的谜题</string>
+    <string name="mp_sub">制作谜题并分享</string>
+    <string name="mp_make">制作谜题</string>
+    <string name="mp_make_help">在棋盘上走出答案：你的着法和对方的应着。最后一步必须是走棋一方的着法。</string>
+    <string name="mp_goal">目标</string>
+    <string name="mp_goal_mate">将杀</string>
+    <string name="mp_goal_win">得子</string>
+    <string name="mp_goal_best">找出最佳着法</string>
+    <string name="mp_title_white">白方走棋</string>
+    <string name="mp_title_black">黑方走棋</string>
+    <string name="mp_hint_label">提示</string>
+    <string name="mp_hint_none">无提示</string>
+    <string name="mp_hint_shown">提示：%1$s</string>
+    <string name="mp_solution">答案</string>
+    <string name="mp_solution_empty">在棋盘上走出第一步。</string>
+    <string name="mp_undo">悔一步</string>
+    <string name="mp_edit_position">修改局面</string>
+    <string name="mp_save">保存谜题</string>
+    <string name="mp_saved">已保存到你的账户。</string>
+    <string name="mp_need_end">最后一步必须是走棋一方的着法。</string>
+    <string name="mp_mate_needed">目标为将杀时，答案必须以将杀结束。</string>
+    <string name="mp_sign_in">登录后可将谜题保存到账户并分享。</string>
+    <string name="mp_share">分享</string>
+    <string name="mp_copy_link">复制链接</string>
+    <string name="mp_link_copied">链接已复制</string>
+    <string name="mp_send">发送给好友</string>
+    <string name="mp_sent">已发送给 %1$s</string>
+    <string name="mp_no_friends">添加好友后即可给他们发送谜题。</string>
+    <string name="mp_delete">删除</string>
+    <string name="mp_delete_confirm">删除这道谜题？指向它的链接将失效。</string>
+    <string name="mp_delete_set_confirm">删除这个题集？其中的谜题会保留。</string>
+    <string name="mp_edit">编辑</string>
+    <string name="mp_solve">解题</string>
+    <string name="mp_sets">题集</string>
+    <string name="mp_new_set">新题集</string>
+    <string name="mp_set_name">名称</string>
+    <string name="mp_set_add">加入题集</string>
+    <string name="mp_set_none">不在题集中</string>
+    <string name="mp_set_full">这个题集已满。</string>
+    <string name="mp_from_friends">来自好友</string>
+    <string name="mp_from">来自 %1$s</string>
+    <string name="mp_by">作者：%1$s</string>
+    <string name="mp_open_code">打开谜题代码</string>
+    <string name="mp_code_label">代码或链接</string>
+    <string name="mp_open">打开</string>
+    <string name="mp_no_puzzle">没有这个代码对应的谜题。</string>
+    <string name="mp_set_done">题集已完成</string>
+    <string name="mp_progress">第 %1$d 题，共 %2$d 题</string>
+    <string name="mp_empty">你还没有制作谜题。</string>
+    <string name="mp_offline">无法连接 squarechess.org。请联网后再试。</string>
+    <string name="mp_not_rated">玩家制作的谜题不会改变你的等级分。</string>
+    <string name="mp_set_play">开始做题集</string>
+    <string name="mp_inbox_empty">好友发给你的谜题会显示在这里。</string>
+    <string name="mp_remove">移除</string>
+    <string name="mp_your_move">你的着法</string>
+    <string name="mp_reply">应着</string>
+    <string name="mp_task_kind">你制作的题集</string>
+    <string name="mp_shared_note">任何拿到链接的人都可以解题。你的用户名会显示为作者。</string>
+    <string name="mp_puzzle_word">谜题</string>
+    <plurals name="mp_title_mate">
+        <item quantity="other">%d步杀</item>
+    </plurals>
+    <plurals name="mp_count">
+        <item quantity="other">%d道谜题</item>
+    </plurals>
+    <plurals name="mp_waiting">
+        <item quantity="other">好友发来%d道新谜题</item>
+    </plurals>
+</resources>

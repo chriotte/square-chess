@@ -18,7 +18,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.random.Random
 
-enum class PuzzleMode { TRAINING, QUICK, REVIEW, THEME, COURSE, REPEAT, DAILY;
+enum class PuzzleMode { TRAINING, QUICK, REVIEW, THEME, COURSE, REPEAT, DAILY,
+    /** A puzzle or set players made (My puzzles, a shared link, a friend's puzzle, a club task): never rated. */
+    CUSTOM;
     /** Only Rated puzzles (Continue training and its five-puzzle set) change the rating; everything else is practice. */
     val rated: Boolean get() = this==TRAINING || this==QUICK
 }
@@ -38,6 +40,8 @@ data class PracticeNote(val puzzleId: String, val result: AttemptResult, val ret
 
 /** A finished pass through a chapter: the chapter and how each puzzle of this pass went. */
 data class ChapterDone(val chapterId: String, val round: List<AttemptResult>)
+/** A finished pass through a puzzle or set players made. */
+data class CustomDone(val run: CustomRun, val round: List<AttemptResult>)
 
 /**
  * Why a wrong move fails. [reply] is the engine's best answer to [wrong] (null while it thinks or
@@ -90,6 +94,11 @@ data class PuzzleUi(
     val queue: List<String> = emptyList(),
     val round: List<AttemptResult> = emptyList(),
     val chapterDone: ChapterDone? = null,
+    /** The puzzle or set players made being played, and its summary when the pass ended. */
+    val custom: CustomRun? = null,
+    val customDone: CustomDone? = null,
+    /** A maker's hint (a theme) is showing; the next Hint shows the move. */
+    val themeShown: Boolean = false,
     /** The repeat cycle that just ended, for the notice on the repeat page. */
     val cycleDone: RepeatCycle? = null,
     val refute: Refutation? = null,
@@ -125,6 +134,7 @@ data class PuzzleUi(
     val currentChapter: Chapter? get() = chapter?.let { id -> course.firstOrNull { it.id==id } }
     /** The page under the puzzle: the summary of a chapter or a page of its own. */
     val summaryShown: Boolean get() = session==null && chapterDone!=null
+    val customSummaryShown: Boolean get() = session==null && customDone!=null
 }
 
 /** The notation draft's key: a typed move belongs to one puzzle position. */
@@ -260,9 +270,22 @@ class PuzzleViewModel internal constructor(
         nextLocked()
     } }
 
+    /** Plays a puzzle or set players made: a set starts with the puzzles not solved yet (all of them once every one is). */
+    fun startCustom(run: CustomRun) = viewModelScope.launch { lock.withLock {
+        val list=run.puzzles.map { it.toPuzzle() }
+        byId=byId+list.associateBy { it.id }
+        val ids=list.map { it.id }
+        val unsolved=ids.filter { (progress[it]?.solved ?: 0)==0 }
+        state.value=state.value.copy(mode=PuzzleMode.CUSTOM,group=null,tag=null,quick=emptyList(),note=PuzzleNote.NONE,chapterDone=null,cycleDone=null,
+            custom=run,customDone=null,queue=if(run.isSet && unsolved.isNotEmpty()) unsolved else ids,round=emptyList(),view=PuzzleView.HOME)
+        nextLocked()
+    } }
+    /** Leaves the summary of a puzzle or set players made. */
+    fun closeCustom() { update(state.value.copy(customDone=null,custom=null)) }
+
     /** Opens a page of the landing screen (the course, progress by theme or the repeat set). */
     fun openView(view: PuzzleView) {
-        update(state.value.copy(view=view,note=PuzzleNote.NONE,chapterDone=null,cycleDone=null))
+        update(state.value.copy(view=view,note=PuzzleNote.NONE,chapterDone=null,cycleDone=null,customDone=null))
     }
 
     fun setGoal(goal: Int) {
@@ -306,6 +329,13 @@ class PuzzleViewModel internal constructor(
                 update(landing(s).copy(chapterDone=chapter?.let { ChapterDone(it.id,s.round) },view=PuzzleView.COURSE))
                 return
             }
+            state.value=s.copy(queue=queue.drop(1))
+            show(byId.getValue(queue.first()))
+            return
+        }
+        if(mode==PuzzleMode.CUSTOM) {
+            val queue=s.queue.dropWhile { it !in byId }
+            if(queue.isEmpty()) { update(landing(s).copy(customDone=s.custom?.let { CustomDone(it,s.round) },view=PuzzleView.HOME)); return }
             state.value=s.copy(queue=queue.drop(1))
             show(byId.getValue(queue.first()))
             return
@@ -360,7 +390,7 @@ class PuzzleViewModel internal constructor(
     /** The landing screen: no puzzle and no mode, everything else kept. */
     private fun landing(s: PuzzleUi) = s.copy(mode=null,group=null,tag=null,session=null,feedback=PuzzleFeedback.NONE,hintShown=false,
         quick=emptyList(),note=PuzzleNote.NONE,chapter=null,queue=emptyList(),round=emptyList(),refute=null,preview=false,
-        retry=null,solution=false,only=null,anyway=false,shown=emptyList())
+        retry=null,solution=false,only=null,anyway=false,shown=emptyList(),custom=null,themeShown=false)
 
     private fun show(puzzle: Puzzle) {
         val session=PuzzleSession.start(puzzle)
@@ -373,7 +403,7 @@ class PuzzleViewModel internal constructor(
         }
         recent.addLast(puzzle.id); while(recent.size>RECENT_LIMIT) recent.removeFirst()
         shownAt=now()
-        update(state.value.copy(session=session,feedback=PuzzleFeedback.NONE,hintShown=false,note=PuzzleNote.NONE,refute=null,preview=false,solution=false))
+        update(state.value.copy(session=session,feedback=PuzzleFeedback.NONE,hintShown=false,themeShown=false,note=PuzzleNote.NONE,refute=null,preview=false,solution=false))
     }
 
     /**
@@ -454,6 +484,8 @@ class PuzzleViewModel internal constructor(
         val s=state.value
         val session=s.session ?: return
         if(session.state!=PuzzleState.SOLVING) return
+        // A maker's hint (a theme) comes first; the next Hint shows the move.
+        if(session.puzzle.custom?.hint!=null && !s.themeShown && !s.hintShown) { update(s.copy(session=session.withHint(),themeShown=true,preview=false)); return }
         update(s.copy(session=session.withHint(),hintShown=true,preview=false))
     }
     fun hideHint() { update(state.value.copy(hintShown=false)) }
@@ -467,7 +499,7 @@ class PuzzleViewModel internal constructor(
         replyJob?.cancel(); refuteJob?.cancel()
         val s=state.value
         val session=s.session
-        if(session!=null && !s.solution && session.state!=PuzzleState.SOLVED && (session.mistakes>0 || session.hintUsed || session.ply>1))
+        if(session!=null && !s.solution && session.state!=PuzzleState.SOLVED && (session.mistakes>0 || session.hintUsed || session.ply>session.puzzle.start))
             finishLocked(session,AttemptResult.ABANDONED)
         val view=when(s.mode) { PuzzleMode.COURSE -> PuzzleView.COURSE; PuzzleMode.REPEAT -> PuzzleView.REPEAT; PuzzleMode.REVIEW -> PuzzleView.PRACTICE; else -> PuzzleView.HOME }
         update(landing(state.value).copy(view=view,chapterDone=null))
@@ -490,6 +522,8 @@ class PuzzleViewModel internal constructor(
             PuzzleRated(id,level-state.value.level)
         } else PuzzleRated(id,null,practice=s.mode?.rated!=true || retry)
         var record=recordAttempt(old,id,result,session.mistakes,session.hintUsed,now(),retry=retry,ratedChange=rated.change)
+        // Puzzles players make are kept as progress (a club task counts them) but never go on Practise again.
+        if(session.puzzle.custom!=null) record=record.copy(reviewStep=null,nextReviewAt=null,saved=false)
         // The daily goal counts each puzzle once a day (Try again and repeats the same day do not add).
         val day=today().toString()
         if(result!=AttemptResult.ABANDONED && !retry && old?.lastDay!=day) { training.days=addToDay(training.days,today()); record=record.copy(lastDay=day) }
@@ -499,7 +533,7 @@ class PuzzleViewModel internal constructor(
         s=s.copy(rated=rated,practiceNote=PracticeNote(id,result,retry,old?.onList==true,record.onList,record.clearedAt==now(),counted,record.reviewStep,record.nextReviewAt))
         if(retry) { state.value=s; refreshLocked(); return }
         if(s.mode==PuzzleMode.QUICK) s=s.copy(quick=s.quick+QuickResult(id,result,session.hintUsed))
-        if(s.mode==PuzzleMode.COURSE) s=s.copy(round=s.round+result)
+        if(s.mode==PuzzleMode.COURSE || s.mode==PuzzleMode.CUSTOM) s=s.copy(round=s.round+result)
         if(s.mode==PuzzleMode.REPEAT) {
             val set=s.repeatSet
             if(set!=null && set.nextId==id) {
@@ -531,7 +565,7 @@ class PuzzleViewModel internal constructor(
         val dailyRecord=daily?.let { progress[it] }
         val dailyDone=dailyRecord!=null && dailyRecord.solved>0 &&
             Instant.ofEpochMilli(dailyRecord.lastAttemptAt).atZone(ZoneId.systemDefault()).toLocalDate()==day
-        val row={ r: PuzzleProgress -> byId[r.puzzleId]?.let { p -> PuzzleRow(p.id,p.rating,TRAINING_TAGS.firstOrNull { it in p.themes },r) } }
+        val row={ r: PuzzleProgress -> byId[r.puzzleId]?.takeIf { it.custom==null }?.let { p -> PuzzleRow(p.id,p.rating,TRAINING_TAGS.firstOrNull { it in p.themes },r) } }
         val list=practiceList(progress.values,now())
         update(state.value.copy(totals=puzzleTotals(progress.values,now()),progress=progress,stats=themeStats(puzzles,progress),daily=daily,dailyDone=dailyDone,
             practiceReady=list.ready.mapNotNull(row),practiceLater=list.later.mapNotNull(row),
@@ -555,6 +589,7 @@ class PuzzleViewModel internal constructor(
         saved[SAVED_CHAPTER]=value.chapter
         saved[SAVED_QUEUE]=value.queue.joinToString(" ")
         saved[SAVED_ROUND]=value.round.joinToString(" ") { it.name }
+        saved[SAVED_CUSTOM]=value.custom?.let(::customRunJson)
     }
 
     /**
@@ -573,12 +608,14 @@ class PuzzleViewModel internal constructor(
         val tag=saved.get<String>(SAVED_TAG)?.takeIf { it in TRAINING_TAGS }
         val queue=saved.get<String>(SAVED_QUEUE).orEmpty().split(' ').filter(String::isNotBlank)
         val round=saved.get<String>(SAVED_ROUND).orEmpty().split(' ').mapNotNull { runCatching { AttemptResult.valueOf(it) }.getOrNull() }
+        val custom=saved.get<String>(SAVED_CUSTOM)?.let { runCatching { customRunFromJson(it) }.getOrNull() }
+        custom?.let { run -> byId=byId+run.puzzles.map { it.toPuzzle() }.associateBy { it.id } }
         val puzzle=saved.get<String>(SAVED_ID)?.let { byId[it] }
         var session=puzzle?.let { PuzzleSession.restore(it,saved[SAVED_PLY] ?: 1,saved[SAVED_MISTAKES] ?: 0,saved[SAVED_HINT] ?: false) }
         if(session?.state==PuzzleState.OPPONENT_TO_MOVE) session=session.reply()
         shownAt=now()
         update(state.value.copy(mode=mode,group=group,tag=tag,quick=quick,session=session,view=view,
-            chapter=saved.get<String>(SAVED_CHAPTER),queue=queue,round=round,
+            chapter=saved.get<String>(SAVED_CHAPTER),queue=queue,round=round,custom=custom,
             feedback=if(session?.state==PuzzleState.SOLVED) PuzzleFeedback.SOLVED else PuzzleFeedback.NONE))
     }
 
@@ -600,8 +637,19 @@ class PuzzleViewModel internal constructor(
         private const val SAVED_CHAPTER="puzzle.chapter"
         private const val SAVED_QUEUE="puzzle.queue"
         private const val SAVED_ROUND="puzzle.round"
+        private const val SAVED_CUSTOM="puzzle.custom"
         private const val DIFFICULTY_KEY="puzzleDifficulty"
         private const val FIVE_KEY="ratedFiveThenStop"
         private const val SHOW_RATING_KEY="showPuzzleRating"
     }
+}
+
+/** A puzzle or set players made, kept across the app being closed in the background. */
+internal fun customRunJson(run: CustomRun): String = org.json.JSONObject().put("code",run.code).put("isSet",run.isSet).put("name",run.name)
+    .put("number",run.number).put("author",run.author).put("puzzles",org.json.JSONArray(run.puzzles.map { p ->
+        org.json.JSONObject().put("code",p.code).put("fen",p.fen).put("moves",org.json.JSONArray(p.moves)).put("goal",p.goal).put("hint",p.hint).put("author",p.author).put("updated",p.updated)
+    })).toString()
+internal fun customRunFromJson(text: String): CustomRun = org.json.JSONObject(text).let { j ->
+    CustomRun(j.getString("code"),j.optBoolean("isSet"),j.optStringOrNull("name"),j.optInt("number",1),j.optStringOrNull("author"),
+        j.optJSONArray("puzzles")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map(MyPuzzle::fromJson) }.orEmpty())
 }

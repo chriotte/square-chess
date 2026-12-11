@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puzzles players make (My puzzles): the Play Store app and the website. -->
+<resources>
+    <string name="mp_title">Meine Aufgaben</string>
+    <string name="mp_sub">Aufgaben erstellen und teilen</string>
+    <string name="mp_make">Aufgabe erstellen</string>
+    <string name="mp_make_help">Spiele die Lösung auf dem Brett: deine Züge und die Antworten. Ende mit einem Zug der Seite am Zug.</string>
+    <string name="mp_goal">Ziel</string>
+    <string name="mp_goal_mate">Schachmatt</string>
+    <string name="mp_goal_win">Material gewinnen</string>
+    <string name="mp_goal_best">Den besten Zug finden</string>
+    <string name="mp_title_white">Weiß am Zug</string>
+    <string name="mp_title_black">Schwarz am Zug</string>
+    <string name="mp_hint_label">Tipp</string>
+    <string name="mp_hint_none">Kein Tipp</string>
+    <string name="mp_hint_shown">Tipp: %1$s</string>
+    <string name="mp_solution">Lösung</string>
+    <string name="mp_solution_empty">Spiele den ersten Zug auf dem Brett.</string>
+    <string name="mp_undo">Zug zurücknehmen</string>
+    <string name="mp_edit_position">Stellung ändern</string>
+    <string name="mp_save">Aufgabe speichern</string>
+    <string name="mp_saved">In deinem Konto gespeichert.</string>
+    <string name="mp_need_end">Ende mit einem Zug der Seite am Zug.</string>
+    <string name="mp_mate_needed">Für Schachmatt muss die Lösung mit Matt enden.</string>
+    <string name="mp_sign_in">Melde dich an, um Aufgaben in deinem Konto zu speichern und zu teilen.</string>
+    <string name="mp_share">Teilen</string>
+    <string name="mp_copy_link">Link kopieren</string>
+    <string name="mp_link_copied">Link kopiert</string>
+    <string name="mp_send">An Freund senden</string>
+    <string name="mp_sent">An %1$s gesendet</string>
+    <string name="mp_no_friends">Füge Freunde hinzu, um ihnen Aufgaben zu senden.</string>
+    <string name="mp_delete">Löschen</string>
+    <string name="mp_delete_confirm">Diese Aufgabe löschen? Links darauf funktionieren dann nicht mehr.</string>
+    <string name="mp_delete_set_confirm">Diese Sammlung löschen? Die Aufgaben darin bleiben.</string>
+    <string name="mp_edit">Bearbeiten</string>
+    <string name="mp_solve">Lösen</string>
+    <string name="mp_sets">Sammlungen</string>
+    <string name="mp_new_set">Neue Sammlung</string>
+    <string name="mp_set_name">Name</string>
+    <string name="mp_set_add">Zu einer Sammlung</string>
+    <string name="mp_set_none">In keiner Sammlung</string>
+    <string name="mp_set_full">Diese Sammlung ist voll.</string>
+    <string name="mp_from_friends">Von Freunden</string>
+    <string name="mp_from">Von %1$s</string>
+    <string name="mp_by">Von %1$s</string>
+    <string name="mp_open_code">Aufgabencode öffnen</string>
+    <string name="mp_code_label">Code oder Link</string>
+    <string name="mp_open">Öffnen</string>
+    <string name="mp_no_puzzle">Es gibt keine Aufgabe mit diesem Code.</string>
+    <string name="mp_set_done">Sammlung geschafft</string>
+    <string name="mp_progress">%1$d von %2$d</string>
+    <string name="mp_empty">Du hast noch keine Aufgaben erstellt.</string>
+    <string name="mp_offline">squarechess.org ist nicht erreichbar. Versuche es wieder, wenn du online bist.</string>
+    <string name="mp_not_rated">Aufgaben von Spielern ändern deine Wertung nicht.</string>
+    <string name="mp_set_play">Sammlung spielen</string>
+    <string name="mp_inbox_empty">Aufgaben, die dir Freunde senden, erscheinen hier.</string>
+    <string name="mp_remove">Entfernen</string>
+    <string name="mp_your_move">Dein Zug</string>
+    <string name="mp_reply">Antwort</string>
+    <string name="mp_task_kind">Eine selbst erstellte Aufgabensammlung</string>
+    <string name="mp_shared_note">Jeder mit dem Link kann sie lösen. Dein Benutzername wird als Ersteller angezeigt.</string>
+    <string name="mp_puzzle_word">Aufgabe</string>
+    <plurals name="mp_title_mate">
+        <item quantity="one">Matt in %d</item>
+        <item quantity="other">Matt in %d</item>
+    </plurals>
+    <plurals name="mp_count">
+        <item quantity="one">%d Aufgabe</item>
+        <item quantity="other">%d Aufgaben</item>
+    </plurals>
+    <plurals name="mp_waiting">
+        <item quantity="one">%d neue Aufgabe von Freunden</item>
+        <item quantity="other">%d neue Aufgaben von Freunden</item>
+    </plurals>
+</resources>

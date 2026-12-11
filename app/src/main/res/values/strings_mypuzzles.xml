@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puzzles players make (My puzzles): the Play Store app and the website. -->
+<resources>
+    <string name="mp_title">My puzzles</string>
+    <string name="mp_sub">Make puzzles and share them</string>
+    <string name="mp_make">Make a puzzle</string>
+    <string name="mp_make_help">Play the solution on the board: your moves and the replies. End with a move of the side to play.</string>
+    <string name="mp_goal">Goal</string>
+    <string name="mp_goal_mate">Checkmate</string>
+    <string name="mp_goal_win">Win material</string>
+    <string name="mp_goal_best">Find the best move</string>
+    <string name="mp_title_white">White to play</string>
+    <string name="mp_title_black">Black to play</string>
+    <string name="mp_hint_label">Hint</string>
+    <string name="mp_hint_none">No hint</string>
+    <string name="mp_hint_shown">Hint: %1$s</string>
+    <string name="mp_solution">Solution</string>
+    <string name="mp_solution_empty">Play the first move on the board.</string>
+    <string name="mp_undo">Take back a move</string>
+    <string name="mp_edit_position">Change the position</string>
+    <string name="mp_save">Save puzzle</string>
+    <string name="mp_saved">Saved to your account.</string>
+    <string name="mp_need_end">End with a move of the side to play.</string>
+    <string name="mp_mate_needed">Checkmate needs a line that ends in checkmate.</string>
+    <string name="mp_sign_in">Sign in to save puzzles to your account and share them.</string>
+    <string name="mp_share">Share</string>
+    <string name="mp_copy_link">Copy link</string>
+    <string name="mp_link_copied">Link copied</string>
+    <string name="mp_send">Send to a friend</string>
+    <string name="mp_sent">Sent to %1$s</string>
+    <string name="mp_no_friends">Add friends to send them puzzles.</string>
+    <string name="mp_delete">Delete</string>
+    <string name="mp_delete_confirm">Delete this puzzle? Links to it stop working.</string>
+    <string name="mp_delete_set_confirm">Delete this set? The puzzles in it stay.</string>
+    <string name="mp_edit">Edit</string>
+    <string name="mp_solve">Solve</string>
+    <string name="mp_sets">Sets</string>
+    <string name="mp_new_set">New set</string>
+    <string name="mp_set_name">Name</string>
+    <string name="mp_set_add">Add to a set</string>
+    <string name="mp_set_none">Not in a set</string>
+    <string name="mp_set_full">This set is full.</string>
+    <string name="mp_from_friends">From friends</string>
+    <string name="mp_from">From %1$s</string>
+    <string name="mp_by">By %1$s</string>
+    <string name="mp_open_code">Open a puzzle code</string>
+    <string name="mp_code_label">Code or link</string>
+    <string name="mp_open">Open</string>
+    <string name="mp_no_puzzle">There is no puzzle with that code.</string>
+    <string name="mp_set_done">Set finished</string>
+    <string name="mp_progress">%1$d of %2$d</string>
+    <string name="mp_empty">You haven\'t made any puzzles yet.</string>
+    <string name="mp_offline">Can\'t reach squarechess.org. Try again when you\'re online.</string>
+    <string name="mp_not_rated">Puzzles players make don\'t change your rating.</string>
+    <string name="mp_set_play">Play the set</string>
+    <string name="mp_inbox_empty">Puzzles your friends send you show up here.</string>
+    <string name="mp_remove">Remove</string>
+    <string name="mp_your_move">Your move</string>
+    <string name="mp_reply">Reply</string>
+    <string name="mp_task_kind">A puzzle set you made</string>
+    <string name="mp_shared_note">Anyone with the link can solve it. Your username shows as the maker.</string>
+    <string name="mp_puzzle_word">Puzzle</string>
+    <plurals name="mp_title_mate">
+        <item quantity="one">Mate in %d</item>
+        <item quantity="other">Mate in %d</item>
+    </plurals>
+    <plurals name="mp_count">
+        <item quantity="one">%d puzzle</item>
+        <item quantity="other">%d puzzles</item>
+    </plurals>
+    <plurals name="mp_waiting">
+        <item quantity="one">%d new puzzle from friends</item>
+        <item quantity="other">%d new puzzles from friends</item>
+    </plurals>
+</resources>

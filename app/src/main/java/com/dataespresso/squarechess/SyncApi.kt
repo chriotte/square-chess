@@ -140,6 +140,8 @@ sealed interface ClubStart {
     data class Theme(val tag: String) : ClubStart
     data class Computer(val level: Int) : ClubStart
     data object Puzzles : ClubStart
+    /** A puzzle set the coach made (My puzzles), by its code. */
+    data class PuzzleSet(val code: String) : ClubStart
 }
 
 /** The player's club for the Home tile: [name] (a group, or a club), its club, how many, and the page to open. */

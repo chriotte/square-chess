@@ -182,6 +182,15 @@ class MainActivity: ComponentActivity() {
                 if(ONLINE) LaunchedEffect(screen=="home",accountUi.signedIn) {
                     if(screen=="home" && accountUi.signedIn) onlineWaitingCount=onlineWaiting(sync) ?: onlineWaitingCount
                 }
+                // My puzzles (Play Store app): received puzzles not opened yet, and the puzzle being made or changed.
+                var puzzlesWaiting by remember { mutableIntStateOf(0) }
+                if(ONLINE) LaunchedEffect(screen=="puzzles",accountUi.signedIn) {
+                    if(screen=="puzzles" && accountUi.signedIn) runCatching { withContext(Dispatchers.IO) { myPuzzlesApi(sync).inbox().count { !it.seen } } }
+                        .onSuccess { puzzlesWaiting=it }
+                }
+                var makerFen by rememberSaveable { mutableStateOf(START_FEN) }
+                var makerEdit by remember { mutableStateOf<MyPuzzle?>(null) }
+                val playCustom={ run: CustomRun -> puzzles.open(); puzzles.startCustom(run); screen="puzzles" }
                 var dialog by rememberSaveable { mutableStateOf("") }
                 var resultDialog by remember { mutableStateOf<ResultEvent?>(null) }
                 var selectedMode by rememberSaveable { mutableStateOf(GameMode.COMPUTER) }
@@ -286,7 +295,7 @@ class MainActivity: ComponentActivity() {
                 Surface(Modifier.fillMaxSize(),color=palette.background) {
                     // The world is drawn behind Home and the menus, never behind a board. Screens with
                     // text straight on the page get a veil, so the text stays easy to read.
-                    val boardScreen=screen=="game" || screen=="standaloneClock" || screen=="editor" || (screen=="puzzles" && puzzleUi.session!=null)
+                    val boardScreen=screen=="game" || screen=="standaloneClock" || screen=="editor" || screen=="maker" || (screen=="puzzles" && puzzleUi.session!=null)
                     if(world!=World.CLASSIC && !boardScreen)
                         WorldBackground(world,Modifier.fillMaxSize(),veil=if(screen=="home") 0f else 0.82f)
                     // Home/history keep a conventional cutout inset. The game header
@@ -388,8 +397,20 @@ class MainActivity: ComponentActivity() {
                                 // The new-game dialog opens over the editor; Cancel returns to it, Start opens the game.
                                 PositionEditorScreen(editorFen,prefs,onBack={screen="home"},onPlay={ fen,mode ->
                                     editorFen=fen; openNewGame(mode); importedFen=fen; fromEditor=true
-                                })
+                                },onMakePuzzle=if(ONLINE && accountUi.signedIn) { fen -> editorFen=fen; makerFen=fen; makerEdit=null; screen="maker" } else null)
                             }
+                            "mypuzzles" -> if(ONLINE) {
+                                BackHandler { screen="puzzles" }
+                                MyPuzzlesScreen(sync,accountUi.signedIn,onExit={screen="puzzles"},onSignIn={screen="account"},
+                                    onMake={ editorFen=START_FEN; screen="editor" },
+                                    onEdit={ p -> makerFen=p.fen; makerEdit=p; screen="maker" },onSolve=playCustom)
+                            } else LaunchedEffect(Unit) { screen="home" }
+                            "maker" -> if(ONLINE) {
+                                BackHandler { screen="mypuzzles" }
+                                PuzzleMakerScreen(sync,accountUi.signedIn,makerFen,makerEdit,prefs,onBack={screen="mypuzzles"},onSignIn={screen="account"},
+                                    onChangePosition={ fen -> editorFen=fen; screen="editor" },onSolve=playCustom,
+                                    onMakeAnother={ fen -> editorFen=fen; screen="editor" })
+                            } else LaunchedEffect(Unit) { screen="home" }
                             "buddy" -> {
                                 BackHandler { screen="home" }
                                 // Opening the buddy screen shows every sticker, so none is new any more.
@@ -439,6 +460,9 @@ class MainActivity: ComponentActivity() {
                                         is ClubStart.Theme -> { puzzles.startTag(start.tag); screen="puzzles" }
                                         is ClubStart.Computer -> { screen="home"; openNewGame(GameMode.COMPUTER); level=maxOf(level,start.level.coerceIn(1,10)) }
                                         ClubStart.Puzzles -> { puzzles.openView(PuzzleView.HOME); screen="puzzles" }
+                                        is ClubStart.PuzzleSet -> lifecycleScope.launch {
+                                            runCatching { withContext(Dispatchers.IO) { myPuzzlesApi(sync).open(start.code) } }.onSuccess(playCustom)
+                                        }
                                     } },
                                     onChallenge={ name, group -> onlineChallenge=name; onlineChallengeGroup=group; screen="online" })
                             } else LaunchedEffect(Unit) { screen="home" }
@@ -454,11 +478,13 @@ class MainActivity: ComponentActivity() {
                             "puzzles" -> when {
                                 puzzleUi.session!=null -> {
                                     // Back clears a typed move first (the BackHandler above), then leaves the puzzle.
-                                    BackHandler(draft.text.isEmpty()) { puzzles.exit() }
+                                    // A puzzle players made goes back to My puzzles.
+                                    val leave={ val custom=puzzleUi.mode==PuzzleMode.CUSTOM; puzzles.exit(); if(custom && ONLINE && accountUi.signedIn) screen="mypuzzles" }
+                                    BackHandler(draft.text.isEmpty()) { leave() }
                                     PuzzleBoardScreen(puzzleUi,prefs,draft,earned,
                                         onMove={ move -> draft=NotationDraft(); puzzles.move(move) },
                                         onHint={puzzles.showHint()},onHideHint={puzzles.hideHint()},onNext={puzzles.next()},
-                                        onExit={ draft=NotationDraft(); puzzles.exit() },
+                                        onExit={ draft=NotationDraft(); leave() },
                                         onClearDraft={draft=NotationDraft()},onPlayDraft={submitDraft()},
                                         cancelDraft={ if(draft.text.isNotEmpty()) { draft=NotationDraft(); true } else false },
                                         onTogglePreview={puzzles.togglePreview()},
@@ -468,6 +494,12 @@ class MainActivity: ComponentActivity() {
                                 puzzleUi.quickFinished -> {
                                     BackHandler { puzzles.exit() }
                                     QuickSummary(puzzleUi,onAgain={puzzles.startQuick()},onDone={puzzles.exit()})
+                                }
+                                puzzleUi.customSummaryShown -> {
+                                    BackHandler { puzzles.closeCustom() }
+                                    CustomSummary(puzzleUi,onAgain={ puzzles.startCustom(it) },
+                                        onMyPuzzles=if(ONLINE && accountUi.signedIn) { { puzzles.closeCustom(); screen="mypuzzles" } } else null,
+                                        onBack={ puzzles.closeCustom() })
                                 }
                                 puzzleUi.summaryShown -> {
                                     BackHandler { puzzles.openView(PuzzleView.COURSE) }
@@ -502,7 +534,8 @@ class MainActivity: ComponentActivity() {
                                     PuzzleLanding(puzzleUi,onHome={screen="home"},onTraining={puzzles.startTraining()},
                                         onQuick={puzzles.startQuick()},onReview={puzzles.startReview()},onTheme={puzzles.startTheme(it)},
                                         onTag={puzzles.startTag(it)},onView={puzzles.openView(it)},onGoal={puzzles.setGoal(it)},
-                                        onDaily={puzzles.startDaily()},onShowRating={puzzles.setShowRating(it)})
+                                        onDaily={puzzles.startDaily()},onShowRating={puzzles.setShowRating(it)},
+                                        myPuzzlesWaiting=if(ONLINE && accountUi.signedIn) puzzlesWaiting else null,onMyPuzzles={screen="mypuzzles"})
                                 }
                             }
                             "help" -> HelpAboutScreen(s.game?.mode,onExit={screen="home"})

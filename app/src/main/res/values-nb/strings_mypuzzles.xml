@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puzzles players make (My puzzles): the Play Store app and the website. -->
+<resources>
+    <string name="mp_title">Mine oppgaver</string>
+    <string name="mp_sub">Lag oppgaver og del dem</string>
+    <string name="mp_make">Lag en oppgave</string>
+    <string name="mp_make_help">Spill løsningen på brettet: dine trekk og svarene. Avslutt med et trekk av siden som er i trekket.</string>
+    <string name="mp_goal">Mål</string>
+    <string name="mp_goal_mate">Sjakkmatt</string>
+    <string name="mp_goal_win">Vinn materiell</string>
+    <string name="mp_goal_best">Finn det beste trekket</string>
+    <string name="mp_title_white">Hvit i trekket</string>
+    <string name="mp_title_black">Svart i trekket</string>
+    <string name="mp_hint_label">Hint</string>
+    <string name="mp_hint_none">Uten hint</string>
+    <string name="mp_hint_shown">Hint: %1$s</string>
+    <string name="mp_solution">Løsning</string>
+    <string name="mp_solution_empty">Spill det første trekket på brettet.</string>
+    <string name="mp_undo">Ta tilbake et trekk</string>
+    <string name="mp_edit_position">Endre stillingen</string>
+    <string name="mp_save">Lagre oppgaven</string>
+    <string name="mp_saved">Lagret i kontoen din.</string>
+    <string name="mp_need_end">Avslutt med et trekk av siden som er i trekket.</string>
+    <string name="mp_mate_needed">Sjakkmatt krever at løsningen ender med matt.</string>
+    <string name="mp_sign_in">Logg inn for å lagre oppgaver i kontoen din og dele dem.</string>
+    <string name="mp_share">Del</string>
+    <string name="mp_copy_link">Kopier lenken</string>
+    <string name="mp_link_copied">Lenken er kopiert</string>
+    <string name="mp_send">Send til en venn</string>
+    <string name="mp_sent">Sendt til %1$s</string>
+    <string name="mp_no_friends">Legg til venner for å sende dem oppgaver.</string>
+    <string name="mp_delete">Slett</string>
+    <string name="mp_delete_confirm">Slette denne oppgaven? Lenker til den slutter å virke.</string>
+    <string name="mp_delete_set_confirm">Slette denne samlingen? Oppgavene i den blir værende.</string>
+    <string name="mp_edit">Endre</string>
+    <string name="mp_solve">Løs</string>
+    <string name="mp_sets">Samlinger</string>
+    <string name="mp_new_set">Ny samling</string>
+    <string name="mp_set_name">Navn</string>
+    <string name="mp_set_add">Legg i en samling</string>
+    <string name="mp_set_none">Ikke i en samling</string>
+    <string name="mp_set_full">Denne samlingen er full.</string>
+    <string name="mp_from_friends">Fra venner</string>
+    <string name="mp_from">Fra %1$s</string>
+    <string name="mp_by">Laget av %1$s</string>
+    <string name="mp_open_code">Åpne en oppgavekode</string>
+    <string name="mp_code_label">Kode eller lenke</string>
+    <string name="mp_open">Åpne</string>
+    <string name="mp_no_puzzle">Det finnes ingen oppgave med den koden.</string>
+    <string name="mp_set_done">Samlingen er ferdig</string>
+    <string name="mp_progress">%1$d av %2$d</string>
+    <string name="mp_empty">Du har ikke laget noen oppgaver ennå.</string>
+    <string name="mp_offline">Får ikke kontakt med squarechess.org. Prøv igjen når du er på nett.</string>
+    <string name="mp_not_rated">Oppgaver som spillere lager, endrer ikke ratingen din.</string>
+    <string name="mp_set_play">Spill samlingen</string>
+    <string name="mp_inbox_empty">Oppgaver vennene dine sender deg, dukker opp her.</string>
+    <string name="mp_remove">Fjern</string>
+    <string name="mp_your_move">Ditt trekk</string>
+    <string name="mp_reply">Svar</string>
+    <string name="mp_task_kind">En oppgavesamling du har laget</string>
+    <string name="mp_shared_note">Alle med lenken kan løse den. Brukernavnet ditt vises som den som laget den.</string>
+    <string name="mp_puzzle_word">Oppgave</string>
+    <plurals name="mp_title_mate">
+        <item quantity="one">Matt i %d</item>
+        <item quantity="other">Matt i %d</item>
+    </plurals>
+    <plurals name="mp_count">
+        <item quantity="one">%d oppgave</item>
+        <item quantity="other">%d oppgaver</item>
+    </plurals>
+    <plurals name="mp_waiting">
+        <item quantity="one">%d ny oppgave fra venner</item>
+        <item quantity="other">%d nye oppgaver fra venner</item>
+    </plurals>
+</resources>
