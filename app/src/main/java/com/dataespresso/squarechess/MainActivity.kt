@@ -103,6 +103,13 @@ class MainActivity: ComponentActivity() {
     /** Optional sign-in and sync; it does nothing on the network until the player signs in. */
     private val sync by lazy { SyncManager.get(this) }
     private var settings by mutableStateOf(AppSettings())
+    /** A puzzle link (squarechess.org/p/CODE) that opened the app, waiting to be opened. */
+    private var linkedPuzzle by mutableStateOf<String?>(null)
+    private fun readLink(intent: Intent?) {
+        val uri=intent?.data ?: return
+        if(ONLINE) puzzleCodeFromLink(uri.scheme,uri.host,uri.path)?.let { linkedPuzzle=it }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); readLink(intent) }
     private val sounds by lazy { MoveSounds() }
     /** Replayed game facts by game and save time, so each finished game is replayed once per process. */
     private val factsCache=java.util.concurrent.ConcurrentHashMap<Pair<String,Long>,Any>()
@@ -116,6 +123,7 @@ class MainActivity: ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings=settingsStore.load()
+        if(savedInstanceState==null) readLink(intent)
         // The dark window background would flash on e-paper before the first frame.
         if(settings.eink) window.decorView.setBackgroundColor(android.graphics.Color.WHITE)
         enableEdgeToEdge()
@@ -191,6 +199,15 @@ class MainActivity: ComponentActivity() {
                 var makerFen by rememberSaveable { mutableStateOf(START_FEN) }
                 var makerEdit by remember { mutableStateOf<MyPuzzle?>(null) }
                 val playCustom={ run: CustomRun -> puzzles.open(); puzzles.startCustom(run); screen="puzzles" }
+                // A puzzle link: open the puzzle or set (anyone can, signed in or not).
+                if(ONLINE) LaunchedEffect(linkedPuzzle) {
+                    val code=linkedPuzzle ?: return@LaunchedEffect
+                    linkedPuzzle=null
+                    runCatching { withContext(Dispatchers.IO) { myPuzzlesApi(sync).open(code) } }
+                        .onSuccess { if(it.puzzles.isNotEmpty()) playCustom(it) }
+                        .onFailure { e -> android.widget.Toast.makeText(this@MainActivity,
+                            getString(if(e is SyncError.Offline) R.string.mp_offline else R.string.mp_no_puzzle),android.widget.Toast.LENGTH_LONG).show() }
+                }
                 var dialog by rememberSaveable { mutableStateOf("") }
                 var resultDialog by remember { mutableStateOf<ResultEvent?>(null) }
                 var selectedMode by rememberSaveable { mutableStateOf(GameMode.COMPUTER) }

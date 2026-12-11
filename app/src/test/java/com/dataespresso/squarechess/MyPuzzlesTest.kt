@@ -34,7 +34,12 @@ class MyPuzzlesTest {
         assertEquals("ABCD2345", puzzleCodeOf("abcd-2345"))
         assertEquals("ABCD2345", puzzleCodeOf("https://squarechess.org/play/#/puzzles/p/ABCD2345"))
         assertEquals("ABCD-2345", puzzleCodeText("ABCD2345"))
-        assertEquals("https://squarechess.org/play/#/puzzles/p/ABCD2345", puzzleShareLink("ABCD2345"))
+        assertEquals("https://squarechess.org/p/ABCD2345", puzzleShareLink("ABCD2345"))
+        assertEquals("ABCD2345", puzzleCodeOf(puzzleShareLink("ABCD2345")))
+        assertEquals("ABCD2345", puzzleCodeFromLink("https", "squarechess.org", "/p/abcd-2345"))
+        assertNull(puzzleCodeFromLink("http", "squarechess.org", "/p/ABCD2345"))
+        assertNull(puzzleCodeFromLink("https", "example.org", "/p/ABCD2345"))
+        assertNull(puzzleCodeFromLink("https", "squarechess.org", "/play/"))
         assertFalse("mateIn1" in MY_PUZZLE_HINTS); assertTrue("fork" in MY_PUZZLE_HINTS); assertEquals(26, MY_PUZZLE_HINTS.size)
     }
 

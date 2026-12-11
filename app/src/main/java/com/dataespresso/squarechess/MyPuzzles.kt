@@ -70,7 +70,14 @@ fun puzzleCodeOf(text: String): String {
     return s.filter { it.isLetterOrDigit() }.uppercase().take(8)
 }
 fun puzzleCodeText(code: String) = if (code.length == 8) code.take(4) + "-" + code.drop(4) else code
-fun puzzleShareLink(code: String) = "${SignInConfig.server}/play/#/puzzles/p/$code"
+/** The link anyone can open: squarechess.org/p/CODE (the website's browser version, or this app). */
+fun puzzleShareLink(code: String) = "${SignInConfig.server}/p/$code"
+/** The code in a puzzle link that opened the app, or null when [uri] is not one. */
+fun puzzleCodeFromLink(scheme: String?, host: String?, path: String?): String? {
+    if (scheme != "https" || host != "squarechess.org") return null
+    val code = Regex("^/p/([A-Za-z0-9-]{8,9})/?$").find(path.orEmpty())?.groupValues?.get(1) ?: return null
+    return puzzleCodeOf(code).takeIf { it.length == 8 }
+}
 
 class MyPuzzlesApi(private val api: SyncApi, private val token: String?) {
     private fun get(path: String) = api.call("GET", path, token)

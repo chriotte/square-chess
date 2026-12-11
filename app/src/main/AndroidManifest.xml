@@ -8,6 +8,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- A puzzle players made (My puzzles): squarechess.org/p/CODE opens in the app (Android App Links,
+             verified by the website's /.well-known/assetlinks.json). The open source build removes it. -->
+        <activity-alias android:name=".PuzzleLink" android:targetActivity=".MainActivity" android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="squarechess.org" android:pathPrefix="/p/" />
+            </intent-filter>
+        </activity-alias>
         <!-- The website returns here after sign-in (OAuth redirect org.squarechess.app:/oauth). Android
              ignores a path without a host, so the filter is the scheme alone; the state check does the rest. -->
         <activity android:name=".SignInRedirectActivity" android:exported="true" android:noHistory="true"
