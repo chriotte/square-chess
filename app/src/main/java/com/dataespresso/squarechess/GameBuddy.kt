@@ -84,6 +84,7 @@ fun remarkMoment(remark: GameRemark): BuddyMoment = when (remark) {
 @androidx.annotation.StringRes private fun niceLine(buddy: Buddy): Int = when (buddy) {
     Buddy.ROBOT -> R.string.line_robot_nice
     Buddy.MAGNUS -> R.string.line_magnus_nice
+    Buddy.JOSH -> R.string.line_josh_nice
     Buddy.GIRL -> R.string.line_girl_nice
     Buddy.PRINCESS -> R.string.line_princess_nice
     Buddy.MONKEY -> R.string.line_monkey_nice

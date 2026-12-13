@@ -60,6 +60,9 @@ import androidx.compose.ui.unit.sp
 import com.github.bhlangonijr.chesslib.Piece
 import com.github.bhlangonijr.chesslib.Square
 
+/** The name the player gave their buddy (only they see it), or the buddy's own name. */
+@Composable fun buddyShownName(settings: AppSettings): String = settings.buddyName.trim().ifEmpty { stringResource(settings.buddy.label) }
+
 /** The buddy on Home: its hello, and the sticker count or a new sticker. Opens the buddy screen. */
 @Composable fun HomeBuddyCard(settings: AppSettings, earned: Set<Sticker>, onOpen: () -> Unit) {
     val palette = LocalPalette.current
@@ -67,7 +70,7 @@ import com.github.bhlangonijr.chesslib.Square
     val line = stringResource(buddyLine(settings.buddy, BuddyMoment.HOME))
     val detail = unseen?.let { stringResource(R.string.sticker_new, stringResource(it.label)) }
         ?: stringResource(R.string.sticker_count, earned.size, Sticker.entries.size)
-    val name = stringResource(settings.buddy.label)
+    val name = buddyShownName(settings)
     val openLabel = stringResource(R.string.buddy_open)
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette)
@@ -101,7 +104,7 @@ enum class BubbleTail { LEFT, BOTTOM }
                               bubbleColor: Color = LocalPalette.current.card, maxHeight: Dp? = null) {
     val palette = LocalPalette.current
     val line = text ?: stringResource(buddyLine(settings.buddy, moment))
-    val name = stringResource(settings.buddy.label)
+    val name = buddyShownName(settings)
     val outfit = settings.outfit.allowed(settings.wearable(earned))
     val pose = buddyPose(settings.buddy, moment)
     val semantics = Modifier.clearAndSetSemantics { contentDescription = listOfNotNull("$name: $line", extra).joinToString(". ") }
@@ -416,9 +419,9 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
     Column(modifier.clip(RoundedCornerShape(20.dp)).card(palette).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         WorldStage(Modifier.weight(1f).fillMaxWidth()) { inner ->
             BuddyFigure(settings.buddy, outfit, BuddyPose.STAND, inner, mono = palette.eink,
-                description = stringResource(settings.buddy.label), trigger = outfit, tapToReplay = true)
+                description = buddyShownName(settings), trigger = outfit, tapToReplay = true)
         }
-        Text(stringResource(settings.buddy.label), fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
+        Text(buddyShownName(settings), fontSize = 20.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
         if (showIntro) Text(stringResource(settings.buddy.intro), fontSize = 14.sp, textAlign = TextAlign.Center, color = palette.muted)
     }
 }
@@ -496,6 +499,13 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
     ) {
         when (tab) {
             BuddyTab.BUDDY -> {
+                item(span = { full }) {
+                    // A name of the player's own for the buddy: kept with their account, never shown to anyone else.
+                    var name by remember(settings.buddyName) { mutableStateOf(settings.buddyName) }
+                    OutlinedTextField(name, { name = it.take(20); onChange(settings.copy(buddyName = name.trim())) }, singleLine = true,
+                        label = { Text(stringResource(R.string.buddy_name_label)) }, placeholder = { Text(stringResource(settings.buddy.label)) },
+                        supportingText = { Text(stringResource(R.string.buddy_name_help)) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                }
                 items(Buddy.entries.size) { i ->
                     val buddy = Buddy.entries[i]
                     OutfitTile(stringResource(buddy.label), buddy == settings.buddy, false, TileCrop.WHOLE, buddy, outfit) {
@@ -543,19 +553,22 @@ private enum class TileCrop { WHOLE, HAT, FACE, PET }
                     if (tab.slots.size > 1) item(span = { full }) { MenuSection(stringResource(slot.label)) }
                     // Item pictures leave the vehicle out, so the buddy stands and the item is easy to see.
                     val crop = when (slot) { Slot.HEAD -> TileCrop.HAT; Slot.FACE -> TileCrop.FACE; Slot.PET -> TileCrop.PET; else -> TileCrop.WHOLE }
+                    // The buddy's own item there (the Evil Miner's hard hat) counts as chosen until Nothing is picked.
+                    val own = settings.buddy.ownItems[slot]
                     item {
-                        OutfitTile(stringResource(R.string.item_none), outfit[slot] == null, false, crop, settings.buddy, outfit.with(slot, null).copy(ride = false)) {
+                        OutfitTile(stringResource(R.string.item_none), outfit[slot] == null && (own == null || outfit.isBare(slot)), false, crop, settings.buddy, outfit.with(slot, null).copy(ride = false)) {
                             explained = null; onChange(settings.copy(outfit = outfit.with(slot, null)))
                         }
                     }
                     val list = Item.entries.filter { it.slot == slot }
                     items(list.size) { i ->
                         val item = list[i]
-                        val unlocked = item.unlocked(wearable)
+                        // A buddy's own item is always theirs to wear.
+                        val unlocked = item.unlocked(wearable) || item == own
                         val name = stringResource(item.label)
                         val stickerName = item.sticker?.let { res.getString(it.label) }
                         val description = if (unlocked || stickerName == null) name else stringResource(R.string.item_locked_description, name, stickerName)
-                        OutfitTile(name, outfit[slot] == item || explained == item, !unlocked, crop, settings.buddy, outfit.with(slot, item).copy(ride = false), description) {
+                        OutfitTile(name, outfit.worn(settings.buddy, slot) == item || explained == item, !unlocked, crop, settings.buddy, outfit.with(slot, item).copy(ride = false), description) {
                             if (unlocked) { explained = null; onChange(settings.copy(outfit = outfit.with(slot, item))) }
                             else explained = if (explained == item) null else item
                         }

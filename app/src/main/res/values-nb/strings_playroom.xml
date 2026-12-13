@@ -214,4 +214,8 @@
     <string name="item_eye_patch">Øyelapp</string>
     <string name="item_hard_hat">Gruvehjelm</string>
     <string name="item_pickaxe">Hakke</string>
+    <string name="ride_josh">Gokart</string>
+    <string name="item_pet_banana">Lille banan</string>
+    <string name="buddy_name_label">Navnet på kompisen din</string>
+    <string name="buddy_name_help">Bare du ser det. La det stå tomt for å bruke eget navn.</string>
 </resources>

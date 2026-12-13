@@ -229,4 +229,8 @@
     <string name="item_eye_patch">Eye patch</string>
     <string name="item_hard_hat">Miner’s hat</string>
     <string name="item_pickaxe">Pickaxe</string>
+    <string name="ride_josh">Go-kart</string>
+    <string name="item_pet_banana">Little Banana</string>
+    <string name="buddy_name_label">Your buddy’s name</string>
+    <string name="buddy_name_help">Only you see it. Leave it empty for the buddy’s own name.</string>
 </resources>

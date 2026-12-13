@@ -204,11 +204,13 @@ data class PlayroomChoices(
     val buddy: Buddy,
     val outfit: Outfit,
     val unlockAll: Boolean,
-    val seenStickers: Set<Sticker>
+    val seenStickers: Set<Sticker>,
+    /** The name the player gave their buddy (only they see it; player cards never show it). */
+    val name: String = ""
 )
-val AppSettings.playroom: PlayroomChoices get() = PlayroomChoices(world, buddy, outfit, unlockAll, seenStickers)
+val AppSettings.playroom: PlayroomChoices get() = PlayroomChoices(world, buddy, outfit, unlockAll, seenStickers, buddyName)
 fun AppSettings.withPlayroom(p: PlayroomChoices): AppSettings =
-    copy(world = p.world, buddy = p.buddy, outfit = p.outfit, unlockAll = p.unlockAll, seenStickers = p.seenStickers)
+    copy(world = p.world, buddy = p.buddy, outfit = p.outfit, unlockAll = p.unlockAll, seenStickers = p.seenStickers, buddyName = p.name)
 
 /**
  * The `playroom` value, written over the value in [base]. As the format asks, names this version
@@ -224,12 +226,13 @@ fun PlayroomChoices.toSyncData(base: JSONObject? = null): JSONObject {
     val oldBuddy = old?.stringOrNull("buddy")
     value.put("buddy", if (oldBuddy != null && Buddy.entries.none { it.name == oldBuddy }) oldBuddy else buddy.name)
     val oldParts = (old?.opt("outfit") as? String).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
-    val unknownItems = oldParts.filter { p -> !p.startsWith("skin:") && !p.startsWith("hair:") && Item.entries.none { it.name == p } }
+    val unknownItems = oldParts.filter { p -> !p.startsWith("skin:") && !p.startsWith("hair:") && !p.startsWith("bare:") && Item.entries.none { it.name == p } }
     val skinText = skin(outfit) ?: oldParts.firstOrNull { p -> p.startsWith("skin:") && SkinTone.entries.none { "skin:${it.name}" == p } }
     val hairText = hair(outfit) ?: oldParts.firstOrNull { p -> p.startsWith("hair:") && HairColour.entries.none { "hair:${it.name}" == p } }
     value.put("outfit", (outfit.items.values.sortedBy { it.slot.ordinal }.map { it.name } + unknownItems +
-        listOfNotNull(skinText, hairText)).joinToString(","))
+        listOfNotNull(skinText, hairText) + Slot.entries.filter { outfit.isBare(it) }.map { "bare:${it.name}" }).joinToString(","))
     value.put("unlockAll", unlockAll)
+    value.put("name", name)
     val oldStickers = old?.optJSONArray("seenStickers")?.let { list -> (0 until list.length()).map { list.optString(it) } }.orEmpty()
     value.put("seenStickers", JSONArray(seenStickers.sortedBy { it.ordinal }.map { it.name } +
         oldStickers.filter { s -> Sticker.entries.none { it.name == s } }))
@@ -255,6 +258,7 @@ private fun playroomFromValue(value: JSONObject, current: PlayroomChoices): Play
         buddy = Buddy.entries.firstOrNull { it.name == value.stringOrNull("buddy") } ?: current.buddy,
         outfit = outfit ?: current.outfit,
         unlockAll = value.boolOrNull("unlockAll") ?: current.unlockAll,
-        seenStickers = stickers ?: current.seenStickers
+        seenStickers = stickers ?: current.seenStickers,
+        name = value.stringOrNull("name") ?: current.name
     )
 }

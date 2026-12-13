@@ -214,4 +214,8 @@
     <string name="item_eye_patch">Parche en el ojo</string>
     <string name="item_hard_hat">Casco de minero</string>
     <string name="item_pickaxe">Pico</string>
+    <string name="ride_josh">Kart</string>
+    <string name="item_pet_banana">Plátano pequeño</string>
+    <string name="buddy_name_label">El nombre de tu compañero</string>
+    <string name="buddy_name_help">Solo tú lo ves. Déjalo vacío para su propio nombre.</string>
 </resources>

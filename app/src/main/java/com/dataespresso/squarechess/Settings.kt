@@ -68,7 +68,9 @@ data class AppSettings(
     /** Stickers the player has already been told about. */
     val seenStickers: Set<Sticker> = emptySet(),
     /** Every item can be worn without its sticker. Stickers are still earned and counted as usual. */
-    val unlockAll: Boolean = false
+    val unlockAll: Boolean = false,
+    /** A name the player gave their buddy; only they see it. Empty: the buddy's own name. */
+    val buddyName: String = ""
 )
 
 /** The stickers that decide which items can be worn: all of them with Unlock all items on. */
@@ -103,7 +105,8 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
         buddy = Buddy.entries.firstOrNull { it.name == prefs.getString("buddy", null) } ?: Buddy.ROBOT,
         outfit = Outfit.decode(prefs.getString("outfit", null)),
         seenStickers = decodeStickers(prefs.getString("seenStickers", null)),
-        unlockAll = prefs.getBoolean("unlockAll", false)
+        unlockAll = prefs.getBoolean("unlockAll", false),
+        buddyName = prefs.getString("buddyName", null).orEmpty()
     )
     /** When the buddy, clothes or world last changed here, for sync; 0 when not known. */
     val playroomUpdated: Long get() = prefs.getLong(PLAYROOM_UPDATED, 0)
@@ -133,6 +136,7 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
             .putString("outfit", settings.outfit.encode())
             .putString("seenStickers", encodeStickers(settings.seenStickers))
             .putBoolean("unlockAll", settings.unlockAll)
+            .putString("buddyName", settings.buddyName)
             .apply()
     }
     private companion object { const val PLAYROOM_UPDATED = "playroom.updated" }

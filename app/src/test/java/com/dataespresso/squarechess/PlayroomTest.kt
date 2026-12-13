@@ -269,3 +269,40 @@ class GameRemarkTest {
         }
     }
 }
+
+/** Choosing Nothing takes off a buddy's own items (the Evil Miner's hard hat, beard and pickaxe); Josh; the buddy's name. */
+class BuddyChoicesTest {
+    @Test fun nothingTakesOffABuddysOwnItems() {
+        val start = Outfit()
+        assertEquals(Item.HARD_HAT, start.worn(Buddy.MINER, Slot.HEAD))
+        assertEquals(Item.PICKAXE, start.worn(Buddy.MINER, Slot.HAND))
+        val bare = start.with(Slot.HEAD, null).with(Slot.FACE, null).with(Slot.HAND, null)
+        assertNull(bare.worn(Buddy.MINER, Slot.HEAD)); assertNull(bare.worn(Buddy.MINER, Slot.HAND)); assertTrue(bare.isBare(Slot.FACE))
+        assertEquals("bare:HEAD,bare:FACE,bare:HAND", bare.encode())
+        assertEquals(bare, Outfit.decode(bare.encode()))
+        // Choosing an item again ends Nothing there.
+        val hatted = bare.with(Slot.HEAD, Item.BEANIE)
+        assertEquals(Item.BEANIE, hatted.worn(Buddy.MINER, Slot.HEAD)); assertFalse(hatted.isBare(Slot.HEAD))
+        // The princess's crown comes off the same way; other buddies have no own items.
+        assertNull(Outfit().with(Slot.HEAD, null).worn(Buddy.PRINCESS, Slot.HEAD))
+        assertNull(Outfit().worn(Buddy.JOSH, Slot.HEAD))
+    }
+
+    @Test fun joshAndTheBananaPet() {
+        assertTrue(Buddy.JOSH.human); assertTrue(Buddy.JOSH.hasHair); assertFalse(Buddy.MINER.hasHair)
+        assertEquals(Slot.PET, Item.PET_BANANA.slot)
+        assertEquals(Outfit(mapOf(Slot.PET to Item.PET_BANANA)), Outfit.decode("PET_BANANA"))
+    }
+
+    @Test fun theNameAndNothingSync() {
+        val choices = PlayroomChoices(World.FOREST, Buddy.JOSH, Outfit().with(Slot.HEAD, null), false, emptySet(), name = "Captain Kale")
+        val value = choices.toSyncData().getJSONObject("value")
+        assertEquals("Captain Kale", value.getString("name")); assertEquals("JOSH", value.getString("buddy"))
+        assertEquals("bare:HEAD", value.getString("outfit"))
+        val back = playroomFromSync(choices.toSyncData(), PlayroomChoices(World.CLASSIC, Buddy.ROBOT, Outfit(), false, emptySet()))!!
+        assertEquals(choices, back)
+        // Saving again after Nothing became an item does not keep the old bare:HEAD.
+        val again = choices.copy(outfit = choices.outfit.with(Slot.HEAD, Item.CROWN)).toSyncData(choices.toSyncData()).getJSONObject("value")
+        assertEquals("CROWN", again.getString("outfit"))
+    }
+}

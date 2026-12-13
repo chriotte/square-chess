@@ -16,10 +16,11 @@ enum class World(@StringRes val label: Int, val light: Color, val dark: Color) {
     SPACE(R.string.world_space, Color(0xFFE6E3F2), Color(0xFF5B5A9A))
 }
 
-/** Square Home's five characters plus three from the Pancakeverse stories. */
+/** Square Home's five characters plus four from the Pancakeverse stories (Josh is Magnus's best friend). */
 enum class Buddy(@StringRes val label: Int, @StringRes val intro: Int) {
     ROBOT(R.string.buddy_robot, R.string.buddy_robot_intro),
     MAGNUS(R.string.buddy_magnus, R.string.buddy_magnus_intro),
+    JOSH(R.string.buddy_josh, R.string.buddy_josh_intro),
     GIRL(R.string.buddy_girl, R.string.buddy_girl_intro),
     PRINCESS(R.string.buddy_princess, R.string.buddy_princess_intro),
     MONKEY(R.string.buddy_monkey, R.string.buddy_monkey_intro),
@@ -29,7 +30,15 @@ enum class Buddy(@StringRes val label: Int, @StringRes val intro: Int) {
 }
 
 /** The buddies that are people, and so can have their skin and hair colour chosen. */
-val Buddy.human: Boolean get() = this == Buddy.MAGNUS || this == Buddy.GIRL || this == Buddy.PRINCESS || this == Buddy.MINER
+val Buddy.human: Boolean get() = this == Buddy.MAGNUS || this == Buddy.JOSH || this == Buddy.GIRL || this == Buddy.PRINCESS || this == Buddy.MINER
+/** The buddies whose hair shows, so its colour can be chosen (the Evil Miner's is under his hard hat). */
+val Buddy.hasHair: Boolean get() = this == Buddy.MAGNUS || this == Buddy.JOSH || this == Buddy.GIRL || this == Buddy.PRINCESS
+/** A buddy's own items, worn until Nothing is chosen in that slot: the Evil Miner's hard hat, beard and pickaxe, the princess's crown. */
+val Buddy.ownItems: Map<Slot, Item> get() = when (this) {
+    Buddy.MINER -> mapOf(Slot.HEAD to Item.HARD_HAT, Slot.FACE to Item.BEARD, Slot.HAND to Item.PICKAXE)
+    Buddy.PRINCESS -> mapOf(Slot.HEAD to Item.CROWN)
+    else -> emptyMap()
+}
 
 /** Skin tones, light to dark, as in the emoji skin-tone range. On Little Robot, [metal] is the same choice. */
 enum class SkinTone(@StringRes val label: Int, val color: Color, val metal: Color) {
@@ -42,7 +51,7 @@ enum class SkinTone(@StringRes val label: Int, val color: Color, val metal: Colo
 
 /** Each buddy's own vehicle, from the stories where there is one. */
 @get:StringRes val Buddy.ride: Int get() = when (this) {
-    Buddy.ROBOT -> R.string.ride_robot; Buddy.MAGNUS -> R.string.ride_magnus; Buddy.GIRL -> R.string.ride_girl
+    Buddy.ROBOT -> R.string.ride_robot; Buddy.MAGNUS -> R.string.ride_magnus; Buddy.JOSH -> R.string.ride_josh; Buddy.GIRL -> R.string.ride_girl
     Buddy.PRINCESS -> R.string.ride_princess; Buddy.MONKEY -> R.string.ride_monkey; Buddy.SLOTH -> R.string.ride_sloth
     Buddy.BOB -> R.string.ride_bob; Buddy.MINER -> R.string.ride_miner
 }
@@ -138,6 +147,7 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
     LANTERN(Slot.HAND, R.string.item_lantern, Sticker.GOOD_COMPANY),
     PICKAXE(Slot.HAND, R.string.item_pickaxe, Sticker.CLIMBER),
     PET_PANCAKE(Slot.PET, R.string.item_pet_pancake, Sticker.FIRST_GAME),
+    PET_BANANA(Slot.PET, R.string.item_pet_banana, Sticker.REMATCH),
     PET_MINING_ROBOT(Slot.PET, R.string.item_pet_mining_robot, Sticker.FIRST_GAME),
     PET_PAWN(Slot.PET, R.string.item_pet_pawn, Sticker.FIRST_GAME),
     PET_KNIGHT(Slot.PET, R.string.item_pet_knight, Sticker.PUZZLES_200),
@@ -166,17 +176,24 @@ enum class PetColour(@StringRes val label: Int, val color: Color) {
  * What the buddy wears (at most one item per slot), a skin tone (Little Robot's metal, lighter or
  * darker) and hair colour, and the colour of a piece pet. Null colours mean the buddy's own, as
  * drawn. [ride] puts the buddy in its own vehicle; [cape] false takes off Magnus's own cape.
+ * [bare]: slots where Nothing was chosen, so a buddy's own item there ([ownItems]) comes off too.
  */
 data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = null, val hair: HairColour? = null,
-                  val pet: PetColour? = null, val ride: Boolean = false, val cape: Boolean = true) {
+                  val pet: PetColour? = null, val ride: Boolean = false, val cape: Boolean = true, val bare: Set<Slot> = emptySet()) {
     operator fun get(slot: Slot): Item? = items[slot]
-    fun with(slot: Slot, item: Item?): Outfit = copy(items = if(item==null) items-slot else items+(slot to item))
+    /** [item] in [slot]; null (Nothing) leaves the slot bare. */
+    fun with(slot: Slot, item: Item?): Outfit =
+        if(item==null) copy(items = items-slot, bare = bare+slot) else copy(items = items+(slot to item), bare = bare-slot)
+    /** Nothing was chosen in [slot]. */
+    fun isBare(slot: Slot): Boolean = items[slot]==null && slot in bare
+    /** What [buddy] has on in [slot]: the chosen item, else their own one unless Nothing was chosen. */
+    fun worn(buddy: Buddy, slot: Slot): Item? = items[slot] ?: if(isBare(slot)) null else buddy.ownItems[slot]
     /** Only the items that are still unlocked, for example after saved games were deleted. Colours are never locked. */
     fun allowed(earned: Set<Sticker>): Outfit = copy(items = items.filterValues { it.unlocked(earned) })
     /** Item names, then "skin:TONE", "hair:COLOUR", "pet:COLOUR", "ride" and "nocape"; older versions skip the names they do not know. */
     fun encode(): String = (items.values.sortedBy { it.slot.ordinal }.map { it.name } +
         listOfNotNull(skin?.let { "skin:${it.name}" }, hair?.let { "hair:${it.name}" }, pet?.let { "pet:${it.name}" },
-            "ride".takeIf { ride }, "nocape".takeIf { !cape })).joinToString(",")
+            "ride".takeIf { ride }, "nocape".takeIf { !cape }) + Slot.entries.filter { isBare(it) }.map { "bare:${it.name}" }).joinToString(",")
     companion object {
         fun decode(text: String?): Outfit {
             val parts = text.orEmpty().split(',').map { it.trim() }
@@ -185,7 +202,8 @@ data class Outfit(val items: Map<Slot,Item> = emptyMap(), val skin: SkinTone? = 
                 parts.firstNotNullOfOrNull { p -> SkinTone.entries.firstOrNull { "skin:${it.name}"==p } },
                 parts.firstNotNullOfOrNull { p -> HairColour.entries.firstOrNull { "hair:${it.name}"==p } },
                 parts.firstNotNullOfOrNull { p -> PetColour.entries.firstOrNull { "pet:${it.name}"==p } },
-                ride = "ride" in parts, cape = "nocape" !in parts)
+                ride = "ride" in parts, cape = "nocape" !in parts,
+                bare = Slot.entries.filter { "bare:${it.name}" in parts }.toSet())
         }
     }
 }
@@ -203,7 +221,7 @@ fun randomOutfit(current: Outfit, earned: Set<Sticker>, random: kotlin.random.Ra
             // Now and then a slot stays empty, so not every look is a full costume.
             if (choices.isEmpty() || random.nextInt(4) == 0) null else slot to choices.random(random)
         }.toMap()
-        next = current.copy(items = items, pet = if (items[Slot.PET]?.piecePet == true) PetColour.entries.random(random) else current.pet)
+        next = current.copy(items = items, bare = current.bare - items.keys, pet = if (items[Slot.PET]?.piecePet == true) PetColour.entries.random(random) else current.pet)
         if (next.items != current.items) return next
     }
     return next
@@ -253,6 +271,12 @@ enum class BuddyMoment { HOME, RIGHT, WRONG, WIN, GOOD_GAME, HINT, THINK }
         BuddyMoment.WRONG -> R.string.line_sloth_wrong; BuddyMoment.WIN -> R.string.line_sloth_win
         BuddyMoment.GOOD_GAME -> R.string.line_sloth_gg; BuddyMoment.HINT -> R.string.line_sloth_hint
         BuddyMoment.THINK -> R.string.line_sloth_think
+    }
+    Buddy.JOSH -> when(moment) {
+        BuddyMoment.HOME -> R.string.line_josh_home; BuddyMoment.RIGHT -> R.string.line_josh_right
+        BuddyMoment.WRONG -> R.string.line_josh_wrong; BuddyMoment.WIN -> R.string.line_josh_win
+        BuddyMoment.GOOD_GAME -> R.string.line_josh_gg; BuddyMoment.HINT -> R.string.line_josh_hint
+        BuddyMoment.THINK -> R.string.line_josh_think
     }
     Buddy.MINER -> when(moment) {
         BuddyMoment.HOME -> R.string.line_miner_home; BuddyMoment.RIGHT -> R.string.line_miner_right

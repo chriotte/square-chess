@@ -214,4 +214,8 @@
     <string name="item_eye_patch">眼罩</string>
     <string name="item_hard_hat">矿工帽</string>
     <string name="item_pickaxe">镐</string>
+    <string name="ride_josh">卡丁车</string>
+    <string name="item_pet_banana">小香蕉</string>
+    <string name="buddy_name_label">给伙伴起名字</string>
+    <string name="buddy_name_help">只有你能看到。留空则使用原名。</string>
 </resources>

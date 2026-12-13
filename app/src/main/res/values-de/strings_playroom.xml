@@ -214,4 +214,8 @@
     <string name="item_eye_patch">Augenklappe</string>
     <string name="item_hard_hat">Bergmannshelm</string>
     <string name="item_pickaxe">Spitzhacke</string>
+    <string name="ride_josh">Gokart</string>
+    <string name="item_pet_banana">Kleine Banane</string>
+    <string name="buddy_name_label">Name deines Kumpels</string>
+    <string name="buddy_name_help">Nur du siehst ihn. Leer lassen für den eigenen Namen.</string>
 </resources>
