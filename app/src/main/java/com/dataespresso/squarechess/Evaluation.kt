@@ -114,12 +114,12 @@ fun lead(eval: Eval): Lead {
     }
 }
 
-/** "+0.3", "−1.8" (pawns, from White's side), or "" for a mate. */
+/** "+0.3", "−1.8" (pawns, from White's side), or "" for a mate. Whole numbers, so halves round up exactly (35 → +0.4). */
 fun scoreText(eval: Eval): String {
     if(eval.mate!=null) return ""
-    val pawns=eval.score/100.0
-    val text=String.format(java.util.Locale.ROOT,"%.1f",abs(pawns))
-    return if(text=="0.0") "0.0" else (if(pawns>0) "+" else "−")+text
+    val tenths=(abs(eval.score)+5)/10
+    val text="${tenths/10}.${tenths%10}"
+    return if(tenths==0) "0.0" else (if(eval.score>0) "+" else "−")+text
 }
 
 /** Whether the move that leads to position [ply] (1-based) was White's. */

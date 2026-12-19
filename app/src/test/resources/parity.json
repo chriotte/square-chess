@@ -1,0 +1,902 @@
+{
+ "about": "Cases both apps must answer the same: Android (app/src/test, ParityTest.kt) and the web (squarechess-web qa/logic.test.mjs). Values came from the web code; add a case to both by adding it here.",
+ "winChance": [
+  {
+   "cp": -2000,
+   "chance": 2.4552563658567763
+  },
+  {
+   "cp": -1000,
+   "chance": 2.4552563658567763
+  },
+  {
+   "cp": -300,
+   "chance": 24.88744990616516
+  },
+  {
+   "cp": -50,
+   "chance": 45.4103562397001
+  },
+  {
+   "cp": 0,
+   "chance": 50
+  },
+  {
+   "cp": 31,
+   "chance": 52.85051773118131
+  },
+  {
+   "cp": 150,
+   "chance": 63.46718261450347
+  },
+  {
+   "cp": 999,
+   "chance": 97.53590969498981
+  },
+  {
+   "cp": 1000,
+   "chance": 97.54474363414323
+  },
+  {
+   "cp": 2000,
+   "chance": 97.54474363414323
+  }
+ ],
+ "moveQuality": [
+  {
+   "before": {
+    "score": 30,
+    "mate": null,
+    "best": "e2e4"
+   },
+   "after": {
+    "score": 25,
+    "mate": null,
+    "best": null
+   },
+   "move": "e2e4",
+   "whiteMoved": true,
+   "quality": "BEST"
+  },
+  {
+   "before": {
+    "score": 30,
+    "mate": null,
+    "best": "e2e4"
+   },
+   "after": {
+    "score": 10,
+    "mate": null,
+    "best": null
+   },
+   "move": "d2d4",
+   "whiteMoved": true,
+   "quality": "GOOD"
+  },
+  {
+   "before": {
+    "score": 30,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": -150,
+    "mate": null,
+    "best": null
+   },
+   "move": "g2g4",
+   "whiteMoved": true,
+   "quality": "INACCURACY"
+  },
+  {
+   "before": {
+    "score": 30,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": -400,
+    "mate": null,
+    "best": null
+   },
+   "move": "f2f3",
+   "whiteMoved": true,
+   "quality": "BLUNDER"
+  },
+  {
+   "before": {
+    "score": 30,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": -900,
+    "mate": null,
+    "best": null
+   },
+   "move": "f2f3",
+   "whiteMoved": true,
+   "quality": "BLUNDER"
+  },
+  {
+   "before": {
+    "score": -30,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": 400,
+    "mate": null,
+    "best": null
+   },
+   "move": "f7f6",
+   "whiteMoved": false,
+   "quality": "BLUNDER"
+  },
+  {
+   "before": {
+    "score": 200,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": -100000,
+    "mate": 0,
+    "best": null
+   },
+   "move": "h2h3",
+   "whiteMoved": true,
+   "quality": "BLUNDER"
+  },
+  {
+   "before": {
+    "score": 0,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": 100000,
+    "mate": 0,
+    "best": null
+   },
+   "move": "d8h4",
+   "whiteMoved": false,
+   "quality": "BLUNDER"
+  },
+  {
+   "before": {
+    "score": 0,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": -100000,
+    "mate": 0,
+    "best": null
+   },
+   "move": "d8h4",
+   "whiteMoved": false,
+   "quality": "BEST"
+  },
+  {
+   "before": {
+    "score": 500,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": 350,
+    "mate": null,
+    "best": null
+   },
+   "move": "a2a3",
+   "whiteMoved": true,
+   "quality": "GOOD"
+  },
+  {
+   "before": {
+    "score": -80,
+    "mate": null,
+    "best": null
+   },
+   "after": {
+    "score": 60,
+    "mate": null,
+    "best": null
+   },
+   "move": "a7a6",
+   "whiteMoved": false,
+   "quality": "INACCURACY"
+  }
+ ],
+ "lead": [
+  {
+   "eval": {
+    "score": 0,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_equal"
+  },
+  {
+   "eval": {
+    "score": 49,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_equal"
+  },
+  {
+   "eval": {
+    "score": -49,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_equal"
+  },
+  {
+   "eval": {
+    "score": 50,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_white_slightly"
+  },
+  {
+   "eval": {
+    "score": -149,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_black_slightly"
+  },
+  {
+   "eval": {
+    "score": 150,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_white_better"
+  },
+  {
+   "eval": {
+    "score": -299,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_black_better"
+  },
+  {
+   "eval": {
+    "score": 300,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_white_winning"
+  },
+  {
+   "eval": {
+    "score": -2500,
+    "mate": null,
+    "best": null
+   },
+   "lead": "lead_black_winning"
+  },
+  {
+   "eval": {
+    "score": 100000,
+    "mate": 3,
+    "best": null
+   },
+   "lead": "lead_white_mates"
+  },
+  {
+   "eval": {
+    "score": -100000,
+    "mate": 1,
+    "best": null
+   },
+   "lead": "lead_black_mates"
+  }
+ ],
+ "scoreText": [
+  {
+   "score": 0,
+   "text": "0.0"
+  },
+  {
+   "score": 4,
+   "text": "0.0"
+  },
+  {
+   "score": 5,
+   "text": "+0.1"
+  },
+  {
+   "score": -5,
+   "text": "−0.1"
+  },
+  {
+   "score": 15,
+   "text": "+0.2"
+  },
+  {
+   "score": 25,
+   "text": "+0.3"
+  },
+  {
+   "score": 35,
+   "text": "+0.4"
+  },
+  {
+   "score": 45,
+   "text": "+0.5"
+  },
+  {
+   "score": -35,
+   "text": "−0.4"
+  },
+  {
+   "score": 65,
+   "text": "+0.7"
+  },
+  {
+   "score": 95,
+   "text": "+1.0"
+  },
+  {
+   "score": -95,
+   "text": "−1.0"
+  },
+  {
+   "score": 105,
+   "text": "+1.1"
+  },
+  {
+   "score": -115,
+   "text": "−1.2"
+  },
+  {
+   "score": 125,
+   "text": "+1.3"
+  },
+  {
+   "score": -250,
+   "text": "−2.5"
+  },
+  {
+   "score": 1050,
+   "text": "+10.5"
+  },
+  {
+   "score": 100000,
+   "mate": 2,
+   "text": ""
+  }
+ ],
+ "evaluations": [
+  {
+   "text": "0=c31/e2e4 1=c-20/ 3=m+2/d8h4 4=m-0/",
+   "decoded": {
+    "0": {
+     "score": 31,
+     "mate": null,
+     "best": "e2e4"
+    },
+    "1": {
+     "score": -20,
+     "mate": null,
+     "best": null
+    },
+    "3": {
+     "score": 100000,
+     "mate": 2,
+     "best": "d8h4"
+    },
+    "4": {
+     "score": -100000,
+     "mate": 0,
+     "best": null
+    }
+   },
+   "encoded": "0=c31/e2e4 1=c-20/ 3=m+2/d8h4 4=m-0/"
+  },
+  {
+   "text": "2=c0/g1f3 10=c-1450/",
+   "decoded": {
+    "2": {
+     "score": 0,
+     "mate": null,
+     "best": "g1f3"
+    },
+    "10": {
+     "score": -1450,
+     "mate": null,
+     "best": null
+    }
+   },
+   "encoded": "2=c0/g1f3 10=c-1450/"
+  }
+ ],
+ "elo": [
+  {
+   "rating": 1000,
+   "opponent": 1000,
+   "score": 1,
+   "count": 0,
+   "change": 20
+  },
+  {
+   "rating": 1000,
+   "opponent": 1000,
+   "score": 0.5,
+   "count": 0,
+   "change": 0
+  },
+  {
+   "rating": 1000,
+   "opponent": 1400,
+   "score": 1,
+   "count": 0,
+   "change": 36
+  },
+  {
+   "rating": 1500,
+   "opponent": 1100,
+   "score": 0,
+   "count": 25,
+   "change": -18
+  },
+  {
+   "rating": 1200,
+   "opponent": 1210,
+   "score": 0.5,
+   "count": 30,
+   "change": 0
+  },
+  {
+   "rating": 800,
+   "opponent": 2400,
+   "score": 0,
+   "count": 5,
+   "change": 0
+  },
+  {
+   "rating": 2000,
+   "opponent": 400,
+   "score": 1,
+   "count": 40,
+   "change": 0
+  }
+ ],
+ "puzzleChange": [
+  {
+   "rating": 1100,
+   "result": "FIRST_TRY",
+   "puzzleRating": 1100,
+   "count": 0,
+   "change": 20
+  },
+  {
+   "rating": 1100,
+   "result": "WITH_HELP",
+   "puzzleRating": 1100,
+   "count": 0,
+   "change": -10
+  },
+  {
+   "rating": 1100,
+   "result": "ABANDONED",
+   "puzzleRating": 1100,
+   "count": 0,
+   "change": -20
+  },
+  {
+   "rating": 1500,
+   "result": "WITH_HELP",
+   "puzzleRating": 1300,
+   "count": 30,
+   "change": -7
+  },
+  {
+   "rating": 1500,
+   "result": "WITH_HELP",
+   "puzzleRating": 1700,
+   "count": 30,
+   "change": -2
+  },
+  {
+   "rating": 900,
+   "result": "FIRST_TRY",
+   "puzzleRating": 1800,
+   "count": 3,
+   "change": 40
+  }
+ ],
+ "rateGame": [
+  {
+   "before": {
+    "rating": 1000,
+    "games": 0,
+    "wins": 0,
+    "draws": 0,
+    "losses": 0
+   },
+   "level": 5,
+   "score": 1,
+   "after": {
+    "rating": 1020,
+    "games": 1,
+    "wins": 1,
+    "draws": 0,
+    "losses": 0
+   },
+   "change": 20,
+   "opponent": 1000
+  },
+  {
+   "before": {
+    "rating": 1180,
+    "games": 25,
+    "wins": 12,
+    "draws": 3,
+    "losses": 10
+   },
+   "level": 8,
+   "score": 0.5,
+   "after": {
+    "rating": 1189,
+    "games": 26,
+    "wins": 12,
+    "draws": 4,
+    "losses": 10
+   },
+   "change": 9,
+   "opponent": 1650
+  },
+  {
+   "before": {
+    "rating": 1180,
+    "games": 25,
+    "wins": 12,
+    "draws": 3,
+    "losses": 10
+   },
+   "level": 1,
+   "score": 0,
+   "after": {
+    "rating": 1160,
+    "games": 26,
+    "wins": 12,
+    "draws": 3,
+    "losses": 11
+   },
+   "change": -20,
+   "opponent": 400
+  }
+ ],
+ "ratingText": [
+  {
+   "value": 1234,
+   "count": 5,
+   "text": "1234?"
+  },
+  {
+   "value": 1234,
+   "count": 20,
+   "text": "1234"
+  }
+ ],
+ "changeText": [
+  {
+   "change": 12,
+   "text": "+12"
+  },
+  {
+   "change": 0,
+   "text": "±0"
+  },
+  {
+   "change": -7,
+   "text": "−7"
+  }
+ ],
+ "buddies": [
+  "ROBOT",
+  "MAGNUS",
+  "JOSH",
+  "GIRL",
+  "PRINCESS",
+  "MONKEY",
+  "SLOTH",
+  "BOB",
+  "MINER"
+ ],
+ "slots": [
+  "HEAD",
+  "FACE",
+  "NECK",
+  "BACK",
+  "HAND",
+  "PET",
+  "BODY"
+ ],
+ "stickers": [
+  "FIRST_GAME",
+  "FIRST_CHECKMATE",
+  "KNIGHT_RIDER",
+  "BISHOP_MATE",
+  "ROOK_MATE",
+  "PROMOTION",
+  "ROYAL_COURT",
+  "SAFE_KING",
+  "ROYAL_FORK",
+  "KING_OF_BOLSENA",
+  "STALEMATE",
+  "JUNGLE_HOP",
+  "LONG_GAME",
+  "MAGIC_PAINTBRUSH",
+  "LEVEL_2",
+  "LEVEL_4",
+  "LEVEL_6",
+  "ADMIRAL",
+  "TOP_LEVEL",
+  "CLIMBER",
+  "PANCAKE_CHEF",
+  "REMATCH",
+  "COOL_HEAD",
+  "ICE_COLD",
+  "REAL_BOARD",
+  "GOOD_COMPANY",
+  "GOOD_GAME",
+  "PUZZLES_10",
+  "PUZZLES_50",
+  "PUZZLES_200",
+  "SPELLBOUND",
+  "ONE_TWO_THREE",
+  "HOT_STREAK",
+  "FAR_SIGHT"
+ ],
+ "items": {
+  "BEANIE": {
+   "slot": "HEAD",
+   "sticker": "GOOD_GAME"
+  },
+  "PARTY_HAT": {
+   "slot": "HEAD",
+   "sticker": "FIRST_CHECKMATE"
+  },
+  "KNIGHT_HELMET": {
+   "slot": "HEAD",
+   "sticker": "KNIGHT_RIDER"
+  },
+  "CROWN": {
+   "slot": "HEAD",
+   "sticker": "PROMOTION"
+  },
+  "WIZARD_HAT": {
+   "slot": "HEAD",
+   "sticker": "LEVEL_6"
+  },
+  "ADMIRAL_HAT": {
+   "slot": "HEAD",
+   "sticker": "ADMIRAL"
+  },
+  "HARD_HAT": {
+   "slot": "HEAD",
+   "sticker": "LEVEL_4"
+  },
+  "SANTA_HAT": {
+   "slot": "HEAD",
+   "sticker": "FIRST_GAME"
+  },
+  "SUNGLASSES": {
+   "slot": "FACE",
+   "sticker": "PUZZLES_10"
+  },
+  "SQUARE_CHESS_CAP": {
+   "slot": "HEAD",
+   "sticker": "FIRST_GAME"
+  },
+  "SQUARE_CHESS_TSHIRT": {
+   "slot": "BODY",
+   "sticker": "FIRST_GAME"
+  },
+  "MAGNUS_TSHIRT": {
+   "slot": "BODY",
+   "sticker": "FIRST_CHECKMATE"
+  },
+  "STRIPED_TOP": {
+   "slot": "BODY",
+   "sticker": "ADMIRAL"
+  },
+  "CHRISTMAS_JUMPER": {
+   "slot": "BODY",
+   "sticker": "COOL_HEAD"
+  },
+  "PANCAKE_TSHIRT": {
+   "slot": "BODY",
+   "sticker": "PANCAKE_CHEF"
+  },
+  "MOUSTACHE": {
+   "slot": "FACE",
+   "sticker": "FIRST_GAME"
+  },
+  "BEARD": {
+   "slot": "FACE",
+   "sticker": "FIRST_GAME"
+  },
+  "CLOWN_NOSE": {
+   "slot": "FACE",
+   "sticker": "LEVEL_2"
+  },
+  "GOOGLY_EYES": {
+   "slot": "FACE",
+   "sticker": "PUZZLES_50"
+  },
+  "ROUND_GLASSES": {
+   "slot": "FACE",
+   "sticker": "PUZZLES_10"
+  },
+  "EYE_PATCH": {
+   "slot": "FACE",
+   "sticker": "ADMIRAL"
+  },
+  "SCARF": {
+   "slot": "NECK",
+   "sticker": "REAL_BOARD"
+  },
+  "AMULET": {
+   "slot": "NECK",
+   "sticker": "KING_OF_BOLSENA"
+  },
+  "CAPE": {
+   "slot": "BACK",
+   "sticker": "SAFE_KING"
+  },
+  "PANCAKE_SHIELD": {
+   "slot": "HAND",
+   "sticker": "STALEMATE"
+  },
+  "PAINTBRUSH": {
+   "slot": "HAND",
+   "sticker": "MAGIC_PAINTBRUSH"
+  },
+  "GOLDEN_BANANA": {
+   "slot": "HAND",
+   "sticker": "ONE_TWO_THREE"
+  },
+  "KNIGHT_SWORD": {
+   "slot": "HAND",
+   "sticker": "ROYAL_FORK"
+  },
+  "MAGIC_WAND": {
+   "slot": "HAND",
+   "sticker": "SPELLBOUND"
+  },
+  "BANANA": {
+   "slot": "HAND",
+   "sticker": "REMATCH"
+  },
+  "PANCAKE": {
+   "slot": "HAND",
+   "sticker": "PANCAKE_CHEF"
+  },
+  "FROST_PANCAKE": {
+   "slot": "HAND",
+   "sticker": "ICE_COLD"
+  },
+  "TROPHY": {
+   "slot": "HAND",
+   "sticker": "CLIMBER"
+  },
+  "TELESCOPE": {
+   "slot": "HAND",
+   "sticker": "FAR_SIGHT"
+  },
+  "LANTERN": {
+   "slot": "HAND",
+   "sticker": "GOOD_COMPANY"
+  },
+  "PICKAXE": {
+   "slot": "HAND",
+   "sticker": "CLIMBER"
+  },
+  "PET_PANCAKE": {
+   "slot": "PET",
+   "sticker": "FIRST_GAME"
+  },
+  "PET_BANANA": {
+   "slot": "PET",
+   "sticker": "REMATCH"
+  },
+  "PET_MINING_ROBOT": {
+   "slot": "PET",
+   "sticker": "FIRST_GAME"
+  },
+  "PET_TINY_ROBOT": {
+   "slot": "PET",
+   "sticker": "LEVEL_2"
+  },
+  "PET_PAWN": {
+   "slot": "PET",
+   "sticker": "FIRST_GAME"
+  },
+  "PET_KNIGHT": {
+   "slot": "PET",
+   "sticker": "PUZZLES_200"
+  },
+  "PET_BISHOP": {
+   "slot": "PET",
+   "sticker": "BISHOP_MATE"
+  },
+  "PET_ROOK": {
+   "slot": "PET",
+   "sticker": "ROOK_MATE"
+  },
+  "PET_QUEEN": {
+   "slot": "PET",
+   "sticker": "ROYAL_COURT"
+  },
+  "PET_KING": {
+   "slot": "PET",
+   "sticker": "TOP_LEVEL"
+  },
+  "LAVA_MONSTER": {
+   "slot": "PET",
+   "sticker": "HOT_STREAK"
+  },
+  "LITTLE_FROSTY": {
+   "slot": "PET",
+   "sticker": "COOL_HEAD"
+  },
+  "MOON_MOUSE": {
+   "slot": "PET",
+   "sticker": "LONG_GAME"
+  },
+  "FROG": {
+   "slot": "PET",
+   "sticker": "JUNGLE_HOP"
+  }
+ },
+ "outfits": [
+  {
+   "text": "BEANIE,FROG,skin:MEDIUM,hair:BLACK,pet:WHITE,ride,nocape,bare:HAND",
+   "encoded": "BEANIE,FROG,skin:MEDIUM,hair:BLACK,pet:WHITE,ride,nocape,bare:HAND"
+  },
+  {
+   "text": "CROWN,SUNGLASSES,SCARF,CAPE,PANCAKE,PET_TINY_ROBOT,PANCAKE_TSHIRT",
+   "encoded": "CROWN,SUNGLASSES,SCARF,CAPE,PANCAKE,PET_TINY_ROBOT,PANCAKE_TSHIRT"
+  },
+  {
+   "text": "bare:HEAD,bare:FACE",
+   "encoded": "bare:HEAD,bare:FACE"
+  },
+  {
+   "text": "",
+   "encoded": ""
+  }
+ ],
+ "puzzleCodes": [
+  {
+   "text": "abcd-2345",
+   "code": "ABCD2345"
+  },
+  {
+   "text": "ABCD2345",
+   "code": "ABCD2345"
+  },
+  {
+   "text": "https://squarechess.org/p/abcd-2345",
+   "code": "ABCD2345"
+  },
+  {
+   "text": "see squarechess.org/p/WXYZ9876 now",
+   "code": "WXYZ9876"
+  },
+  {
+   "text": " ab cd 23 45 67",
+   "code": "ABCD2345"
+  }
+ ]
+}
