@@ -26,7 +26,9 @@ data class GameUi(
     val hintBusy: Boolean = false,
     val hintFailed: Boolean = false,
     /** Engine evaluations of this game's positions, by number of moves played. */
-    val evals: Map<Int,Eval> = emptyMap()
+    val evals: Map<Int,Eval> = emptyMap(),
+    /** A finished game is being analysed: every position is rated, one at a time. */
+    val analysing: Boolean = false
 )
 /** Moves taken back and kept, the next one first (Timeline.kt). */
 fun GameUi.undoneMoves(): List<String> = game?.let { movesOf(it.undone) } ?: emptyList()
@@ -49,6 +51,8 @@ class GameViewModel private constructor(
     private var revision = 0L
     private val commitLock = Mutex()
     private var foreground = true
+    /** The app is in the background: analysis of a finished game waits (reviewing it does not stop it). */
+    private var backgrounded = false
     private var engineJob: Job? = null
     private var hintJob: Job? = null
     private var evalJob: Job? = null
@@ -94,7 +98,7 @@ class GameViewModel private constructor(
         }
         state.value=GameUi(loadedGame,p,clock=clock,message=message,ready=true,evals=decodeEvaluations(loadedGame.evaluations))
     }
-    fun resume(game: SavedGame) = viewModelScope.launch { foreground=true; commitLock.withLock { load(game) }; maybeEngine() }
+    fun resume(game: SavedGame) = viewModelScope.launch { foreground=true; backgrounded=false; commitLock.withLock { load(game) }; maybeEngine() }
     fun newGame(
         mode: GameMode,
         level: Int,
@@ -215,22 +219,39 @@ class GameViewModel private constructor(
         }
     }
     /**
+     * Analyses a finished game: rates every position from the first, so each move gets its label
+     * and the engine's choice. The game's rating is not touched: it counted (or not) when it ended.
+     */
+    fun analyse() {
+        val s=state.value; val g=s.game ?: return
+        if(g.result=="*" || s.analysing || s.position.moves.isEmpty()) return
+        backgrounded=false
+        state.value=s.copy(analysing=true)
+        maybeEvaluate()
+    }
+    /**
      * Rates the latest positions when the game has evaluation on: the one before the last move
-     * too, when it is missing, because a move's label needs both. One position at a time; each
-     * result is kept only while the game still contains that position.
+     * too, when it is missing, because a move's label needs both. A finished game that is being
+     * analysed, or already has evaluations, gets every position rated, also while it is reviewed.
+     * One position at a time; each result is kept only while the game still contains that position.
      */
     private fun maybeEvaluate() {
         val s=state.value; val g=s.game ?: return
-        if(!g.evaluationEnabled || !foreground || evalJob?.isActive==true) return
+        if(evalJob?.isActive==true) return
+        val finished=g.result!="*"
+        val analysis=finished && (s.analysing || s.evals.isNotEmpty())
+        if(if(analysis) backgrounded else !g.evaluationEnabled || !foreground) return
         val moves=s.position.moves
-        val ply=listOf(moves.size-1,moves.size).firstOrNull { it>=0 && it !in s.evals } ?: return
+        val ply=(if(finished) (0..moves.size).firstOrNull { it !in s.evals }
+            else listOf(moves.size-1,moves.size).firstOrNull { it>=0 && it !in s.evals })
+        if(ply==null) { if(s.analysing) state.value=s.copy(analysing=false); return }
         val prefix=moves.take(ply)
         val position=if(ply==moves.size) s.position else ChessPosition(g.initialFen,prefix)
         evalJob=viewModelScope.launch {
             val eval=terminalEval(position) ?: try { engine.evaluate(g.initialFen,prefix) }
                 catch(e: CancellationException) { throw e }
                 catch(e: Exception) { Log.e("SquareChess","Evaluation failed",e); null }
-            if(eval==null) return@launch
+            if(eval==null) { if(state.value.analysing) state.value=state.value.copy(analysing=false); return@launch }
             commitLock.withLock {
                 val now=state.value; val game=now.game ?: return@withLock
                 if(game.id!=g.id || now.position.moves.size<ply || now.position.moves.take(ply)!=prefix) return@withLock
@@ -429,6 +450,7 @@ class GameViewModel private constructor(
     } }
     fun background() {
         foreground=false
+        backgrounded=true
         invalidate()
         viewModelScope.launch { commitLock.withLock { pauseClockLocked(interrupted=true) } }
     }
@@ -436,9 +458,11 @@ class GameViewModel private constructor(
     fun pauseForNavigation(): Job {
         foreground=false
         invalidate()
+        // Reviewing a finished game keeps its analysis going.
+        maybeEvaluate()
         return viewModelScope.launch { commitLock.withLock { pauseClockLocked(interrupted=false) } }
     }
-    fun foreground() { foreground=true; ensureClockCheckpointing(); maybeEngine() }
+    fun foreground() { foreground=true; backgrounded=false; ensureClockCheckpointing(); maybeEngine() }
     private fun ensureClockCheckpointing() {
         if (!foreground || state.value.clock?.phase != ClockPhase.RUNNING) {
             clockCheckpointJob?.cancel()

@@ -162,6 +162,9 @@
     <string name="allow_hints_help">Affiche un bouton Indice pendant vos tours.</string>
     <string name="show_evaluation">Afficher l\'évaluation</string>
     <string name="show_evaluation_help">Évalue chaque coup et montre qui mène. Consomme plus de batterie.</string>
+    <string name="analyse_game">Analyser la partie</string>
+    <string name="analysing_progress">Analyse %1$d/%2$d</string>
+    <string name="best_move_was">meilleur : %1$s</string>
     <string name="recording_help">Saisissez les coups de votre échiquier. Pas d’indices ni d’analyse du moteur pendant la notation. Un compagnon de jeu, pas un équipement homologué pour les tournois.</string>
     <string name="over_board_help">Partagez cet échiquier avec une autre personne. Choisissez une cadence ou jouez sans pendule.</string>
     <string name="time_control">Cadence · %1$s</string>

@@ -162,6 +162,9 @@
     <string name="allow_hints_help">Muestra un botón de pista en tus turnos.</string>
     <string name="show_evaluation">Mostrar evaluación</string>
     <string name="show_evaluation_help">Valora cada jugada y muestra quién va por delante. Usa más batería.</string>
+    <string name="analyse_game">Analizar partida</string>
+    <string name="analysing_progress">Analizando %1$d/%2$d</string>
+    <string name="best_move_was">mejor %1$s</string>
     <string name="recording_help">Introduce las jugadas de tu tablero. Sin pistas ni análisis del motor durante la anotación. Un acompañante informal, no un equipo homologado para torneos.</string>
     <string name="over_board_help">Comparte este tablero con otra persona. Elige un control de tiempo o juega sin reloj.</string>
     <string name="time_control">Control de tiempo · %1$s</string>

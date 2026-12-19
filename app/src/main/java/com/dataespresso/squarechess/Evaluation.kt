@@ -18,7 +18,16 @@ const val EVALUATION_TIME_MS=300
 enum class MoveQuality { BEST, GOOD, INACCURACY, MISTAKE, BLUNDER }
 enum class Lead { EQUAL, WHITE_SLIGHTLY, BLACK_SLIGHTLY, WHITE_BETTER, BLACK_BETTER, WHITE_WINNING, BLACK_WINNING, WHITE_MATES, BLACK_MATES }
 
-fun GameUi.evaluationOn(): Boolean = game?.evaluationEnabled == true
+/** Whether the game shows move labels and who is ahead: evaluation was on, or the finished game was analysed. */
+fun GameUi.evaluationOn(): Boolean = game?.evaluationEnabled == true ||
+    (game != null && game.result != "*" && (analysing || evals.isNotEmpty()))
+
+/** A finished game without evaluations can be analysed afterwards. */
+fun GameUi.canAnalyse(): Boolean = game != null && game.result != "*" && !evaluationOn() && position.moves.isNotEmpty()
+
+/** Positions rated so far, and how many there are, while a finished game is analysed. */
+fun GameUi.analysisProgress(): Pair<Int,Int>? =
+    if(!analysing) null else evals.keys.count { it <= position.moves.size } to position.moves.size+1
 
 /**
  * An engine score line ("score cp 31", "score mate -2") is from the side to move; [whiteToMove]

@@ -804,6 +804,7 @@ class MainActivity: ComponentActivity() {
                         TextButton(onClick={endReview();reviewPly=null;vm.foreground();dialog=""}) { Text(stringResource(R.string.return_to_game)) }
                         if(reviewPly!=s.position.moves.size) TextButton(onClick={dialog="playfrom"}) { Text(stringResource(R.string.play_from_here)) }
                     }
+                    if(s.canAnalyse()) TextButton(onClick={vm.analyse();dialog=""}){Text(stringResource(R.string.analyse_game))}
                     TextButton(onClick={dialog="history"}){Text(stringResource(R.string.move_list))}
                     TextButton(onClick={saveSettings(settings.copy(textMode=!settings.textMode));dialog=""}){Text(stringResource(if(prefs.textMode) R.string.show_board else R.string.text_mode))}
                     if(!prefs.textMode) TextButton(onClick={flip=!flip;vm.setOrientation(flip);dialog=""}){Text(stringResource(R.string.flip_board))}
@@ -958,6 +959,8 @@ class MainActivity: ComponentActivity() {
                                 DisposableEffect(Unit) { onDispose { if(told.isNotEmpty()) saveSettings(settings.copy(seenStickers=settings.seenStickers+told)) } }
                             }
                             TextButton(onClick={resultDialog=null;vm.acknowledgeResult()}) { Text(stringResource(R.string.review_board)) }
+                            // Without evaluation during the game, the moves can still be rated now.
+                            if(s.canAnalyse()) TextButton(onClick={resultDialog=null;vm.acknowledgeResult();vm.analyse()}) { Text(stringResource(R.string.analyse_game)) }
                         }},
                         confirmButton={TextButton(onClick={
                             val g=s.game

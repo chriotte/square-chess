@@ -161,6 +161,9 @@
     <string name="allow_hints_help">Vis en tipsknapp når det er din tur.</string>
     <string name="show_evaluation">Vis evaluering</string>
     <string name="show_evaluation_help">Vurder hvert trekk og vis hvem som leder. Bruker mer batteri.</string>
+    <string name="analyse_game">Analyser partiet</string>
+    <string name="analysing_progress">Analyserer %1$d/%2$d</string>
+    <string name="best_move_was">best %1$s</string>
     <string name="recording_help">Skriv inn trekkene fra brettet ditt. Ingen tips eller motoranalyse under noteringen. En uformell hjelper, ikke godkjent utstyr for turneringer.</string>
     <string name="over_board_help">Del brettet med en venn. Velg en tidskontroll eller spill uten klokke.</string>
     <string name="time_control">Tidskontroll · %1$s</string>

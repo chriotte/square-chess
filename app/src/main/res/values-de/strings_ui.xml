@@ -161,6 +161,9 @@
     <string name="allow_hints_help">Zeigt eine Tipp-Taste, wenn du am Zug bist.</string>
     <string name="show_evaluation">Bewertung anzeigen</string>
     <string name="show_evaluation_help">Bewertet jeden Zug und zeigt, wer vorne liegt. Braucht mehr Akku.</string>
+    <string name="analyse_game">Partie analysieren</string>
+    <string name="analysing_progress">Analyse %1$d/%2$d</string>
+    <string name="best_move_was">besser %1$s</string>
     <string name="recording_help">Gib die Züge von deinem Brett ein. Während der Notation gibt es keine Tipps und keine Engine-Analyse. Ein Hilfsmittel für Freizeitpartien, kein zugelassenes Turniergerät.</string>
     <string name="over_board_help">Teile dieses Brett mit einer anderen Person. Wähle eine Bedenkzeit oder spiele ohne Uhr.</string>
     <string name="time_control">Bedenkzeit · %1$s</string>

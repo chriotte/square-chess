@@ -160,6 +160,9 @@
     <string name="allow_hints_help">轮到你时显示“提示”按钮。</string>
     <string name="show_evaluation">显示评估</string>
     <string name="show_evaluation_help">为每步棋评分并显示谁占优。耗电更多。</string>
+    <string name="analyse_game">分析对局</string>
+    <string name="analysing_progress">正在分析 %1$d/%2$d</string>
+    <string name="best_move_was">最佳 %1$s</string>
     <string name="recording_help">输入实体棋盘上的走法。记录期间不提供提示或引擎分析。这是休闲辅助工具，不是经认证的比赛设备。</string>
     <string name="over_board_help">和朋友共用这个棋盘。选择计时方式，或不计时对局。</string>
     <string name="time_control">计时 · %1$s</string>

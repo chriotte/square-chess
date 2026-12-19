@@ -165,6 +165,9 @@
     <string name="allow_hints_help">Show a Hint button during your turns.</string>
     <string name="show_evaluation">Show evaluation</string>
     <string name="show_evaluation_help">Rate each move and show who is ahead. Uses more battery.</string>
+    <string name="analyse_game">Analyse game</string>
+    <string name="analysing_progress">Analysing %1$d/%2$d</string>
+    <string name="best_move_was">best %1$s</string>
     <string name="recording_help">Enter moves from your board. No hints or engine analysis during recording. A casual companion, not tournament-approved equipment.</string>
     <string name="over_board_help">Share this board with a friend. Choose a time control or play untimed.</string>
     <string name="time_control">Time control · %1$s</string>

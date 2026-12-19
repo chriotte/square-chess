@@ -114,10 +114,16 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 // While reviewing, the whole timeline: the moves played and those taken back.
                 val line=s.timelineMoves()
                 val evaluation=s.evaluationOn()
-                val quality=if(evaluation) qualityAt(s.evals,s.position.initialFen,line,shownPly)?.let { stringResource(qualityText(it)) } else null
+                val rated=if(evaluation) qualityAt(s.evals,s.position.initialFen,line,shownPly) else null
+                // After an inaccuracy, mistake or blunder: the move the engine would have played.
+                val better=if(rated==null || rated<MoveQuality.INACCURACY) null else s.evals[shownPly-1]?.best?.let { best ->
+                    remember(s.position.initialFen,line,shownPly,best) { hintMove(ChessPosition(s.position.initialFen,line.take(shownPly-1)),best)?.san }
+                }
+                val quality=rated?.let { q -> stringResource(qualityText(q))+(better?.let { " · "+stringResource(R.string.best_move_was,it) } ?: "") }
                 // While the newest position is still being rated, the previous lead stands in.
                 val leadEval=if(!evaluation) null else s.evals[shownPly] ?: if(reviewPly==null) s.evals[shownPly-1] else null
-                val lead=leadEval?.let { leadText(res,it) }
+                val lead=s.analysisProgress()?.let { (done,total) -> stringResource(R.string.analysing_progress,done,total) }
+                    ?: leadEval?.let { leadText(res,it) }
                 val table=Openings.table
                 val opening=remember(table,line,shownPly) {
                     table?.let { openingAt(it,s.position.initialFen,line,shownPly) }
