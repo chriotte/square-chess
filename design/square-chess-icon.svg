@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
-  <title>Square Chess — rook and board squares</title>
+  <title>Square Chess — a rook on a board of green and honey squares</title>
   <path id="background" fill="#171D1C" d="M0 0H108V108H0Z"/>
-  <path fill="#526D62" d="M27 27H51V51H27Z M57 57H81V81H57Z"/>
-  <path id="rook" fill="#DCC399" stroke="#171D1C" stroke-width="3" stroke-linejoin="round"
-    d="M34 31H43V39H50V31H58V39H65V31H74V47L68 52V67L75 72V78H33V72L40 67V52L34 47Z"/>
-  <path fill="none" stroke="#171D1C" stroke-width="2.5" d="M40 49H68 M41 67H67"/>
+  <path fill="#2F5D47" d="M27 27H54V54H27Z M54 54H81V81H54Z"/><path fill="#F2C14E" d="M54 27H81V54H54Z M27 54H54V81H27Z"/><path fill="none" stroke="#171D1C" stroke-width="7" stroke-linejoin="round" d="M38 33 Q38 31 40 31 H45 Q47 31 47 33 V37 H51 V33 Q51 31 53 31 H55 Q57 31 57 33 V37 H61 V33 Q61 31 63 31 H68 Q70 31 70 33 V45 Q70 47 68 48.5 L65 50.5 V66 L70 70 Q72 71.5 72 74 V77 H36 V74 Q36 71.5 38 70 L43 66 V50.5 L40 48.5 Q38 47 38 45Z"/><path id="rook" fill="#F7F1E3" stroke="#171D1C" stroke-width="3" stroke-linejoin="round" d="M38 33 Q38 31 40 31 H45 Q47 31 47 33 V37 H51 V33 Q51 31 53 31 H55 Q57 31 57 33 V37 H61 V33 Q61 31 63 31 H68 Q70 31 70 33 V45 Q70 47 68 48.5 L65 50.5 V66 L70 70 Q72 71.5 72 74 V77 H36 V74 Q36 71.5 38 70 L43 66 V50.5 L40 48.5 Q38 47 38 45Z"/><path fill="none" stroke="#171D1C" stroke-width="2.5" stroke-linecap="round" d="M43.5 50.5 H64.5 M43.5 66 H64.5"/>
 </svg>

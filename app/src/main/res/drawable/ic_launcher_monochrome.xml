@@ -1,3 +1,6 @@
+<!-- One colour (themed icons): the board's dark squares faint, the rook solid with its bands cut out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillType="evenOdd" android:pathData="M34 31H43V39H50V31H58V39H65V31H74V47L68 52V67L75 72V78H33V72L40 67V52L34 47Z M40 48H68V51H40Z M41 66H67V69H41Z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M27 27H54V54H27Z M54 54H81V81H54Z" android:fillColor="#FFFFFF" android:fillAlpha="0.4"/>
+    <path android:pathData="M27 27H81V81H27Z M29 29V79H79V29Z" android:fillType="evenOdd" android:fillColor="#FFFFFF" android:fillAlpha="0.4"/>
+    <path android:fillType="evenOdd" android:pathData="M38 33 Q38 31 40 31 H45 Q47 31 47 33 V37 H51 V33 Q51 31 53 31 H55 Q57 31 57 33 V37 H61 V33 Q61 31 63 31 H68 Q70 31 70 33 V45 Q70 47 68 48.5 L65 50.5 V66 L70 70 Q72 71.5 72 74 V77 H36 V74 Q36 71.5 38 70 L43 66 V50.5 L40 48.5 Q38 47 38 45Z M43.5 49.25 H64.5 V51.75 H43.5Z M43.5 64.75 H64.5 V67.25 H43.5Z" android:fillColor="#FFFFFF"/>
 </vector>

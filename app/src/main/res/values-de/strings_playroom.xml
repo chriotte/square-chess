@@ -216,6 +216,10 @@
     <string name="item_pickaxe">Spitzhacke</string>
     <string name="ride_josh">Gokart</string>
     <string name="item_pet_banana">Kleine Banane</string>
-    <string name="buddy_name_label">Name deines Kumpels</string>
-    <string name="buddy_name_help">Nur du siehst ihn. Leer lassen für den eigenen Namen.</string>
+    <string name="item_santa_hat">Weihnachtsmannmütze</string>
+    <string name="item_magnus_tshirt">T-Shirt „Magnus der Großartige“</string>
+    <string name="item_striped_top">Ringelshirt</string>
+    <string name="item_christmas_jumper">Weihnachtspullover</string>
+    <string name="item_pancake_tshirt">Pfannkuchen-T-Shirt</string>
+    <string name="item_pet_tiny_robot">Kleiner Roboter</string>
 </resources>

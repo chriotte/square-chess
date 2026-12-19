@@ -231,6 +231,10 @@
     <string name="item_pickaxe">Pickaxe</string>
     <string name="ride_josh">Go-kart</string>
     <string name="item_pet_banana">Little Banana</string>
-    <string name="buddy_name_label">Your buddy’s name</string>
-    <string name="buddy_name_help">Only you see it. Leave it empty for the buddy’s own name.</string>
+    <string name="item_santa_hat">Santa hat</string>
+    <string name="item_magnus_tshirt">Magnus the Magnificent T-shirt</string>
+    <string name="item_striped_top">Striped top</string>
+    <string name="item_christmas_jumper">Christmas jumper</string>
+    <string name="item_pancake_tshirt">Pancake T-shirt</string>
+    <string name="item_pet_tiny_robot">Tiny Robot</string>
 </resources>

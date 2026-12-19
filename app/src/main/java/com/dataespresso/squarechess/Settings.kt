@@ -61,16 +61,14 @@ data class AppSettings(
     val textMode: Boolean = false,
     /** A drawn world behind Home and the menus, with its own board colours. Classic is the app as before. */
     val world: World = World.CLASSIC,
-    /** The buddy and stickers. Off by default, so the app stays as calm as it was. */
-    val playful: Boolean = false,
+    /** The buddy and stickers. On for new installs; Settings turns them off (the open-source app has no buddies' artwork, so none show). */
+    val playful: Boolean = true,
     val buddy: Buddy = Buddy.ROBOT,
     val outfit: Outfit = Outfit(),
     /** Stickers the player has already been told about. */
     val seenStickers: Set<Sticker> = emptySet(),
     /** Every item can be worn without its sticker. Stickers are still earned and counted as usual. */
-    val unlockAll: Boolean = false,
-    /** A name the player gave their buddy; only they see it. Empty: the buddy's own name. */
-    val buddyName: String = ""
+    val unlockAll: Boolean = false
 )
 
 /** The stickers that decide which items can be worn: all of them with Unlock all items on. */
@@ -101,12 +99,11 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
         spokenMovesInWords = prefs.getBoolean("spokenMovesInWords", true),
         textMode = prefs.getBoolean("textMode", false),
         world = World.entries.firstOrNull { it.name == prefs.getString("world", null) } ?: World.CLASSIC,
-        playful = prefs.getBoolean("playful", false),
+        playful = prefs.getBoolean("playful", true),
         buddy = Buddy.entries.firstOrNull { it.name == prefs.getString("buddy", null) } ?: Buddy.ROBOT,
         outfit = Outfit.decode(prefs.getString("outfit", null)),
         seenStickers = decodeStickers(prefs.getString("seenStickers", null)),
-        unlockAll = prefs.getBoolean("unlockAll", false),
-        buddyName = prefs.getString("buddyName", null).orEmpty()
+        unlockAll = prefs.getBoolean("unlockAll", false)
     )
     /** When the buddy, clothes or world last changed here, for sync; 0 when not known. */
     val playroomUpdated: Long get() = prefs.getLong(PLAYROOM_UPDATED, 0)
@@ -136,7 +133,6 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
             .putString("outfit", settings.outfit.encode())
             .putString("seenStickers", encodeStickers(settings.seenStickers))
             .putBoolean("unlockAll", settings.unlockAll)
-            .putString("buddyName", settings.buddyName)
             .apply()
     }
     private companion object { const val PLAYROOM_UPDATED = "playroom.updated" }

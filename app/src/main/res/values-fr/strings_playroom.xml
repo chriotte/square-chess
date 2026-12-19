@@ -216,6 +216,10 @@
     <string name="item_pickaxe">Pioche</string>
     <string name="ride_josh">Kart</string>
     <string name="item_pet_banana">Petite banane</string>
-    <string name="buddy_name_label">Le nom de ton compagnon</string>
-    <string name="buddy_name_help">Toi seul le vois. Laisse vide pour garder son propre nom.</string>
+    <string name="item_santa_hat">Bonnet de père Noël</string>
+    <string name="item_magnus_tshirt">T-shirt Magnus le Magnifique</string>
+    <string name="item_striped_top">Marinière</string>
+    <string name="item_christmas_jumper">Pull de Noël</string>
+    <string name="item_pancake_tshirt">T-shirt crêpes</string>
+    <string name="item_pet_tiny_robot">Tout petit robot</string>
 </resources>

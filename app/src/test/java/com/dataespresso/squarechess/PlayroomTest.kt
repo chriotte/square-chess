@@ -294,10 +294,10 @@ class BuddyChoicesTest {
         assertEquals(Outfit(mapOf(Slot.PET to Item.PET_BANANA)), Outfit.decode("PET_BANANA"))
     }
 
-    @Test fun theNameAndNothingSync() {
-        val choices = PlayroomChoices(World.FOREST, Buddy.JOSH, Outfit().with(Slot.HEAD, null), false, emptySet(), name = "Captain Kale")
+    @Test fun nothingSyncs() {
+        val choices = PlayroomChoices(World.FOREST, Buddy.JOSH, Outfit().with(Slot.HEAD, null), false, emptySet())
         val value = choices.toSyncData().getJSONObject("value")
-        assertEquals("Captain Kale", value.getString("name")); assertEquals("JOSH", value.getString("buddy"))
+        assertFalse(value.has("name")); assertEquals("JOSH", value.getString("buddy"))
         assertEquals("bare:HEAD", value.getString("outfit"))
         val back = playroomFromSync(choices.toSyncData(), PlayroomChoices(World.CLASSIC, Buddy.ROBOT, Outfit(), false, emptySet()))!!
         assertEquals(choices, back)

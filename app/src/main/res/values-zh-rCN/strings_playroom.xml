@@ -216,6 +216,10 @@
     <string name="item_pickaxe">镐</string>
     <string name="ride_josh">卡丁车</string>
     <string name="item_pet_banana">小香蕉</string>
-    <string name="buddy_name_label">给伙伴起名字</string>
-    <string name="buddy_name_help">只有你能看到。留空则使用原名。</string>
+    <string name="item_santa_hat">圣诞帽</string>
+    <string name="item_magnus_tshirt">伟大的马格努斯T恤</string>
+    <string name="item_striped_top">条纹衫</string>
+    <string name="item_christmas_jumper">圣诞毛衣</string>
+    <string name="item_pancake_tshirt">松饼T恤</string>
+    <string name="item_pet_tiny_robot">小小机器人</string>
 </resources>
