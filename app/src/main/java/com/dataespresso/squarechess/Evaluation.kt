@@ -25,6 +25,13 @@ fun GameUi.evaluationOn(): Boolean = game?.evaluationEnabled == true ||
 /** A finished game without evaluations can be analysed afterwards. */
 fun GameUi.canAnalyse(): Boolean = game != null && game.result != "*" && !evaluationOn() && position.moves.isNotEmpty()
 
+/**
+ * An analysis of a finished game that stopped part way (the app was closed): it carries on when the
+ * game is opened again, so it shows its progress again too. Games played with evaluation are not.
+ */
+fun analysisUnfinished(game: SavedGame, moves: Int, evals: Map<Int,Eval>): Boolean =
+    game.result != "*" && !game.evaluationEnabled && evals.isNotEmpty() && (0..moves).any { it !in evals }
+
 /** Positions rated so far, and how many there are, while a finished game is analysed. */
 fun GameUi.analysisProgress(): Pair<Int,Int>? =
     if(!analysing) null else evals.keys.count { it <= position.moves.size } to position.moves.size+1

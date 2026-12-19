@@ -12,12 +12,13 @@ import java.util.Base64
  * The app never sees the password. See docs/development/sign-in-sync.md.
  */
 object SignInConfig {
-    const val server = "https://squarechess.org"
+    const val host = "squarechess.org"
+    const val server = "https://$host"
     const val clientId = "square-chess-android"
     /** Registered on the server (SC_OAUTH_CLIENTS in site/api/index.php). */
     const val redirectUri = "org.squarechess.app:/oauth"
     const val redirectScheme = "org.squarechess.app"
-    const val accountDeleteUrl = "https://squarechess.org/account/delete"
+    const val accountDeleteUrl = "$server/account/delete"
     /** A sign-in left open in the browser longer than this is started again. */
     const val pendingLifetimeMs = 30 * 60 * 1000L
 }

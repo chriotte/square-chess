@@ -74,7 +74,7 @@ fun puzzleCodeText(code: String) = if (code.length == 8) code.take(4) + "-" + co
 fun puzzleShareLink(code: String) = "${SignInConfig.server}/p/$code"
 /** The code in a puzzle link that opened the app, or null when [uri] is not one. */
 fun puzzleCodeFromLink(scheme: String?, host: String?, path: String?): String? {
-    if (scheme != "https" || host != "squarechess.org") return null
+    if (scheme != "https" || host != SignInConfig.host) return null
     val code = Regex("^/p/([A-Za-z0-9-]{8,9})/?$").find(path.orEmpty())?.groupValues?.get(1) ?: return null
     return puzzleCodeOf(code).takeIf { it.length == 8 }
 }

@@ -219,7 +219,7 @@ class PuzzleViewModel internal constructor(
 
     /** "Show the solution": counts as not solved, then the line one move at a time. */
     fun showSolution() = viewModelScope.launch { lock.withLock {
-        replyJob?.cancel(); refuteJob?.cancel()
+        replyJob?.cancel(); cancelRefute()
         val session=state.value.session ?: return@withLock
         if(session.state!=PuzzleState.SOLVING || state.value.solution) return@withLock
         finishLocked(session,AttemptResult.ABANDONED)
@@ -316,7 +316,7 @@ class PuzzleViewModel internal constructor(
     fun next() = viewModelScope.launch { lock.withLock { nextLocked() } }
 
     private fun nextLocked() {
-        replyJob?.cancel(); refuteJob?.cancel()
+        replyJob?.cancel(); cancelRefute()
         state.value=state.value.copy(retry=null)
         val s=state.value
         val mode=s.mode ?: return
@@ -422,12 +422,12 @@ class PuzzleViewModel internal constructor(
                 session.position.resolve(text)?.let { explain(session,it.toString()) }
             }
             MoveVerdict.CORRECT -> {
-                refuteJob?.cancel()
+                cancelRefute()
                 update(s.copy(session=next,feedback=PuzzleFeedback.CORRECT,hintShown=false,refute=null,preview=false))
                 scheduleReply()
             }
             MoveVerdict.SOLVED -> {
-                refuteJob?.cancel()
+                cancelRefute()
                 update(s.copy(session=next,feedback=PuzzleFeedback.SOLVED,hintShown=false,refute=null,preview=false))
                 finish(next,if(next.firstTry) AttemptResult.FIRST_TRY else AttemptResult.WITH_HELP)
             }
@@ -440,7 +440,7 @@ class PuzzleViewModel internal constructor(
      * where that leaves the game. A result that arrives after the player moved on is dropped.
      */
     private fun explain(session: PuzzleSession, wrong: String) {
-        refuteJob?.cancel()
+        cancelRefute()
         val base=session.position
         val after=ChessPosition(base.initialFen,base.moves+wrong)
         val wrongSan=after.san.lastOrNull() ?: wrong
@@ -460,6 +460,13 @@ class PuzzleViewModel internal constructor(
             val s=state.value
             if(s.refute?.puzzleId==start.puzzleId && s.refute.ply==start.ply && s.refute.wrong==wrong) update(s.copy(refute=result))
         }
+    }
+
+    /** Drops an explanation still being worked out, and stops the engine's search for it. */
+    private fun cancelRefute() {
+        if(refuteJob?.isActive==true) engine.stop()
+        refuteJob?.cancel()
+        refuteJob=null
     }
 
     /** "Show me" and "Back to the puzzle". */
@@ -496,7 +503,7 @@ class PuzzleViewModel internal constructor(
      * From a chapter or a repeat set it returns to that page.
      */
     fun exit() = viewModelScope.launch { lock.withLock {
-        replyJob?.cancel(); refuteJob?.cancel()
+        replyJob?.cancel(); cancelRefute()
         val s=state.value
         val session=s.session
         if(session!=null && !s.solution && session.state!=PuzzleState.SOLVED && (session.mistakes>0 || session.hintUsed || session.ply>session.puzzle.start))

@@ -80,6 +80,18 @@ class EvaluationTest {
     }
 }
 
+class AnalysisResumeTest {
+    private val finished=SavedGame("a",GameMode.COMPUTER.name,moves="e2e4 e7e5",result="1-0")
+    @Test fun anAnalysisCutShortCarriesOnWithItsProgress() {
+        assertTrue(analysisUnfinished(finished,2,mapOf(0 to Eval(20))))
+        assertFalse(analysisUnfinished(finished,2,mapOf(0 to Eval(20),1 to Eval(30),2 to Eval(25))))
+        // Not started, still playing, or played with evaluation: nothing to carry on.
+        assertFalse(analysisUnfinished(finished,2,emptyMap()))
+        assertFalse(analysisUnfinished(finished.copy(result="*"),2,mapOf(0 to Eval(20))))
+        assertFalse(analysisUnfinished(finished.copy(evaluationEnabled=true),2,mapOf(0 to Eval(20))))
+    }
+}
+
 class OpeningsTest {
     private val table: Map<String,Opening> by lazy {
         File("src/main/assets/openings.tsv").useLines { parseOpenings(it) }

@@ -98,7 +98,9 @@ class GameViewModel private constructor(
             clock?.phase == ClockPhase.PAUSED -> clockPauseMessage(clock)
             else -> "${p.board.sideToMove.name.lowercase().replaceFirstChar(Char::titlecase)} to move"
         }
-        state.value=GameUi(loadedGame,p,clock=clock,message=message,ready=true,evals=decodeEvaluations(loadedGame.evaluations))
+        val evals=decodeEvaluations(loadedGame.evaluations)
+        state.value=GameUi(loadedGame,p,clock=clock,message=message,ready=true,evals=evals,
+            analysing=analysisUnfinished(loadedGame,p.moves.size,evals))
     }
     fun resume(game: SavedGame) = viewModelScope.launch { foreground=true; backgrounded=false; commitLock.withLock { load(game) }; maybeEngine() }
     fun newGame(
