@@ -73,6 +73,11 @@ fun headerText(move: String, status: String, difficulty: String, quality: String
                oneLine: Boolean, statusFirst: Boolean, review: Boolean): String {
     val usual=move+status+difficulty
     if(statusFirst || lead==null && quality==null) return if(!oneLine && opening!=null) "$usual\n$opening" else usual
+    // Reviewing a rated move: its label (and the engine's move) first, where a narrow header does not cut it off.
+    if(review && quality!=null) {
+        val rest=listOfNotNull(status,lead).joinToString(" · ")
+        return if(oneLine) "$quality · $rest" else "$quality\n$rest"
+    }
     val first=when {
         review -> listOfNotNull(status,quality).joinToString(" · ")
         quality!=null -> move+quality

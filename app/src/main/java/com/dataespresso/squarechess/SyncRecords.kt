@@ -219,6 +219,8 @@ fun PlayroomChoices.toSyncData(base: JSONObject? = null): JSONObject {
     val data = copyOf(base)
     val old = base?.optJSONObject("value")
     val value = copyOf(old)
+    // A buddy name was synced briefly in December 2026 and then taken out again: it is not kept.
+    value.remove("name")
     val oldWorld = old?.stringOrNull("world")
     value.put("world", if (oldWorld != null && World.entries.none { it.name == oldWorld }) oldWorld else world.name)
     val oldBuddy = old?.stringOrNull("buddy")

@@ -51,8 +51,10 @@ class GameViewModel private constructor(
     private var revision = 0L
     private val commitLock = Mutex()
     private var foreground = true
-    /** The app is in the background: analysis of a finished game waits (reviewing it does not stop it). */
+    /** The app is in the background: analysis of a finished game waits. */
     private var backgrounded = false
+    /** The game is paused for review: analysis of a finished game carries on (other screens stop it). */
+    private var reviewing = false
     private var engineJob: Job? = null
     private var hintJob: Job? = null
     private var evalJob: Job? = null
@@ -240,7 +242,7 @@ class GameViewModel private constructor(
         if(evalJob?.isActive==true) return
         val finished=g.result!="*"
         val analysis=finished && (s.analysing || s.evals.isNotEmpty())
-        if(if(analysis) backgrounded else !g.evaluationEnabled || !foreground) return
+        if(if(analysis) backgrounded || !(foreground || reviewing) else !g.evaluationEnabled || !foreground) return
         val moves=s.position.moves
         val ply=(if(finished) (0..moves.size).firstOrNull { it !in s.evals }
             else listOf(moves.size-1,moves.size).firstOrNull { it>=0 && it !in s.evals })
@@ -454,12 +456,18 @@ class GameViewModel private constructor(
         invalidate()
         viewModelScope.launch { commitLock.withLock { pauseClockLocked(interrupted=true) } }
     }
+    /** Paused to review the game: like [pauseForNavigation], but analysis of a finished game goes on. */
+    fun pauseForReview(): Job {
+        val job=pauseForNavigation()
+        reviewing=true
+        maybeEvaluate()
+        return job
+    }
     /** Returns the save job, so the app can wait for it before it closes. */
     fun pauseForNavigation(): Job {
         foreground=false
+        reviewing=false
         invalidate()
-        // Reviewing a finished game keeps its analysis going.
-        maybeEvaluate()
         return viewModelScope.launch { commitLock.withLock { pauseClockLocked(interrupted=false) } }
     }
     fun foreground() { foreground=true; backgrounded=false; ensureClockCheckpointing(); maybeEngine() }

@@ -208,7 +208,7 @@ fun myPuzzlesApi(sync: SyncManager): MyPuzzlesApi = MyPuzzlesApi(sync.webApi, sy
  * only when the line mates), a theme as the hint, and a set.
  */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun PuzzleMakerScreen(sync: SyncManager, signedIn: Boolean, fen: String, editing: MyPuzzle?, prefs: AppSettings,
+@Composable fun PuzzleMakerScreen(sync: SyncManager, signedIn: Boolean, fen: String, editing: MyPuzzle?, editingCode: String?, prefs: AppSettings,
                                   onBack: () -> Unit, onSignIn: () -> Unit, onChangePosition: (String) -> Unit,
                                   onSolve: (CustomRun) -> Unit, onMakeAnother: (String) -> Unit) {
     val palette = LocalPalette.current
@@ -220,6 +220,9 @@ fun myPuzzlesApi(sync: SyncManager): MyPuzzlesApi = MyPuzzlesApi(sync.webApi, sy
     var setCode by rememberSaveable(start) { mutableStateOf<String?>(null) }
     var sets by remember { mutableStateOf<List<PuzzleSetInfo>>(emptyList()) }
     var saved by remember(start) { mutableStateOf<MyPuzzle?>(null) }
+    // The puzzle this page writes to: the one being changed, or the one it already saved. Kept when the
+    // screen turns (the puzzle itself is fetched again), so saving again changes it instead of making a copy.
+    var savedCode by rememberSaveable(start) { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<Throwable?>(null) }
     val position = remember(start, line) { ChessPosition(start, line) }
@@ -310,8 +313,8 @@ fun myPuzzlesApi(sync: SyncManager): MyPuzzlesApi = MyPuzzlesApi(sync.webApi, sy
                 Button(enabled = ends && goal != null && issue == null && !saving, modifier = Modifier.fillMaxWidth(), onClick = {
                     saving = true; problem = null
                     scope.launch {
-                        runCatching { withContext(Dispatchers.IO) { myPuzzlesApi(sync).save(editing?.code, start, line, goal!!, hint, setCode) } }
-                            .onSuccess { saved = it }.onFailure { problem = it }
+                        runCatching { withContext(Dispatchers.IO) { myPuzzlesApi(sync).save(editing?.code ?: editingCode ?: savedCode, start, line, goal!!, hint, setCode) } }
+                            .onSuccess { saved = it; savedCode = it.code }.onFailure { problem = it }
                         saving = false
                     }
                 }) { Text(stringResource(R.string.mp_save)) }

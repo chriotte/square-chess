@@ -187,6 +187,17 @@ class MainActivity: ComponentActivity() {
                 // Clubs (Play Store app): where to open them, from a link or a tile.
                 var clubsStart by rememberSaveable { mutableStateOf<String?>(null) }
                 var onlineWaitingCount by remember { mutableIntStateOf(0) }
+                // An install from squarechess.org (not from Google Play) hears about a newer version, once a day, while signed in.
+                var websiteRelease by remember { mutableStateOf<WebsiteRelease?>(null) }
+                if(ONLINE) LaunchedEffect(accountUi.signedIn) {
+                    if(!accountUi.signedIn || !checksWebsiteUpdates(this@MainActivity)) return@LaunchedEffect
+                    val day=System.currentTimeMillis()/86_400_000
+                    val p=getSharedPreferences("website_update",MODE_PRIVATE)
+                    if(p.getLong("checked",-1)==day) { websiteRelease=p.getString("version",null)?.let { v -> WebsiteRelease(v,p.getInt("code",0)) }?.takeIf { it.versionCode>BuildConfig.VERSION_CODE }; return@LaunchedEffect }
+                    val found=latestWebsiteRelease() ?: return@LaunchedEffect
+                    p.edit().putLong("checked",day).putString("version",found.version).putInt("code",found.versionCode).apply()
+                    websiteRelease=found.takeIf { it.versionCode>BuildConfig.VERSION_CODE }
+                }
                 if(ONLINE) LaunchedEffect(screen=="home",accountUi.signedIn) {
                     if(screen=="home" && accountUi.signedIn) onlineWaitingCount=onlineWaiting(sync) ?: onlineWaitingCount
                 }
@@ -198,6 +209,10 @@ class MainActivity: ComponentActivity() {
                 }
                 var makerFen by rememberSaveable { mutableStateOf(START_FEN) }
                 var makerEdit by remember { mutableStateOf<MyPuzzle?>(null) }
+                // Which puzzle the maker changes, kept when the screen turns (makerEdit itself is not saved).
+                var makerEditCode by rememberSaveable { mutableStateOf<String?>(null) }
+                // Where Back from the position editor goes: Home, or the puzzle screens it was opened from.
+                var editorReturn by rememberSaveable { mutableStateOf("home") }
                 val playCustom={ run: CustomRun -> puzzles.open(); puzzles.startCustom(run); screen="puzzles" }
                 // A puzzle link: open the puzzle or set (anyone can, signed in or not).
                 if(ONLINE) LaunchedEffect(linkedPuzzle) {
@@ -335,7 +350,7 @@ class MainActivity: ComponentActivity() {
                                 onPuzzles={ vm.pauseForNavigation(); screen="puzzles" },
                                 onTwoPlayers={ openNewGame(GameMode.LOCAL_TWO_PLAYER) },
                                 onRecord={ openNewGame(GameMode.PHYSICAL_BOARD_RECORDING) },
-                                onSetUp={ editorFen=START_FEN; screen="editor" },
+                                onSetUp={ editorFen=START_FEN; editorReturn="home"; screen="editor" },
                                 onClock={ screen="standaloneClock" },
                                 onHistory={ screen="history" }, onSettings={ screen="settings" },
                                 onHelp={ screen="help"; vm.pauseForNavigation() }, onClose={ finish() },
@@ -346,7 +361,8 @@ class MainActivity: ComponentActivity() {
                                 online=ONLINE, onlineWaiting=if(accountUi.signedIn) onlineWaitingCount else 0,
                                 onOnline={ onlineChallenge=null; onlineChallengeGroup=null; screen="online"; vm.pauseForNavigation() },
                                 club=if(ONLINE) accountUi.club else null,
-                                onClub={ clubsStart=null; screen="clubs"; vm.pauseForNavigation() }
+                                onClub={ clubsStart=null; screen="clubs"; vm.pauseForNavigation() },
+                                update=websiteRelease
                             )) else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) { Column(Modifier.fillMaxHeight().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=24.dp)) {
                               // On a drawn world the header and footer sit on cards, so their text never lies on the picture.
                               val onCard=if(world!=World.CLASSIC) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
@@ -365,6 +381,7 @@ class MainActivity: ComponentActivity() {
                                     PlayerButton({ id -> lifecycleScope.launch { vm.pauseForNavigation().join(); Players.switchTo(this@MainActivity,id) } }) { screen="players" }
                                     TextButton(onClick={finish()}) { Text(stringResource(R.string.close_app)) }
                                 }
+                                websiteRelease?.let { UpdateNotice(it) }
                                 if(settings.showPlayroom) HomeBuddyCard(settings,earned) { screen="buddy" }
                                 if(s.game!=null) Button(
                                     onClick={ flip=defaultFlipFor(s.game); reviewPly=null; screen="game"; vm.foreground() },
@@ -387,7 +404,7 @@ class MainActivity: ComponentActivity() {
                                 }
                                 LandingOption(stringResource(R.string.over_the_board)) { openNewGame(GameMode.LOCAL_TWO_PLAYER) }
                                 LandingOption(stringResource(R.string.record_physical_game)) { openNewGame(GameMode.PHYSICAL_BOARD_RECORDING) }
-                                LandingOption(stringResource(R.string.editor_title),stringResource(R.string.editor_subtitle)) { editorFen=START_FEN; screen="editor" }
+                                LandingOption(stringResource(R.string.editor_title),stringResource(R.string.editor_subtitle)) { editorFen=START_FEN; editorReturn="home"; screen="editor" }
                                 LandingOption(
                                     stringResource(R.string.chess_clock),
                                     stringResource(R.string.chess_clock_subtitle)
@@ -410,23 +427,23 @@ class MainActivity: ComponentActivity() {
                                 }
                             } }
                             "editor" -> {
-                                BackHandler { screen="home" }
+                                BackHandler { screen=editorReturn }
                                 // The new-game dialog opens over the editor; Cancel returns to it, Start opens the game.
-                                PositionEditorScreen(editorFen,prefs,onBack={screen="home"},onPlay={ fen,mode ->
+                                PositionEditorScreen(editorFen,prefs,onBack={screen=editorReturn},onPlay={ fen,mode ->
                                     editorFen=fen; openNewGame(mode); importedFen=fen; fromEditor=true
-                                },onMakePuzzle=if(ONLINE && accountUi.signedIn) { fen -> editorFen=fen; makerFen=fen; makerEdit=null; screen="maker" } else null)
+                                },onMakePuzzle=if(ONLINE && accountUi.signedIn) { fen -> editorFen=fen; makerFen=fen; makerEdit=null; makerEditCode=null; screen="maker" } else null)
                             }
                             "mypuzzles" -> if(ONLINE) {
                                 BackHandler { screen="puzzles" }
                                 MyPuzzlesScreen(sync,accountUi.signedIn,onExit={screen="puzzles"},onSignIn={screen="account"},
-                                    onMake={ editorFen=START_FEN; screen="editor" },
-                                    onEdit={ p -> makerFen=p.fen; makerEdit=p; screen="maker" },onSolve=playCustom)
+                                    onMake={ editorFen=START_FEN; editorReturn="mypuzzles"; screen="editor" },
+                                    onEdit={ p -> makerFen=p.fen; makerEdit=p; makerEditCode=p.code; screen="maker" },onSolve=playCustom)
                             } else LaunchedEffect(Unit) { screen="home" }
                             "maker" -> if(ONLINE) {
                                 BackHandler { screen="mypuzzles" }
-                                PuzzleMakerScreen(sync,accountUi.signedIn,makerFen,makerEdit,prefs,onBack={screen="mypuzzles"},onSignIn={screen="account"},
-                                    onChangePosition={ fen -> editorFen=fen; screen="editor" },onSolve=playCustom,
-                                    onMakeAnother={ fen -> editorFen=fen; screen="editor" })
+                                PuzzleMakerScreen(sync,accountUi.signedIn,makerFen,makerEdit,makerEditCode,prefs,onBack={screen="mypuzzles"},onSignIn={screen="account"},
+                                    onChangePosition={ fen -> editorFen=fen; editorReturn="maker"; screen="editor" },onSolve=playCustom,
+                                    onMakeAnother={ fen -> editorFen=fen; editorReturn="mypuzzles"; screen="editor" })
                             } else LaunchedEffect(Unit) { screen="home" }
                             "buddy" -> {
                                 BackHandler { screen="home" }
@@ -479,6 +496,8 @@ class MainActivity: ComponentActivity() {
                                         ClubStart.Puzzles -> { puzzles.openView(PuzzleView.HOME); screen="puzzles" }
                                         is ClubStart.PuzzleSet -> lifecycleScope.launch {
                                             runCatching { withContext(Dispatchers.IO) { myPuzzlesApi(sync).open(start.code) } }.onSuccess(playCustom)
+                                                .onFailure { e -> android.widget.Toast.makeText(this@MainActivity,
+                                                    getString(if(e is SyncError.Offline) R.string.mp_offline else R.string.mp_no_puzzle),android.widget.Toast.LENGTH_LONG).show() }
                                         }
                                     } },
                                     onChallenge={ name, group -> onlineChallenge=name; onlineChallengeGroup=group; screen="online" })
@@ -597,7 +616,7 @@ class MainActivity: ComponentActivity() {
                                 GameHeader {
                                     GameToolbar(s,reviewPly,
                                         clock=s.clock,
-                                        onReview={ beginReview();draft=NotationDraft();reviewPly=s.position.moves.size;vm.pauseForNavigation() },
+                                        onReview={ beginReview();draft=NotationDraft();reviewPly=s.position.moves.size;vm.pauseForReview() },
                                         onReturn={ endReview();reviewPly=null;vm.foreground() },
                                         onUndo={dialog="undo"},onMenu={dialog="menu"},onRedo={vm.redo()},
                                         onPauseClock={vm.pauseClock()},onResumeClock={vm.resumeClock()},
@@ -799,7 +818,7 @@ class MainActivity: ComponentActivity() {
                         if(computerGame && s.engineError!=null) TextButton(onClick={vm.maybeEngine();dialog=""}){Text(stringResource(R.string.retry_engine))}
                     }
                     MenuSection(stringResource(R.string.section_view))
-                    if(reviewPly==null) TextButton(enabled=!s.busy,onClick={beginReview();draft=NotationDraft();reviewPly=s.position.moves.size;vm.pauseForNavigation();dialog=""}) { Text(stringResource(R.string.review_game)) }
+                    if(reviewPly==null) TextButton(enabled=!s.busy,onClick={beginReview();draft=NotationDraft();reviewPly=s.position.moves.size;vm.pauseForReview();dialog=""}) { Text(stringResource(R.string.review_game)) }
                     else {
                         TextButton(onClick={endReview();reviewPly=null;vm.foreground();dialog=""}) { Text(stringResource(R.string.return_to_game)) }
                         if(reviewPly!=s.position.moves.size) TextButton(onClick={dialog="playfrom"}) { Text(stringResource(R.string.play_from_here)) }
@@ -810,7 +829,7 @@ class MainActivity: ComponentActivity() {
                     if(!prefs.textMode) TextButton(onClick={flip=!flip;vm.setOrientation(flip);dialog=""}){Text(stringResource(R.string.flip_board))}
                     TextButton(onClick={
                         val shown=reviewPly?.let { ChessPosition(s.position.initialFen,s.timelineMoves().take(it)) } ?: s.position
-                        editorFen=shown.board.fen; dialog=""; if(reviewPly!=null) { endReview(); reviewPly=null }; vm.pauseForNavigation(); screen="editor"
+                        editorFen=shown.board.fen; dialog=""; if(reviewPly!=null) { endReview(); reviewPly=null }; vm.pauseForNavigation(); editorReturn="home"; screen="editor"
                     }){Text(stringResource(R.string.editor_from_game))}
                     if(s.game!=null && s.position.moves.isNotEmpty()) TextButton(onClick={dialog="savelater"}){Text(stringResource(R.string.save_for_later))}
                     s.game?.let { game ->

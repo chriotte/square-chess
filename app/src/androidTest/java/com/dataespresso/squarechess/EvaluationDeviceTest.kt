@@ -126,7 +126,7 @@ class EvaluationDeviceTest {
         assertTrue(vm.state.value.canAnalyse())
         assertTrue(engine.evaluations.isEmpty)
         // Reviewing pauses the game, not the analysis.
-        vm.pauseForNavigation().join()
+        vm.pauseForReview().join()
         vm.analyse()
         assertTrue(vm.state.value.evaluationOn())
         assertEquals(0 to 5,vm.state.value.analysisProgress())
@@ -143,6 +143,25 @@ class EvaluationDeviceTest {
         val saved=db.games().latest()!!
         assertFalse("Analysis does not change the game's settings",saved.evaluationEnabled)
         assertTrue(saved.evaluations.startsWith("0=c30/e2e4"))
+    }
+
+    @Test fun leavingTheGameStopsItsAnalysis() = withViewModel { vm, engine, _ ->
+        vm.newGame(GameMode.LOCAL_TWO_PLAYER,1,true).join()
+        for(move in listOf("f2f3","e7e5","g2g4","d8h4")) vm.enter(move).join()
+        until("checkmate") { vm.state.value.game?.result=="0-1" }
+        vm.analyse()
+        engine.answer(0,Eval(30,null,"e2e4"))
+        // Another screen (Home, Puzzles…) needs the engine: the analysis stops there.
+        vm.pauseForNavigation().join()
+        delay(300)
+        engine.evaluations.tryReceive().getOrNull()?.answer?.complete(Eval(-20,null,"e7e5"))
+        delay(300)
+        assertTrue("No new position asked for",engine.evaluations.isEmpty)
+        assertFalse(1 in vm.state.value.evals)
+        // Back in the game, it carries on.
+        vm.foreground()
+        engine.answer(1,Eval(-20,null,"e7e5"))
+        until("goes on") { 1 in vm.state.value.evals }
     }
 
     @Test fun checkmateIsRatedWithoutTheEngine() = withViewModel { vm, engine, _ ->

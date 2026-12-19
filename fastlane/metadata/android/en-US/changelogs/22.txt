@@ -1,0 +1,1 @@
+Analyse a finished game: a game played without the evaluation can be rated afterwards, every move with its label, without changing your rating. After an inaccuracy, mistake or blunder, the header shows the move the engine would have played. A new logo: the rook in cream on a board of green and honey squares.

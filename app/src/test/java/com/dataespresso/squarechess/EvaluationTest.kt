@@ -118,8 +118,10 @@ class HeaderTextTest {
     @Test fun importantStatesComeFirst() {
         assertEquals("12. Nf3 · Your move · Level 3",header("Blunder","Black winning",oneLine=true,statusFirst=true))
     }
-    @Test fun reviewKeepsThePosition() {
-        assertEquals("Move 3 of 9 · Mistake\n+1.2 · White slightly better",header("Mistake","+1.2 · White slightly better",review=true,move=""))
-        assertEquals("Move 3 of 9 · Mistake · Equal",header("Mistake","Equal",review=true,oneLine=true,move=""))
+    @Test fun reviewPutsTheMovesLabelFirstAndKeepsThePosition() {
+        // The label and the engine's move first, so a narrow header cuts the position, not them.
+        assertEquals("Mistake · best Nf3\nMove 3 of 9 · +1.2 · White slightly better",header("Mistake · best Nf3","+1.2 · White slightly better",review=true,move=""))
+        assertEquals("Mistake · Move 3 of 9 · Equal",header("Mistake","Equal",review=true,oneLine=true,move=""))
+        assertEquals("Move 3 of 9\nEqual",header(null,"Equal",review=true,move=""))
     }
 }

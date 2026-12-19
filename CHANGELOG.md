@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 — December 2026
+- Analyse a finished game: a game played without the evaluation can be rated afterwards (Analyse game at the end of a game, or in the menu), every move with its label and who is ahead, also while you review it. The game's rating does not change.
+- After an inaccuracy, mistake or blunder, the header shows the move the engine would have played ("Mistake · best Nf3").
+- A new logo: the rook in cream on a board of green and honey squares, with a one-colour themed icon.
+- Play Store app: My puzzles. Make a puzzle from the position editor (play the solution, pick the goal and a theme as the hint), keep puzzles and sets in your account, share a link or send them to friends, and solve the puzzles other players made. Puzzle links (squarechess.org/p/…) open in the app. A club task can be a coach's puzzle set. Puzzles players made are never rated.
+- Play Store app: new buddy Josh, Magnus's best friend, with his go-kart; the Little Banana and Tiny Robot pets; a Santa hat, the Magnus the Magnificent and Pancake T-shirts, a striped top and a Christmas jumper. Hats sit on Josh's afro, and choosing Nothing takes off the Evil Miner's hard hat, beard and pickaxe. The buddy and stickers are on for new installs.
+- Play Store app installed from squarechess.org: Home says when a newer version is on the website (checked while you are signed in), and Help & About → App information can check for one.
+
 ## 1.9.0 — December 2026
 - Home: the game you are carrying on is no longer repeated under Recent games. Record a game and the chess clock are smaller buttons in one row.
 - Play Store app: online games with friends. Add a friend by code, link or username, then play daily games (one move a day, or every 3 or 7 days) or live games, with Little Robot's signals. Finished online games go to the game history. Play a friend on Home asks whether you play on this device or online.

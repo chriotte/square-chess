@@ -441,4 +441,9 @@
     <string name="reason_blocked">Game ended by a block</string>
     <string name="reason_left">The other player left Square Chess</string>
     <string name="filter_online">Online games</string>
+    <string name="update_available">Square Chess %1$s is available</string>
+    <string name="update_download">Download</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_none">You have the latest version.</string>
+    <string name="update_check_failed">Could not check for updates. Try again when you are online.</string>
 </resources>

@@ -431,4 +431,9 @@
     <string name="reason_blocked">Partie durch eine Sperre beendet</string>
     <string name="reason_left">Der andere Spieler hat Square Chess verlassen</string>
     <string name="filter_online">Online-Partien</string>
+    <string name="update_available">Square Chess %1$s ist verfügbar</string>
+    <string name="update_download">Herunterladen</string>
+    <string name="check_updates">Nach Updates suchen</string>
+    <string name="update_none">Du hast die neueste Version.</string>
+    <string name="update_check_failed">Suche nach Updates nicht möglich. Versuche es erneut, wenn du online bist.</string>
 </resources>

@@ -56,8 +56,8 @@ android {
         buildConfigField("boolean", "DEV_BUILD", devBuild.toString())
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.9.0"
+        versionCode = 22
+        versionName = "1.10.0"
         testInstrumentationRunner = if (r8Test) "com.dataespresso.squarechess.smoke.R8SmokeRunner"
             else "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
@@ -163,3 +163,11 @@ tasks.register("verifyReleasePolicy") {
     }
 }
 tasks.named("check") { dependsOn("verifyReleasePolicy") }
+
+// A Play Store bundle is always the full app. Without the private folder it would quietly be the
+// offline open source edition (no buddies, accounts or clubs), so building one stops instead.
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    doFirst {
+        check(buddyArt) { "bundleRelease needs the private art ($privateArt): a Play Store bundle without it would be the offline open source app." }
+    }
+}

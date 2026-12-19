@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable fun HelpAboutScreen(gameMode: String?, onExit: ()->Unit, emailHandoff: FeedbackEmailHandoff? = null) {
@@ -110,6 +111,25 @@ import kotlinx.coroutines.withContext
                         val info=remember { appInformation(context) }
                         SelectionContainer { Text(stringResource(R.string.app_info_details,info.name,info.version,SupportConfig.email)) }
                         HelpAction(R.string.copy_support) { copyFeedback(context,"Support",SupportConfig.email);notice=context.getString(R.string.address_copied) }
+                        // Installed from squarechess.org, not Google Play: look for a newer version on request.
+                        if(remember { checksWebsiteUpdates(context) }) {
+                            val scope=rememberCoroutineScope()
+                            var checking by remember { mutableStateOf(false) }
+                            var found by remember { mutableStateOf<WebsiteRelease?>(null) }
+                            HelpAction(R.string.check_updates) {
+                                if(!checking) { checking=true; scope.launch {
+                                    val latest=latestWebsiteRelease()
+                                    checking=false
+                                    found=latest?.takeIf { it.versionCode>BuildConfig.VERSION_CODE }
+                                    notice=when {
+                                        latest==null -> context.getString(R.string.update_check_failed)
+                                        found==null -> context.getString(R.string.update_none)
+                                        else -> ""
+                                    }
+                                } }
+                            }
+                            found?.let { UpdateNotice(it) }
+                        }
                     }
                     "privacy" -> {
                         Text(stringResource(R.string.privacy_details))

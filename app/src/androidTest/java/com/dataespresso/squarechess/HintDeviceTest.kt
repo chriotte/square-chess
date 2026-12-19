@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 /** Hint rules. Runs only in the separate .dev package: it clears saved games. */
 @RunWith(AndroidJUnit4::class)
 class HintDeviceTest {
+    @get:org.junit.Rule val normalText=NormalFontScale()
     private val instrumentation=InstrumentationRegistry.getInstrumentation()
 
     /** Each hint or move search waits until the test answers it. */

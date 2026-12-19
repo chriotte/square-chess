@@ -48,7 +48,9 @@ class HomeActions(
     /** Friends and online games (Play Store app): a tile under the first row, with how many games wait for you. */
     val online: Boolean = false, val onlineWaiting: Int = 0, val onOnline: () -> Unit = {},
     /** Switches straight to another player on this device, from the button at the top. */
-    val onSwitchPlayer: (String) -> Unit = {}
+    val onSwitchPlayer: (String) -> Unit = {},
+    /** A newer version on squarechess.org, for an install from the website (WebsiteUpdate.kt). */
+    val update: WebsiteRelease? = null
 )
 
 /**
@@ -76,6 +78,7 @@ class HomeActions(
                     PlayerButton(actions.onSwitchPlayer, actions.onPlayers)
                     TextButton(onClick = actions.onClose) { Text(stringResource(R.string.close_app)) }
                 }
+                actions.update?.let { UpdateNotice(it) }
                 if (wide) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(14.dp)) { PlayColumn(game, settings, actions) }
                     Column(Modifier.weight(0.85f), verticalArrangement = Arrangement.spacedBy(14.dp)) {

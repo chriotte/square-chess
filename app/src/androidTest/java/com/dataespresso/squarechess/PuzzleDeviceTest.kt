@@ -21,6 +21,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class PuzzleDeviceTest {
+    @get:org.junit.Rule val normalText=NormalFontScale()
     private val instrumentation=InstrumentationRegistry.getInstrumentation()
     private val context get()=instrumentation.targetContext
 

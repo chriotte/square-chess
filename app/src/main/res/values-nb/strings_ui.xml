@@ -431,4 +431,9 @@
     <string name="reason_blocked">Partiet ble avsluttet av en blokkering</string>
     <string name="reason_left">Den andre spilleren forlot Square Chess</string>
     <string name="filter_online">Nettpartier</string>
+    <string name="update_available">Square Chess %1$s er tilgjengelig</string>
+    <string name="update_download">Last ned</string>
+    <string name="check_updates">Se etter oppdateringer</string>
+    <string name="update_none">Du har den nyeste versjonen.</string>
+    <string name="update_check_failed">Kunne ikke se etter oppdateringer. Prøv igjen når du er på nett.</string>
 </resources>

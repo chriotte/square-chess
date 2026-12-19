@@ -424,4 +424,9 @@
     <string name="reason_blocked">因屏蔽而结束的对局</string>
     <string name="reason_left">对方已离开 Square Chess</string>
     <string name="filter_online">在线对局</string>
+    <string name="update_available">Square Chess %1$s 已发布</string>
+    <string name="update_download">下载</string>
+    <string name="check_updates">检查更新</string>
+    <string name="update_none">你已经是最新版本。</string>
+    <string name="update_check_failed">无法检查更新。请联网后再试。</string>
 </resources>

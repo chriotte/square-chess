@@ -438,4 +438,9 @@
     <string name="reason_blocked">Partie terminée par un blocage</string>
     <string name="reason_left">L’autre joueur a quitté Square Chess</string>
     <string name="filter_online">Parties en ligne</string>
+    <string name="update_available">Square Chess %1$s est disponible</string>
+    <string name="update_download">Télécharger</string>
+    <string name="check_updates">Rechercher des mises à jour</string>
+    <string name="update_none">Tu as la dernière version.</string>
+    <string name="update_check_failed">Impossible de rechercher des mises à jour. Réessaie une fois en ligne.</string>
 </resources>
