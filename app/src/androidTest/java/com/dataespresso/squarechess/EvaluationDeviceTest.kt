@@ -151,6 +151,7 @@ class EvaluationDeviceTest {
         until("checkmate") { vm.state.value.game?.result=="0-1" }
         vm.analyse()
         engine.answer(0,Eval(30,null,"e2e4"))
+        until("start rated") { 0 in vm.state.value.evals }
         // Another screen (Home, Puzzles…) needs the engine: the analysis stops there.
         vm.pauseForNavigation().join()
         delay(300)
