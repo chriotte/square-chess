@@ -1,6 +1,6 @@
 # Square Chess privacy policy
 
-Last updated: 13 December 2026
+Last updated: 19 December 2026
 
 This policy is published at https://squarechess.org/privacy.
 
@@ -44,9 +44,13 @@ Friends, opponents, group mates and eligible club staff can see your player card
 
 Club coaches and admins can see your username or the first name the club assigned, puzzle and game ratings, puzzle and course progress, daily puzzle counts, and results and levels of games against the computer. Group leaderboards show progress within the group. If a club made your account, ask a club admin to delete it or email support@dataespresso.com with your username and club name.
 
-## Custom puzzles and private buddy names
+## Custom puzzles
 
-On squarechess.org you can save puzzle positions and solution moves, send them to friends or share them by link. Anyone with the link can see the puzzle and its maker’s username. When private buddy names become available, a name you choose will sync to your account and be visible only to you.
+In the Play Store app and on squarechess.org you can save puzzle positions and solution moves, send them to friends or share them by link. Anyone with the link can see the puzzle and its maker’s username.
+
+## Updates for the app from squarechess.org
+
+The Play Store app can also be installed from squarechess.org. Such an install (not one from Google Play) checks squarechess.org for a newer version once a day while you are signed in, or when you choose Help & About → App information → Check for updates. The check downloads a small file with the version number; it sends nothing about you.
 
 ## Backups
 
