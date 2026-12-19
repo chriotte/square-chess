@@ -56,7 +56,7 @@ class HomeActions(
 /**
  * Home on colour screens: the current game first, the four main ways to play as tiles, the two
  * occasional ones as small buttons, and recent games as a row of small boards. Wide screens
- * (tablets) get two columns. E-ink keeps the plain list in MainActivity, which suits e-paper.
+ * (tablets) get two columns. E-ink keeps the plain list of [EinkHome], which suits e-paper.
  * Every label is the same as in the list, so finding an option by its name works in both.
  */
 @Composable fun TileHome(game: SavedGame?, settings: AppSettings, earned: Set<Sticker>, allRecent: List<SavedGame>, actions: HomeActions) {
@@ -339,3 +339,64 @@ class HomeActions(
     }
 }
 
+
+/**
+ * Home on e-ink: a plain list, which suits e-paper. It does the same as [TileHome] with the same
+ * [actions] and labels, so an option is found by the same name in both.
+ */
+@Composable fun EinkHome(game: SavedGame?, settings: AppSettings, earned: Set<Sticker>, recent: List<SavedGame>, actions: HomeActions) {
+    val palette = LocalPalette.current
+    val world = LocalWorld.current
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 24.dp)) {
+            // On a drawn world the header and footer sit on cards, so their text never lies on the picture.
+            val onCard = if (world != World.CLASSIC) Modifier.clip(RoundedCornerShape(12.dp)).background(palette.card) else Modifier
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 24.dp, bottom = 12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.padding(bottom = 12.dp).then(onCard).then(if (world != World.CLASSIC) Modifier.padding(6.dp) else Modifier),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(R.drawable.ic_square_chess), contentDescription = null,
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)))
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.app_name_title), color = palette.text, fontSize = 24.sp, fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f))
+                        // For e-ink devices with the navigation bar hidden; a game is already saved on Home.
+                        PlayerButton(actions.onSwitchPlayer, actions.onPlayers)
+                        TextButton(onClick = actions.onClose) { Text(stringResource(R.string.close_app)) }
+                    }
+                    actions.update?.let { UpdateNotice(it) }
+                    if (settings.showPlayroom) HomeBuddyCard(settings, earned, actions.onBuddy)
+                    if (game != null) Button(
+                        onClick = actions.onContinue,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.onAccent)
+                    ) { Text(stringResource(if (game.result == "*") R.string.continue_game else R.string.view_last_game), fontSize = 17.sp) }
+                    LandingOption(stringResource(R.string.play_against_computer), onClick = actions.onComputer)
+                    LandingOption(stringResource(R.string.puzzles), stringResource(R.string.puzzles_subtitle), actions.onPuzzles)
+                    actions.club?.let { club ->
+                        LandingOption(if (club.count > 1) stringResource(R.string.club_tile_several) else club.name,
+                            club.club ?: stringResource(R.string.club_tile_sub), actions.onClub)
+                    }
+                    if (actions.online) LandingOption(stringResource(R.string.web_on_play_friend),
+                        if (actions.onlineWaiting > 0) stringResource(R.string.online_needs_you, actions.onlineWaiting)
+                        else stringResource(R.string.web_on_play_friend_sub), actions.onOnline)
+                    LandingOption(stringResource(R.string.over_the_board), onClick = actions.onTwoPlayers)
+                    LandingOption(stringResource(R.string.record_physical_game), onClick = actions.onRecord)
+                    LandingOption(stringResource(R.string.editor_title), stringResource(R.string.editor_subtitle), actions.onSetUp)
+                    LandingOption(stringResource(R.string.chess_clock), stringResource(R.string.chess_clock_subtitle), actions.onClock)
+                }
+                // Below the menu, so the first screen looks as before; scroll down to reach it.
+                Spacer(Modifier.height(24.dp))
+                RecentGamesList(actions.saved, settings, actions.onOpenGame, null, R.string.saved_for_later, actions.onDeleteSaved)
+                Spacer(Modifier.height(12.dp))
+                RecentGamesList(recent, settings, onOpen = actions.onOpenGame, onAll = actions.onHistory)
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp).then(onCard), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = actions.onHistory) { Text(stringResource(R.string.game_history)) }
+                TextButton(onClick = actions.onSettings) { Text(stringResource(R.string.settings_title)) }
+                TextButton(onClick = actions.onHelp) { Text(stringResource(R.string.help_title)) }
+            }
+        }
+    }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- The score next to a move rounds halves up exactly, the same as on the website (+0.35 shows +0.4 on both).
+- An analysis cut short by closing the app shows its progress again when the game is opened.
+- Moving on from a wrong puzzle move stops the engine working out why it was wrong.
+- Behind the scenes: the main screen code is split by screen (game, dialogs, puzzles, history, e-ink Home), and the app and the website share test cases (parity.json).
+
 ## 1.10.0 — December 2026
 - Analyse a finished game: a game played without the evaluation can be rated afterwards (Analyse game at the end of a game, or in the menu), every move with its label and who is ahead, also while you review it. The game's rating does not change.
 - After an inaccuracy, mistake or blunder, the header shows the move the engine would have played ("Mistake · best Nf3").
