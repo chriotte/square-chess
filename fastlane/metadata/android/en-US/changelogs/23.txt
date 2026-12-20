@@ -1,0 +1,1 @@
+Course: with the buddy on, the buddy gives each chapter's tip and explains a wrong move, with Show me. Text mode keeps the move field above the on-screen keyboard on short screens. An analysis cut short by closing the app shows its progress again when the game opens. The score next to a move rounds exactly (+0.35 shows +0.4), the same as on the website.

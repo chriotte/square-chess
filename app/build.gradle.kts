@@ -63,8 +63,8 @@ android {
         buildConfigField("boolean", "DEV_BUILD", devBuild.toString())
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "1.10.0"
+        versionCode = 23
+        versionName = "1.11.0"
         testInstrumentationRunner = if (r8Test) "com.dataespresso.squarechess.smoke.R8SmokeRunner"
             else "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
