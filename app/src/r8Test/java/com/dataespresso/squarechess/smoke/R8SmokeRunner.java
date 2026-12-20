@@ -40,7 +40,12 @@ public final class R8SmokeRunner extends Instrumentation {
             tap("Menu"); tap("Save & home");
             pass("Version 1 saved game survives Room migration in the optimized app");
 
-            tap("Over the board"); tap("Start game");
+            // The Play Store app asks under Play a friend (this device or online); the open source app has the tile itself.
+            AccessibilityNodeInfo friend = nodeMatching(t -> t.equals("Play a friend") || t.equals("Over the board"), "Play a friend or Over the board");
+            boolean asks = "Play a friend".equals(String.valueOf(friend.getText()));
+            click(friend);
+            if (asks) tap("Over the board");
+            tap("Start game");
             node("e2, white pawn"); node("e4, empty");
             tapSquare("e2"); tapSquare("e4"); node("e4, white pawn");
             tapSquare("e7"); tapSquare("e5"); node("e5, black pawn");
@@ -56,13 +61,13 @@ public final class R8SmokeRunner extends Instrumentation {
             tap("Play against computer"); node("Play as White"); tap("Start game");
             node("e2, white pawn"); node("e4, empty");
             tapSquare("e2"); tapSquare("e4"); node("e4, white pawn");
-            nodeMatching(s -> s.matches("[a-h][3-6], black (pawn|knight)"), "engine reply on board");
+            nodeMatching(s -> s.matches("[a-h][3-6], black (pawn|knight)(, .*)?"), "engine reply on board");
             pass("JNI engine replies to e2e4 in the optimized APK");
             tap("Menu"); tap("Save & home");
 
-            tap("Puzzles"); tap("Continue training"); tap("Hint");
+            tap("Puzzles"); tap("Puzzle of the day"); tap("Hint");
             nodeMatching(s -> s.startsWith("Hint:"), "puzzle hint");
-            tap("Exit"); node("Continue training"); tap("‹ Home");
+            tap("Exit"); node("Puzzle of the day"); tap("‹ Home");
             pass("Bundled puzzles, chess notation and hints load");
 
             tap("Chess clock"); tap("Apply time control"); tap("Start clock");
@@ -128,26 +133,53 @@ public final class R8SmokeRunner extends Instrumentation {
         }
         return null;
     }
-    private AccessibilityNodeInfo node(String text) { return nodeMatching(text::equals, text); }
+    /** The exact text, or a square with its state after it ("e5, black pawn, last move"). */
+    private AccessibilityNodeInfo node(String text) { return nodeMatching(s -> s.equals(text) || s.startsWith(text + ", "), text); }
     private AccessibilityNodeInfo nodeMatching(Predicate<String> match, String description) {
-        long end = SystemClock.uptimeMillis() + 15000;
-        int attempts = 0;
+        long end = SystemClock.uptimeMillis() + 30000;
+        int attempts = 0, swipes = 0;
+        swipeLog.setLength(0);
         while (SystemClock.uptimeMillis() < end) {
             for (AccessibilityNodeInfo root : roots()) {
                 AccessibilityNodeInfo prompt = find(root, "Got it"::equals);
                 if (prompt != null) click(prompt);
                 AccessibilityNodeInfo found = find(root, match);
                 if (found != null) return found;
-                if (++attempts % 20 == 0) scroll(root);
+                // Short swipes, down for a while, then back up: Home is longer than a short screen, and items
+                // off the screen are not in the tree (a whole-page scroll can jump past a row of tiles).
+                if (++attempts % 10 == 0) { swipe(root, swipes % 12 < 6); swipes++; }
             }
             SystemClock.sleep(100);
         }
-        throw new AssertionError("Missing UI node: " + description);
+        throw new AssertionError("Missing UI node: " + description + " (swipes: " + swipeLog + ")");
     }
-    private void scroll(AccessibilityNodeInfo n) {
-        if (n == null) return;
-        if (n.isScrollable()) n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);
-        for (int i = 0; i < n.getChildCount(); i++) scroll(n.getChild(i));
+    private AccessibilityNodeInfo scrollable(AccessibilityNodeInfo n) {
+        // Refreshed like find(): a cached node can still describe the screen before the last tap.
+        if (n == null || !n.refresh()) return null;
+        if (n.isScrollable()) return n;
+        for (int i = 0; i < n.getChildCount(); i++) {
+            AccessibilityNodeInfo found = scrollable(n.getChild(i));
+            if (found != null) return found;
+        }
+        return null;
+    }
+    /** A short swipe inside the first scrolling area (never on the board, which has none). */
+    private final StringBuilder swipeLog = new StringBuilder();
+    private void swipe(AccessibilityNodeInfo root, boolean down) {
+        AccessibilityNodeInfo area = scrollable(root);
+        if (area == null) { swipeLog.append("none;"); return; }
+        android.graphics.Rect r = new android.graphics.Rect();
+        area.getBoundsInScreen(r);
+        swipeLog.append(down ? "down" : "up").append(r.toShortString()).append(';');
+        int x = r.centerX(), from = r.top + r.height() * 7 / 10, to = r.top + r.height() * 3 / 10;
+        // Read the command's output to the end, so the swipe has finished before going on.
+        try (android.os.ParcelFileDescriptor out = getUiAutomation().executeShellCommand(
+                "input swipe " + x + " " + (down ? from : to) + " " + x + " " + (down ? to : from) + " 400");
+             java.io.InputStream in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(out)) {
+            byte[] buffer = new byte[256];
+            while (in.read(buffer) != -1) { }
+        } catch (java.io.IOException ignored) { }
+        SystemClock.sleep(600);
     }
     private void click(AccessibilityNodeInfo n) {
         while (!n.isClickable() && n.getParent() != null) n = n.getParent();
