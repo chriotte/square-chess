@@ -16,8 +16,9 @@ object SignInConfig {
     const val server = "https://$host"
     const val clientId = "square-chess-android"
     /** Registered on the server (SC_OAUTH_CLIENTS in site/api/index.php). */
-    const val redirectUri = "org.squarechess.app:/oauth"
-    const val redirectScheme = "org.squarechess.app"
+    /** org.squarechess.app; org.squarechess.app.dev in the dev build, so the two never take each other's sign-in. */
+    const val redirectScheme = BuildConfig.OAUTH_SCHEME
+    const val redirectUri = "$redirectScheme:/oauth"
     const val accountDeleteUrl = "$server/account/delete"
     /** A sign-in left open in the browser longer than this is started again. */
     const val pendingLifetimeMs = 30 * 60 * 1000L

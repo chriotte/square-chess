@@ -66,7 +66,11 @@ fun piecesText(board: Board, side: Side): String =
             if (result == null) typed = "" else error = errorText(result)
         }
     }
-    Column(modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // On a short screen with the on-screen keyboard open there is little room above the keyboard:
+    // the move list shrinks and Show the pieces waits for the keyboard to close, so the move field stays in view.
+    BoxWithConstraints(modifier) {
+    val roomy = maxHeight >= TEXT_MODE_ROOMY
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(if (roomy) 10.dp else 4.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)).card(palette)
             .verticalScroll(scroll).padding(12.dp)) {
             Text(stringResource(R.string.moves_title), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = palette.muted)
@@ -82,7 +86,7 @@ fun piecesText(board: Board, side: Side): String =
                 }
             }
         }
-        TextButton(onClick = { showPieces = !showPieces }) {
+        if (roomy) TextButton(onClick = { showPieces = !showPieces }) {
             Text(stringResource(if (showPieces) R.string.hide_pieces else R.string.show_pieces))
         }
         if (reviewPly == null && s.game?.result == "*") {
@@ -101,4 +105,8 @@ fun piecesText(board: Board, side: Side): String =
             }
         }
     }
+    }
 }
+
+/** Below this height the panel drops Show the pieces, so the move field stays in view. */
+private val TEXT_MODE_ROOMY = 220.dp

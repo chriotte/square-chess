@@ -188,8 +188,8 @@ unchanged.
   Sign in with squarechess.org → Allow. Check that the app shows the username, that a game
   played on the website appears after "Sync now", that a game deleted in the app disappears on
   the website, and that the website's account screen lists the device and can sign it out.
-  Both the release and dev builds claim the `org.squarechess.app` scheme, so with both
-  installed Android asks which app to open.
+  The dev build returns to `org.squarechess.app.dev:/oauth` instead, so it never takes the
+  release build's sign-in when both are installed (the server accepts both addresses).
 
 ## Release checklist
 

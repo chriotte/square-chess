@@ -5,6 +5,8 @@ import android.content.ClipboardManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -201,6 +203,8 @@ class TimelineDeviceTest {
                 tap("Play")
                 waitFor("typed move") { db.games().latest()!!.moves=="e2e4 e7e5 g1f3 b8c6 f1c4" }
                 assertEquals("a different move starts a new line","",db.games().latest()!!.undone)
+                // With the on-screen keyboard open on a short screen, Show the pieces waits for it to close.
+                scenario.onActivity { WindowCompat.getInsetsController(it.window,it.window.decorView).hide(WindowInsetsCompat.Type.ime()) }
                 tap("Show the pieces")
                 waitNode("white pieces") { it.startsWith("White: Ke1, Qd1") && it.contains("Bc4") }
 

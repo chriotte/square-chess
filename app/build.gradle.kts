@@ -52,6 +52,13 @@ android {
         applicationId = "com.dataespresso.squarechess"
         applicationIdSuffix = if (devBuild) ".dev" else null
         manifestPlaceholders["appLabel"] = if (devBuild) "Square Chess Dev" else "Square Chess"
+        // The dev build's icon has a DEV band (src/dev/res), so it stands out next to the Play app.
+        manifestPlaceholders["appIcon"] = if (devBuild) "@mipmap/ic_launcher_dev" else "@mipmap/ic_launcher"
+        // Sign-in returns to this address. The dev build has its own, or Android may hand the Play
+        // app's sign-in to the dev app when both are installed.
+        val oauthScheme = if (devBuild) "org.squarechess.app.dev" else "org.squarechess.app"
+        manifestPlaceholders["oauthScheme"] = oauthScheme
+        buildConfigField("String", "OAUTH_SCHEME", "\"$oauthScheme\"")
         // Features still being tried out (the Buddy pieces) show only in the dev app (with the buddies' artwork).
         buildConfigField("boolean", "DEV_BUILD", devBuild.toString())
         minSdk = 26
@@ -95,6 +102,7 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     if (r8Test) sourceSets.getByName("androidTest").java.setSrcDirs(listOf("src/r8Test/java"))
     sourceSets.getByName("main") {
+        if (devBuild) res.srcDir("src/dev/res")
         if (buddyArt) {
             java.srcDir(privateCopy.resolve("java")); res.srcDir(privateCopy.resolve("res")); assets.srcDir(privateCopy.resolve("assets"))
         } else {

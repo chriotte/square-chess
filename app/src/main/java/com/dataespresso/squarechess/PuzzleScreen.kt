@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.sp
  * One puzzle: the status in the header, the board as large as the screen allows, and the typed
  * move over the board. Wrong moves are only reported; the board keeps the puzzle position.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun PuzzleBoardScreen(
     ui: PuzzleUi, prefs: AppSettings, draft: NotationDraft, earned: Set<Sticker>,
     onMove: (String) -> Unit, onHint: () -> Unit, onHideHint: () -> Unit, onNext: () -> Unit, onExit: () -> Unit,
@@ -252,17 +253,44 @@ import androidx.compose.ui.unit.sp
                 else -> null
             }
             SideEffect { noteRoom=notePlace!=null }
-            if(notePlace!=null && (refuteLine!=null || tip!=null)) {
-                // The explanation of a wrong move, or the chapter's tip, takes the buddy's place for now.
+            val refuteButtons: @Composable () -> Unit = {
+                if(refute?.reply!=null) OutlinedButton(onClick=onTogglePreview,modifier=Modifier.heightIn(min=48.dp)) {
+                    Text(stringResource(if(preview) R.string.refute_hide else R.string.refute_show))
+                }
+                if(!preview && ui.mode?.rated!=true) OutlinedButton(onClick=onSolution,modifier=Modifier.heightIn(min=48.dp)) {
+                    Text(stringResource(R.string.pz_show_solution))
+                }
+            }
+            // With the buddy on, the buddy teaches: it gives the chapter's tip and explains a wrong move.
+            val lesson=refuteLine ?: tip
+            val roomHeight=maxHeight
+            if(prefs.showPlayroom && lesson!=null && (gutter>=BUDDY_GUTTER_MIN || spareBelow>=BUDDY_ROW_MIN)) {
+                val moment=if(refuteLine!=null) BuddyMoment.WRONG else BuddyMoment.THINK
+                val spoken=Modifier.semantics { liveRegion=LiveRegionMode.Polite }
+                if(gutter>=BUDDY_GUTTER_MIN) Column(Modifier.align(Alignment.TopEnd).padding(end=8.dp).width(gutter-16.dp)
+                    .heightIn(max=roomHeight).verticalScroll(rememberScrollState()),
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    BuddyReaction(prefs,earned,moment,spoken.fillMaxWidth(),large=true,text=lesson,
+                        maxHeight=if(refuteLine!=null) roomHeight-120.dp else roomHeight)
+                    refuteButtons()
+                } else if(spareBelow>=BUDDY_LARGE_BELOW+(if(refuteLine!=null) REFUTE_BUTTONS else 0.dp)) Column(
+                    Modifier.align(Alignment.TopCenter).padding(top=side+8.dp).width(minOf(side-16.dp,320.dp)),
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    BuddyReaction(prefs,earned,moment,spoken.fillMaxWidth(),large=true,text=lesson,
+                        maxHeight=spareBelow-8.dp-(if(refuteLine!=null) REFUTE_BUTTONS else 0.dp))
+                    if(refuteLine!=null) FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally)) { refuteButtons() }
+                }
+                else Column(Modifier.align(Alignment.TopCenter).padding(top=side+8.dp).width(side-16.dp).heightIn(max=spareBelow-8.dp)
+                    .verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    BuddyReaction(prefs,earned,moment,spoken.fillMaxWidth(),text=lesson)
+                    if(refuteLine!=null) FlowRow(Modifier.padding(horizontal=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) { refuteButtons() }
+                }
+            } else if(notePlace!=null && lesson!=null) {
+                // Without the buddy: the explanation of a wrong move, or the chapter's tip, in a card.
                 Column(notePlace.clip(RoundedCornerShape(12.dp)).card(palette).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     if(refuteLine!=null) {
                         Text(refuteLine,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
-                        if(refute?.reply!=null) OutlinedButton(onClick=onTogglePreview,modifier=Modifier.heightIn(min=48.dp)) {
-                            Text(stringResource(if(preview) R.string.refute_hide else R.string.refute_show))
-                        }
-                        if(!preview && ui.mode?.rated!=true) OutlinedButton(onClick=onSolution,modifier=Modifier.heightIn(min=48.dp)) {
-                            Text(stringResource(R.string.pz_show_solution))
-                        }
+                        refuteButtons()
                     } else if(tip!=null) Text(buildAnnotatedString {
                         withStyle(SpanStyle(fontWeight=FontWeight.Bold)) { append(stringResource(R.string.course_tip)) }
                         append(" $tip")
@@ -312,6 +340,8 @@ private val BUDDY_ROW_MIN=112.dp
 private val BUDDY_LARGE_BELOW=290.dp
 private val SOLVED_CARD_MIN=140.dp
 private val NOTE_MIN=100.dp
+/** Room for the Show me and Show the solution buttons under the buddy. */
+private val REFUTE_BUTTONS=64.dp
 
 /** The end of a Quick 5 set: counts only, no score. */
 @Composable fun QuickSummary(ui: PuzzleUi, onAgain: () -> Unit, onDone: () -> Unit) {

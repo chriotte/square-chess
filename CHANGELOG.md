@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- In the course, the buddy teaches: it gives the chapter's tip and explains a wrong move, with Show me under it (before, the tip card took the buddy's place).
+- Text mode on short screens: the move field stays above the on-screen keyboard.
+- Developers: the dev build signs in at its own return address, so it no longer takes the store app's sign-in (which looped back to the website), and its icon has a DEV band.
 - The score next to a move rounds halves up exactly, the same as on the website (+0.35 shows +0.4 on both).
 - An analysis cut short by closing the app shows its progress again when the game is opened.
 - Moving on from a wrong puzzle move stops the engine working out why it was wrong.
