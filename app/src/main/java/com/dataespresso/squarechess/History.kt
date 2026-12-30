@@ -21,12 +21,13 @@ import androidx.compose.ui.res.pluralStringResource
 
 /** All saved games, newest first: open one, long-press to delete, import and export PGN. */
 @Composable fun HistoryScreen(history: List<SavedGame>, importing: Boolean, onHome: () -> Unit, onImport: () -> Unit, onExport: () -> Unit,
-                              onOpen: (SavedGame) -> Unit, onDelete: (SavedGame) -> Unit) {
+                              onOpen: (SavedGame) -> Unit, onDelete: (SavedGame) -> Unit, onScan: (() -> Unit)? = null) {
     BackHandler { onHome() }
     Column(Modifier.pageWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             TextButton(onClick=onHome) { Text(stringResource(R.string.home_back)) }
             Spacer(Modifier.weight(1f))
+            if(onScan!=null) TextButton(onClick=onScan) { Text(stringResource(R.string.scan_action)) }
             TextButton(enabled=!importing,onClick=onImport) { Text(stringResource(if(importing) R.string.importing else R.string.import_action)) }
             if(history.isNotEmpty()) TextButton(onClick=onExport) { Text(stringResource(R.string.export_action)) }
         }

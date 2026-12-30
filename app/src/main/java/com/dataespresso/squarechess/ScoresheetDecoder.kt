@@ -120,6 +120,8 @@ const val EMPTY_FIT = -6.0
  */
 class CtcReading(logProbs: Array<FloatArray>, private val inkless: Boolean = false) : CellReading {
     private val frames: Array<DoubleArray> = smooth(logProbs)
+    /** The same in probabilities, for the forward pass. */
+    private val probs: Array<DoubleArray> = Array(frames.size) { t -> DoubleArray(frames[t].size) { exp(frames[t][it]) } }
     private val best = frames.sumOf { f -> f.max() }
     override val text: String = run {
         val sb = StringBuilder(); var prev = 0
@@ -135,33 +137,36 @@ class CtcReading(logProbs: Array<FloatArray>, private val inkless: Boolean = fal
     private val cache = HashMap<String, Double>()
     override fun fit(written: String): Double = if (empty) EMPTY_FIT else cache.getOrPut(written) { forward(written) - best }
 
+    /** log P(written) by the CTC forward pass, in probabilities rescaled every frame (no logarithm per step). */
     private fun forward(written: String): Double {
         val labels = written.mapNotNull { c -> SCORESHEET_ALPHABET.indexOf(c).takeIf { it >= 0 }?.plus(1) }
         val s = 2 * labels.size + 1
         val ext = IntArray(s) { if (it % 2 == 0) 0 else labels[it / 2] }
-        var alpha = DoubleArray(s) { Double.NEGATIVE_INFINITY }
-        alpha[0] = frames[0][0]
-        if (s > 1) alpha[1] = frames[0][ext[1]]
-        for (t in 1 until frames.size) {
-            val next = DoubleArray(s) { Double.NEGATIVE_INFINITY }
+        if (labels.size > probs.size) return Double.NEGATIVE_INFINITY
+        var alpha = DoubleArray(s); var next = DoubleArray(s)
+        alpha[0] = probs[0][0]
+        if (s > 1) alpha[1] = probs[0][ext[1]]
+        var logScale = 0.0
+        for (t in 1 until probs.size) {
+            val p = probs[t]
+            var sum = 0.0
             for (i in 0 until s) {
                 var a = alpha[i]
-                if (i >= 1) a = logAdd(a, alpha[i - 1])
-                if (i >= 2 && ext[i] != 0 && ext[i] != ext[i - 2]) a = logAdd(a, alpha[i - 2])
-                next[i] = a + frames[t][ext[i]]
+                if (i >= 1) a += alpha[i - 1]
+                if (i >= 2 && ext[i] != 0 && ext[i] != ext[i - 2]) a += alpha[i - 2]
+                val v = a * p[ext[i]]
+                next[i] = v; sum += v
             }
-            alpha = next
+            if (sum <= 0.0) return Double.NEGATIVE_INFINITY
+            for (i in 0 until s) next[i] /= sum
+            logScale += ln(sum)
+            val swap = alpha; alpha = next; next = swap
         }
-        return if (s > 1) logAdd(alpha[s - 1], alpha[s - 2]) else alpha[0]
+        val end = if (s > 1) alpha[s - 1] + alpha[s - 2] else alpha[0]
+        return if (end <= 0.0) Double.NEGATIVE_INFINITY else ln(end) + logScale
     }
 
     companion object {
-        private fun logAdd(a: Double, b: Double): Double = when {
-            a == Double.NEGATIVE_INFINITY -> b
-            b == Double.NEGATIVE_INFINITY -> a
-            a > b -> a + ln(1 + exp(b - a))
-            else -> b + ln(1 + exp(a - b))
-        }
         private val partners: Array<IntArray> = Array(SCORESHEET_ALPHABET.length + 1) { k ->
             if (k == 0) IntArray(0) else {
                 val c = SCORESHEET_ALPHABET[k - 1]
@@ -184,7 +189,7 @@ class CtcReading(logProbs: Array<FloatArray>, private val inkless: Boolean = fal
 }
 
 /** Standard algebraic notation for [move] on [board] (before the move), with + or #. */
-fun sanFor(board: Board, move: Move, legal: List<Move> = board.legalMoves()): String {
+fun sanFor(board: Board, move: Move, legal: List<Move> = board.legalMoves(), whileMade: (Board) -> Unit = {}): String {
     val piece = board.getPiece(move.from)
     val type = piece.pieceType
     val sb = StringBuilder()
@@ -196,7 +201,7 @@ fun sanFor(board: Board, move: Move, legal: List<Move> = board.legalMoves()): St
             if (capture) sb.append(fileChar(move.from)).append('x')
         } else {
             sb.append(type.sanSymbol)
-            val rivals = legal.filter { it != move && it.to == move.to && board.getPiece(it.from) == piece }
+            val rivals = if (type == PieceType.KING) emptyList() else legal.filter { it.to == move.to && it != move && board.getPiece(it.from) == piece }
             if (rivals.isNotEmpty()) {
                 val sameFile = rivals.any { it.from.file == move.from.file }
                 val sameRank = rivals.any { it.from.rank == move.from.rank }
@@ -211,6 +216,7 @@ fun sanFor(board: Board, move: Move, legal: List<Move> = board.legalMoves()): St
     }
     board.doMove(move)
     if (board.isKingAttacked) sb.append(if (board.legalMoves().isEmpty()) '#' else '+')
+    whileMade(board)
     board.undoMove()
     return sb.toString()
 }
@@ -314,7 +320,7 @@ class ScoresheetDecoder(
     /** Below this fit (with the form's cost) a move is a guess rather than a reading. */
     val guessBelow: Double = -3.5,
     /** Boxes ahead that check a doubtful move: the best game after each option is decoded this far. */
-    val lookahead: Int = 8,
+    val lookahead: Int = 6,
 ) {
     /** A game so far. Its FEN is worked out only for games that survive pruning. */
     private class Hyp(
@@ -326,28 +332,31 @@ class ScoresheetDecoder(
             when {
                 rootFen != null -> rootFen
                 uci == null -> parent!!.fen
-                else -> Board().run { loadFromFen(parent!!.fen); doMove(Move(uci, sideToMove), false); fen }
+                else -> SCRATCH.get()!!.run { loadFromFen(parent!!.fen); doMove(Move(uci, sideToMove), false); fen }
             }
         }
     }
 
     private class Cand(val uci: String, val san: String, val key: Long, val capture: Boolean) {
-        val to: String get() = uci.substring(2, 4)
+        val to: String = uci.substring(2, 4)
+        val id = "$san $uci"
     }
 
     /** Legal moves with their SAN, by position; bounded, positions repeat mostly within a few boxes. */
+    private val forms = HashMap<String, List<Pair<String, Double>>>()
+
     private val expansions = object : LinkedHashMap<String, List<Cand>>(1024, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Cand>>?) = size > 6000
     }
 
-    private fun candidates(h: Hyp): List<Cand> = expansions.getOrPut(h.fen) {
-        val board = Board().apply { loadFromFen(h.fen) }
+    private fun candidates(h: Hyp): List<Cand> = expansions.getOrPut(h.fen) { expand(h.fen) }
+
+    private fun expand(fen: String): List<Cand> {
+        val board = SCRATCH.get()!!.apply { loadFromFen(fen) }
         val legal = board.legalMoves()
-        legal.map { m ->
-            val san = sanFor(board, m, legal)
-            board.doMove(m)
-            val key = board.incrementalHashKey
-            board.undoMove()
+        return legal.map { m ->
+            var key = 0L
+            val san = sanFor(board, m, legal) { key = it.incrementalHashKey }
             Cand(m.toString(), san, key, 'x' in san)
         }
     }
@@ -362,10 +371,9 @@ class ScoresheetDecoder(
     }
 
     private inner class Run(val cells: List<CellReading>, val fixed: Map<Int, String>) {
-        private val fits = HashMap<String, Double>()
-        fun fit(i: Int, c: Cand): Double = fits.getOrPut("$i ${c.san} ${c.uci}") {
-            val from = c.uci.substring(0, 2)
-            writtenForms(c.san, from, c.to).maxOf { (form, cost) -> cells[i].fit(form) - cost }
+        private val fits = Array(cells.size) { HashMap<String, Double>() }
+        fun fit(i: Int, c: Cand): Double = fits[i].getOrPut(c.id) {
+            forms.getOrPut(c.id) { writtenForms(c.san, c.uci.substring(0, 2), c.to) }.maxOf { (form, cost) -> cells[i].fit(form) - cost }
         }
         fun child(h: Hyp, c: Cand, cell: Int?, score: Double, nextCell: Int, repairs: Int) =
             Hyp(null, c.key, nextCell, score, h, c.uci, c.san, cell, null, repairs, c.to, c.capture)
@@ -449,11 +457,13 @@ class ScoresheetDecoder(
                 val top = local.first().second
                 local.mapIndexed { n, (c, s) ->
                     if (c.uci == h.uci) c to chosenScore
-                    else if (n >= 4 || s < top - 6.0) c to s - 50.0
+                    else if (n >= 3 || s < top - 5.0) c to s - 50.0
                     else {
                         val after = run.child(before, c, cell, before.score + s, cell + 1, before.repairs)
-                        val tail = run.search(after, cell + 1, chosenTail?.cell ?: (cell + 1), width = 8)
-                        c to ((tail?.score ?: Double.NEGATIVE_INFINITY) - before.score)
+                        val tail = run.search(after, cell + 1, chosenTail?.cell ?: (cell + 1), width = 6)
+                        // The chosen move won over the whole game; an option that only does better over
+                        // the next few boxes is a close call, not a better move.
+                        c to minOf((tail?.score ?: Double.NEGATIVE_INFINITY) - before.score, chosenScore)
                     }
                 }.sortedByDescending { it.second }
             }
@@ -472,6 +482,11 @@ class ScoresheetDecoder(
                 if (kind == DecodedKind.CHOSEN) 1.0 else chosen.probability, ranked.take(6))
         }
         return DecodedGame(initialFen, moves, skipped, best.score)
+    }
+
+    private companion object {
+        /** One board per thread for working out positions; loading a FEN is cheaper than a new board. */
+        val SCRATCH: ThreadLocal<Board> = ThreadLocal.withInitial { Board() }
     }
 
     private fun prune(hyps: List<Hyp>, width: Int): List<Hyp> {

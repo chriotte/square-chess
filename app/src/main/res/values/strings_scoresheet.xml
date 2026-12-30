@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Game history</string>
+    <string name="scan_action">Scan sheet</string>
+    <string name="scan_title">Scan a scoresheet</string>
+    <string name="scan_intro">Take a photo of each page of a handwritten scoresheet, or choose pictures you already have. The moves are read on this device; nothing is sent anywhere.</string>
+    <string name="scan_tips">Lay the sheet flat in good light and take the photo straight on, with all the move boxes in view. Add the pages in order.</string>
+    <string name="scan_take_photo">Take photo</string>
+    <string name="scan_choose_image">Choose image</string>
+    <string name="scan_page">Page %1$d</string>
+    <string name="scan_remove_page">Remove</string>
+    <string name="scan_move_page_up">Move up</string>
+    <string name="scan_read">Read the moves</string>
+    <string name="scan_reading">Reading the sheet…</string>
+    <string name="scan_no_boxes">No move boxes were found on page %1$d. Take the photo straight on, with the whole sheet in view and in good light.</string>
+    <string name="scan_image_failed">The picture could not be opened.</string>
+    <string name="scan_summary">%1$d moves read. %2$d to check: they are marked.</string>
+    <string name="scan_check_hint">Tap a move to change it.</string>
+    <string name="scan_kind_guessed">Not legal as written: best guess</string>
+    <string name="scan_kind_added">Not on the sheet: added</string>
+    <string name="scan_kind_unclear">Hard to read</string>
+    <string name="scan_kind_chosen">Set by you</string>
+    <string name="scan_read_as">Read as: %1$s</string>
+    <string name="scan_other_moves">Other moves that fit</string>
+    <string name="scan_on_board">Enter on the board</string>
+    <string name="scan_board_hint">Play the move that was made here.</string>
+    <string name="scan_not_a_move">This box is not a move</string>
+    <string name="scan_added_note">No box holds this move: the moves around it only make sense with a move here.</string>
+    <string name="scan_skipped">%1$d boxes were not read as moves.</string>
+    <string name="scan_white_name">White player</string>
+    <string name="scan_black_name">Black player</string>
+    <string name="scan_result">Result</string>
+    <string name="scan_result_unknown">Not known</string>
+    <string name="scan_save">Save and review</string>
+    <string name="scan_start_again">Start again</string>
+    <string name="scan_no_moves">No moves could be read. Try a sharper photo, straight on.</string>
+    <string name="scan_move_label">Move %1$s</string>
+</resources>

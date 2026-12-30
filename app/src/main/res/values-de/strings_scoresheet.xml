@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Partieverlauf</string>
+    <string name="scan_action">Bogen scannen</string>
+    <string name="scan_title">Partieformular scannen</string>
+    <string name="scan_intro">Fotografiere jede Seite eines handgeschriebenen Partieformulars oder wähle vorhandene Bilder. Die Züge werden auf diesem Gerät gelesen; nichts wird verschickt.</string>
+    <string name="scan_tips">Lege das Blatt flach hin, sorge für gutes Licht und fotografiere gerade von oben, mit allen Zugfeldern im Bild. Füge die Seiten der Reihe nach hinzu.</string>
+    <string name="scan_take_photo">Foto aufnehmen</string>
+    <string name="scan_choose_image">Bild wählen</string>
+    <string name="scan_page">Seite %1$d</string>
+    <string name="scan_remove_page">Entfernen</string>
+    <string name="scan_move_page_up">Nach oben</string>
+    <string name="scan_read">Züge lesen</string>
+    <string name="scan_reading">Formular wird gelesen …</string>
+    <string name="scan_no_boxes">Auf Seite %1$d wurden keine Zugfelder gefunden. Fotografiere gerade von oben, mit dem ganzen Blatt im Bild und bei gutem Licht.</string>
+    <string name="scan_image_failed">Das Bild konnte nicht geöffnet werden.</string>
+    <string name="scan_summary">%1$d Züge gelesen. %2$d zum Prüfen: Sie sind markiert.</string>
+    <string name="scan_check_hint">Tippe auf einen Zug, um ihn zu ändern.</string>
+    <string name="scan_kind_guessed">So nicht regelgerecht: beste Schätzung</string>
+    <string name="scan_kind_added">Fehlt auf dem Blatt: ergänzt</string>
+    <string name="scan_kind_unclear">Schwer lesbar</string>
+    <string name="scan_kind_chosen">Von dir gewählt</string>
+    <string name="scan_read_as">Gelesen als: %1$s</string>
+    <string name="scan_other_moves">Andere passende Züge</string>
+    <string name="scan_on_board">Auf dem Brett eingeben</string>
+    <string name="scan_board_hint">Spiele den Zug, der hier gemacht wurde.</string>
+    <string name="scan_not_a_move">Dieses Feld ist kein Zug</string>
+    <string name="scan_added_note">Kein Feld enthält diesen Zug: Die Züge davor und danach passen nur mit einem Zug hier.</string>
+    <string name="scan_skipped">%1$d Felder wurden nicht als Züge gelesen.</string>
+    <string name="scan_white_name">Weiß</string>
+    <string name="scan_black_name">Schwarz</string>
+    <string name="scan_result">Ergebnis</string>
+    <string name="scan_result_unknown">Unbekannt</string>
+    <string name="scan_save">Speichern und ansehen</string>
+    <string name="scan_start_again">Neu beginnen</string>
+    <string name="scan_no_moves">Es konnten keine Züge gelesen werden. Versuche ein schärferes Foto, gerade von oben.</string>
+    <string name="scan_move_label">Zug %1$s</string>
+</resources>

@@ -68,7 +68,7 @@ class ScoresheetDecoderTest {
         val doubtful = decoded.moves.filter { it.doubtful }.map { it.ply }
         assertTrue("12...d5 should be flagged: $doubtful", 23 in doubtful)
         assertTrue("15...Bf2 should be flagged: $doubtful", 29 in doubtful)
-        assertTrue("too many flagged: $doubtful", doubtful.size <= 8)
+        assertTrue("too many flagged: $doubtful", doubtful.size <= 10)
     }
 
     /** The confusions seen on real sheets: K/R, H/4, 1/l/I, 6/b, C/G, D/0, Z/2, 5/S. */

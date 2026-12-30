@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Historial de partidas</string>
+    <string name="scan_action">Escanear planilla</string>
+    <string name="scan_title">Escanear una planilla</string>
+    <string name="scan_intro">Haz una foto de cada página de una planilla escrita a mano o elige imágenes que ya tengas. Las jugadas se leen en este dispositivo; no se envía nada.</string>
+    <string name="scan_tips">Pon la hoja plana con buena luz y haz la foto de frente, con todas las casillas de jugadas a la vista. Añade las páginas en orden.</string>
+    <string name="scan_take_photo">Hacer foto</string>
+    <string name="scan_choose_image">Elegir imagen</string>
+    <string name="scan_page">Página %1$d</string>
+    <string name="scan_remove_page">Quitar</string>
+    <string name="scan_move_page_up">Subir</string>
+    <string name="scan_read">Leer las jugadas</string>
+    <string name="scan_reading">Leyendo la planilla…</string>
+    <string name="scan_no_boxes">No se encontraron casillas de jugadas en la página %1$d. Haz la foto de frente, con toda la hoja a la vista y buena luz.</string>
+    <string name="scan_image_failed">No se pudo abrir la imagen.</string>
+    <string name="scan_summary">%1$d jugadas leídas. %2$d por revisar: están marcadas.</string>
+    <string name="scan_check_hint">Toca una jugada para cambiarla.</string>
+    <string name="scan_kind_guessed">No es legal tal como está escrita: mejor suposición</string>
+    <string name="scan_kind_added">No está en la planilla: añadida</string>
+    <string name="scan_kind_unclear">Difícil de leer</string>
+    <string name="scan_kind_chosen">Elegida por ti</string>
+    <string name="scan_read_as">Leída como: %1$s</string>
+    <string name="scan_other_moves">Otras jugadas que encajan</string>
+    <string name="scan_on_board">Introducir en el tablero</string>
+    <string name="scan_board_hint">Juega la jugada que se hizo aquí.</string>
+    <string name="scan_not_a_move">Esta casilla no es una jugada</string>
+    <string name="scan_added_note">Ninguna casilla tiene esta jugada: las jugadas de alrededor solo tienen sentido con una jugada aquí.</string>
+    <string name="scan_skipped">%1$d casillas no se leyeron como jugadas.</string>
+    <string name="scan_white_name">Jugador con blancas</string>
+    <string name="scan_black_name">Jugador con negras</string>
+    <string name="scan_result">Resultado</string>
+    <string name="scan_result_unknown">Desconocido</string>
+    <string name="scan_save">Guardar y revisar</string>
+    <string name="scan_start_again">Empezar de nuevo</string>
+    <string name="scan_no_moves">No se pudo leer ninguna jugada. Prueba con una foto más nítida y de frente.</string>
+    <string name="scan_move_label">Jugada %1$s</string>
+</resources>

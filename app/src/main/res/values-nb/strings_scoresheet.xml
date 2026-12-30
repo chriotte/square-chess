@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Partihistorikk</string>
+    <string name="scan_action">Skann skjema</string>
+    <string name="scan_title">Skann et partiskjema</string>
+    <string name="scan_intro">Ta et bilde av hver side av et håndskrevet partiskjema, eller velg bilder du allerede har. Trekkene leses på denne enheten; ingenting sendes noe sted.</string>
+    <string name="scan_tips">Legg arket flatt i godt lys og ta bildet rett ovenfra, med alle trekkfeltene synlige. Legg til sidene i rekkefølge.</string>
+    <string name="scan_take_photo">Ta bilde</string>
+    <string name="scan_choose_image">Velg bilde</string>
+    <string name="scan_page">Side %1$d</string>
+    <string name="scan_remove_page">Fjern</string>
+    <string name="scan_move_page_up">Flytt opp</string>
+    <string name="scan_read">Les trekkene</string>
+    <string name="scan_reading">Leser skjemaet …</string>
+    <string name="scan_no_boxes">Fant ingen trekkfelt på side %1$d. Ta bildet rett ovenfra, med hele arket synlig og i godt lys.</string>
+    <string name="scan_image_failed">Bildet kunne ikke åpnes.</string>
+    <string name="scan_summary">%1$d trekk lest. %2$d å sjekke: de er merket.</string>
+    <string name="scan_check_hint">Trykk på et trekk for å endre det.</string>
+    <string name="scan_kind_guessed">Ikke lovlig slik det står: beste gjetning</string>
+    <string name="scan_kind_added">Mangler på arket: lagt til</string>
+    <string name="scan_kind_unclear">Vanskelig å lese</string>
+    <string name="scan_kind_chosen">Valgt av deg</string>
+    <string name="scan_read_as">Lest som: %1$s</string>
+    <string name="scan_other_moves">Andre trekk som passer</string>
+    <string name="scan_on_board">Skriv inn på brettet</string>
+    <string name="scan_board_hint">Spill trekket som ble gjort her.</string>
+    <string name="scan_not_a_move">Dette feltet er ikke et trekk</string>
+    <string name="scan_added_note">Ingen felt har dette trekket: trekkene rundt gir bare mening med et trekk her.</string>
+    <string name="scan_skipped">%1$d felt ble ikke lest som trekk.</string>
+    <string name="scan_white_name">Spiller med hvit</string>
+    <string name="scan_black_name">Spiller med svart</string>
+    <string name="scan_result">Resultat</string>
+    <string name="scan_result_unknown">Ukjent</string>
+    <string name="scan_save">Lagre og gå gjennom</string>
+    <string name="scan_start_again">Begynn på nytt</string>
+    <string name="scan_no_moves">Ingen trekk kunne leses. Prøv et skarpere bilde, rett ovenfra.</string>
+    <string name="scan_move_label">Trekk %1$s</string>
+</resources>

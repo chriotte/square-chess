@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ 对局记录</string>
+    <string name="scan_action">扫描记录纸</string>
+    <string name="scan_title">扫描棋谱记录纸</string>
+    <string name="scan_intro">为手写记录纸的每一页拍照，或选择已有的图片。着法在本设备上识别，不会发送到任何地方。</string>
+    <string name="scan_tips">把记录纸平放在光线充足的地方，正对着拍照，让所有着法格都在画面内。按顺序添加各页。</string>
+    <string name="scan_take_photo">拍照</string>
+    <string name="scan_choose_image">选择图片</string>
+    <string name="scan_page">第 %1$d 页</string>
+    <string name="scan_remove_page">移除</string>
+    <string name="scan_move_page_up">上移</string>
+    <string name="scan_read">识别着法</string>
+    <string name="scan_reading">正在识别记录纸…</string>
+    <string name="scan_no_boxes">第 %1$d 页没有找到着法格。请正对着拍照，让整张纸都在画面内，并保证光线充足。</string>
+    <string name="scan_image_failed">无法打开这张图片。</string>
+    <string name="scan_summary">已识别 %1$d 步着法，其中 %2$d 步需要检查，已标出。</string>
+    <string name="scan_check_hint">点按某步着法即可修改。</string>
+    <string name="scan_kind_guessed">按所写不合规则：最佳猜测</string>
+    <string name="scan_kind_added">记录纸上没有：已补上</string>
+    <string name="scan_kind_unclear">难以辨认</string>
+    <string name="scan_kind_chosen">由你设定</string>
+    <string name="scan_read_as">识别为：%1$s</string>
+    <string name="scan_other_moves">其他可能的着法</string>
+    <string name="scan_on_board">在棋盘上输入</string>
+    <string name="scan_board_hint">走出这里实际下的那步棋。</string>
+    <string name="scan_not_a_move">这一格不是着法</string>
+    <string name="scan_added_note">没有哪一格写着这步棋：只有在这里补上一步，前后的着法才说得通。</string>
+    <string name="scan_skipped">有 %1$d 格未被识别为着法。</string>
+    <string name="scan_white_name">执白方</string>
+    <string name="scan_black_name">执黑方</string>
+    <string name="scan_result">结果</string>
+    <string name="scan_result_unknown">未知</string>
+    <string name="scan_save">保存并复盘</string>
+    <string name="scan_start_again">重新开始</string>
+    <string name="scan_no_moves">没有识别出任何着法。请正对着拍一张更清晰的照片。</string>
+    <string name="scan_move_label">第 %1$s 步</string>
+</resources>
