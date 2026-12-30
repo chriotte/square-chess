@@ -7,7 +7,7 @@ import java.io.File
 import kotlin.math.abs
 
 class ScoresheetReaderTest {
-    private val reader = ScoresheetReader(File("src/main/assets/${ScoresheetReader.ASSET}").readBytes())
+    private val reader = ScoresheetReader(File("src/dev/assets/${ScoresheetReader.ASSET}").readBytes())
 
     /** The Kotlin network gives what the training code's own (quantised) forward pass gave. */
     @Test fun matchesTheTrainingCode() {

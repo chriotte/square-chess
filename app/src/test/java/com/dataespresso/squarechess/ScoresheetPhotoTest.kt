@@ -14,7 +14,7 @@ class ScoresheetPhotoTest {
         val photos = System.getenv("SCORESHEET_PHOTOS")?.split(':')?.map(::File)
         assumeTrue(photos != null && photos.all { it.exists() })
         val played = System.getenv("SCORESHEET_MOVES")?.trim()?.split(Regex("\\s+")) ?: ScoresheetDecoderTest.PLAYED
-        val reader = ScoresheetReader(File("src/main/assets/${ScoresheetReader.ASSET}").readBytes())
+        val reader = ScoresheetReader(File("src/dev/assets/${ScoresheetReader.ASSET}").readBytes())
         val t0 = System.nanoTime()
         val greys = photos!!.map { readPgm(it.readBytes()) }
         val scan = ScoresheetScan.read(greys, reader)

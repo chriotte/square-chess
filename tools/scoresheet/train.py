@@ -1,4 +1,4 @@
-"""Trains the scoresheet recogniser (app/src/main/assets/scoresheet/reader.bin).
+"""Trains the scoresheet recogniser (app/src/dev/assets/scoresheet/reader.bin; packaged in the dev app only).
 
 Everything here runs offline; the app itself never trains or sends anything.
 

@@ -8,4 +8,4 @@ app/src/main/assets/** text eol=lf
 *.png binary
 *.jar binary
 # The scoresheet recogniser's weights are binary.
-app/src/main/assets/scoresheet/*.bin binary
+app/src/dev/assets/scoresheet/*.bin binary
