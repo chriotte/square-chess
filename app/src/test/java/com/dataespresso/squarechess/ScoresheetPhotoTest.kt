@@ -19,7 +19,8 @@ class ScoresheetPhotoTest {
         val greys = photos!!.map { readPgm(it.readBytes()) }
         val scan = ScoresheetScan.read(greys, reader)
         val t1 = System.nanoTime()
-        println("pages: ${scan.pages.map { "${it.rows} rows, level ${it.angle}" }}; boxes ${scan.boxes.size}; ${(t1 - t0) / 1_000_000} ms")
+        println("pages: ${scan.pages.map { "${it.rows} rows, level ${it.angle}, header ${it.header?.let { a -> "${a.x},${a.y} ${a.width}x${a.height}" }}" }}; boxes ${scan.boxes.size}; ${(t1 - t0) / 1_000_000} ms")
+        println("crossed out: ${scan.boxes.withIndex().filter { it.value.box.struck }.map { it.index }}")
         val decoded = ScoresheetDecoder().decode(scan.readings)
         println("decoded in ${(System.nanoTime() - t1) / 1_000_000} ms")
         val texts = scan.readings.map { it.text }

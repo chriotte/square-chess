@@ -120,7 +120,7 @@ class ScoresheetDecoderTest {
 
     @Test fun aBoxFixedByThePersonIsKept() {
         // Force 12...e6 (not what was played): the rest still decodes, around it.
-        val decoded = ScoresheetDecoder().decode(cells(sheet.take(30)), fixed = mapOf(23 to "d7d6"))
+        val decoded = ScoresheetDecoder().decode(cells(sheet.take(30)), edits = SheetEdits(boxes = mapOf(23 to "d7d6")))
         assertEquals("d6", decoded.moves[23].san)
         assertEquals(DecodedKind.CHOSEN, decoded.moves[23].kind)
     }

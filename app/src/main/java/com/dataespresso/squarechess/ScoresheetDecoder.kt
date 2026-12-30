@@ -236,7 +236,8 @@ fun writtenForms(san: String, from: String, to: String): List<Pair<String, Doubl
     if (body.startsWith("O-O")) {
         add(body.replace("-", ""), 0.3)
     } else {
-        val pawn = body[0] in 'A'..'H'
+        // From the SAN, where a pawn's file is small and a bishop's B is not.
+        val pawn = san[0] in 'a'..'h'
         if ('X' in body) {
             add(body.replace("X", ""), 1.2)
             if (pawn) { add(body.substring(1), 0.2); add(body.substring(2), 2.0) }
@@ -275,13 +276,17 @@ enum class DecodedKind {
     GUESSED,
     /** No box: a move the decoder added because the sheet seems to have left it out. */
     ADDED,
-    /** Set by the person checking the sheet. */
+    /** Set by the person checking the sheet (a box's move, or a move they put in). */
     CHOSEN,
 }
 
 data class MoveOption(val san: String, val uci: String, val probability: Double)
 
-/** One half-move of the decoded game. [cell] is the box it was read from (null for [DecodedKind.ADDED]). */
+/**
+ * One half-move of the decoded game. [cell] is the box it was read from (null for a move without a
+ * box: [DecodedKind.ADDED], or put in by the person). [at] is [cell], or for a move without a box,
+ * the box it comes before (the number of boxes when it comes after them all).
+ */
 data class DecodedMove(
     val ply: Int,
     val cell: Int?,
@@ -292,9 +297,12 @@ data class DecodedMove(
     val confidence: Double,
     /** The best moves at this point, most likely first (includes this move). */
     val options: List<MoveOption>,
+    val at: Int,
 ) {
     /** Worth a look from the person: not read clearly. */
     val doubtful: Boolean get() = kind == DecodedKind.GUESSED || kind == DecodedKind.ADDED || (kind == DecodedKind.READ && confidence < 0.8)
+    /** Set or put in by the person checking the sheet. */
+    val byHand: Boolean get() = kind == DecodedKind.CHOSEN
 }
 
 data class DecodedGame(
@@ -303,12 +311,34 @@ data class DecodedGame(
     /** Boxes that the decoder treated as not holding a move. */
     val skippedCells: List<Int>,
     val score: Double,
+    /** Boxes read (up to the last with ink). */
+    val boxes: Int = 0,
+    /** Boxes whose move set by the person no longer fits the moves before it, so it was left out. */
+    val unfit: List<Int> = emptyList(),
+    /** Boxes before which moves put in by the person no longer fit, so they were left out. */
+    val unfitAdded: List<Int> = emptyList(),
 ) {
     val uci: List<String> get() = moves.map { it.uci }
 }
 
 /** A box the person fixed: the move played there, or [NO_MOVE] for a box that holds no move. */
 const val NO_MOVE = "-"
+
+/**
+ * What the person changed on the check screen; the decoder keeps to it. Moves are given as SAN or
+ * UCI and must be legal where they fall; one that is not is reported in [DecodedGame.unfit].
+ */
+data class SheetEdits(
+    /** Box to the move written there, or [NO_MOVE]. */
+    val boxes: Map<Int, String> = emptyMap(),
+    /** Moves without a box that the person put in, played before the box of the key (in that order). */
+    val added: Map<Int, List<String>> = emptyMap(),
+    /** Boxes before which the decoder adds no move of its own (the person took one out there). */
+    val noAdd: Set<Int> = emptySet(),
+)
+
+/** A position as a map key: the pieces, the side to move and castling (move counters and en passant left out). */
+internal fun positionKey(fen: String): String = fen.split(' ').take(3).joinToString(" ")
 
 class ScoresheetDecoder(
     val beamWidth: Int = 48,
@@ -322,43 +352,40 @@ class ScoresheetDecoder(
     /** Boxes ahead that check a doubtful move: the best game after each option is decoded this far. */
     val lookahead: Int = 6,
 ) {
-    /** A game so far. Its FEN is worked out only for games that survive pruning. */
+    /** A game so far: [cell] is the next box to read. */
     private class Hyp(
-        private val rootFen: String?, val key: Long, val cell: Int, val score: Double, val parent: Hyp?, val uci: String?,
+        val fen: String, val key: String, val cell: Int, val score: Double, val parent: Hyp?, val uci: String?,
         val san: String?, val fromCell: Int?, val skipped: Int?, val repairs: Int,
-        val lastTo: String?, val lastCapture: Boolean,
-    ) {
-        val fen: String by lazy {
-            when {
-                rootFen != null -> rootFen
-                uci == null -> parent!!.fen
-                else -> SCRATCH.get()!!.run { loadFromFen(parent!!.fen); doMove(Move(uci, sideToMove), false); fen }
-            }
-        }
-    }
+        val lastTo: String?, val lastCapture: Boolean, val hand: Boolean,
+    )
 
-    private class Cand(val uci: String, val san: String, val key: Long, val capture: Boolean) {
+    /** A legal move with its SAN and the position it leads to. */
+    private class Cand(val uci: String, val san: String, val fen: String, val capture: Boolean) {
+        val key = positionKey(fen)
         val to: String = uci.substring(2, 4)
         val id = "$san $uci"
     }
 
-    /** Legal moves with their SAN, by position; bounded, positions repeat mostly within a few boxes. */
+    /** Written forms by move. */
     private val forms = HashMap<String, List<Pair<String, Double>>>()
 
+    /** Legal moves by position; bounded, positions repeat mostly within a few boxes. */
     private val expansions = object : LinkedHashMap<String, List<Cand>>(1024, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Cand>>?) = size > 6000
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Cand>>?) = size > 4000
     }
 
-    private fun candidates(h: Hyp): List<Cand> = expansions.getOrPut(h.fen) { expand(h.fen) }
+    private fun candidates(h: Hyp): List<Cand> = candidates(h.fen)
+    private fun candidates(fen: String): List<Cand> = synchronized(expansions) { expansions[fen] } ?: expand(fen).also { synchronized(expansions) { expansions[fen] = it } }
 
+    /** The legal moves in UCI order, so that the website's decoder meets them in the same order. */
     private fun expand(fen: String): List<Cand> {
         val board = SCRATCH.get()!!.apply { loadFromFen(fen) }
         val legal = board.legalMoves()
         return legal.map { m ->
-            var key = 0L
-            val san = sanFor(board, m, legal) { key = it.incrementalHashKey }
-            Cand(m.toString(), san, key, 'x' in san)
-        }
+            var after = ""
+            val san = sanFor(board, m, legal) { after = it.fen }
+            Cand(m.toString(), san, after, 'x' in san)
+        }.sortedBy { it.uci }
     }
 
     /** A weak sense of what is played: recaptures and checks are common. */
@@ -370,87 +397,136 @@ class ScoresheetDecoder(
         return p
     }
 
-    private inner class Run(val cells: List<CellReading>, val fixed: Map<Int, String>) {
-        private val fits = Array(cells.size) { HashMap<String, Double>() }
-        fun fit(i: Int, c: Cand): Double = fits[i].getOrPut(c.id) {
-            forms.getOrPut(c.id) { writtenForms(c.san, c.uci.substring(0, 2), c.to) }.maxOf { (form, cost) -> cells[i].fit(form) - cost }
-        }
-        fun child(h: Hyp, c: Cand, cell: Int?, score: Double, nextCell: Int, repairs: Int) =
-            Hyp(null, c.key, nextCell, score, h, c.uci, c.san, cell, null, repairs, c.to, c.capture)
-        fun skip(h: Hyp, i: Int, score: Double, repairs: Int) =
-            Hyp(null, h.key, i + 1, score, h, null, null, null, i, repairs, h.lastTo, h.lastCapture)
+    private fun matches(c: Cand, move: String) = c.uci == move || c.san == move
 
-        /** Beam search over boxes [start] until [end] (exclusive), from [from]. */
-        fun search(from: Hyp, start: Int, end: Int, width: Int = beamWidth): Hyp? {
+    private inner class Run(val cells: List<CellReading>, val edits: SheetEdits) {
+        private val fits = Array(cells.size) { HashMap<String, Double>() }
+        /** Boxes where an edit did not fit (main search only). */
+        val unfit = LinkedHashSet<Int>()
+        val unfitAdded = LinkedHashSet<Int>()
+        fun fit(i: Int, c: Cand): Double = fits[i].getOrPut(c.id) {
+            synchronized(forms) { forms.getOrPut(c.id) { writtenForms(c.san, c.uci.substring(0, 2), c.to) } }.maxOf { (form, cost) -> cells[i].fit(form) - cost }
+        }
+        fun child(h: Hyp, c: Cand, cell: Int?, score: Double, nextCell: Int, repairs: Int, hand: Boolean = false) =
+            Hyp(c.fen, c.key, nextCell, score, h, c.uci, c.san, cell, null, repairs, c.to, c.capture, hand)
+        fun skip(h: Hyp, i: Int, score: Double, repairs: Int) =
+            Hyp(h.fen, h.key, i + 1, score, h, null, null, null, i, repairs, h.lastTo, h.lastCapture, false)
+
+        /** Plays the person's moves without a box on [h]; null when one is not legal there. */
+        fun playAdded(h: Hyp, moves: List<String>, at: Int): Hyp? {
+            var cur = h
+            for (m in moves) {
+                val c = candidates(cur).firstOrNull { matches(it, m) } ?: return null
+                cur = child(cur, c, null, cur.score, at, cur.repairs, hand = true)
+            }
+            return cur
+        }
+
+        /**
+         * Beam search over boxes [start] until [end] (exclusive), from [from]. The first [skipAdded]
+         * of the person's moves before box [start] are already played. [addAtStart]: the decoder may
+         * add a move of its own before box [start].
+         */
+        fun search(from: Hyp, start: Int, end: Int, width: Int = beamWidth, skipAdded: Int = 0, addAtStart: Boolean = false, main: Boolean = false): Hyp? {
             var beam = listOf(from)
-            for (i in start until end) {
-                val next = ArrayList<Hyp>()
-                val forced = fixed[i]
-                var bestFit = Double.NEGATIVE_INFINITY
-                // A box with little on it costs less to pass over than a full move.
-                val skipHere = skipCost * (cells[i].text.length / 3.0).coerceIn(0.34, 1.0)
-                for (h in beam) {
-                    if (forced == NO_MOVE) {
-                        next += skip(h, i, h.score, h.repairs); continue
-                    }
-                    if (candidates(h).isEmpty()) {
-                        // The game is over (mate or stalemate): what follows is a closing mark or a note.
-                        next += skip(h, i, h.score - skipHere, h.repairs); continue
-                    }
-                    for (c in candidates(h)) {
-                        if (forced != null && c.uci != forced) continue
-                        val f = if (forced != null) 0.0 else fit(i, c)
-                        bestFit = max(bestFit, f)
-                        next += child(h, c, i, h.score + f + prior(h, c), i + 1, h.repairs)
-                    }
-                    if (forced == null && h.repairs < maxRepairs) {
-                        // The box holds no move (crossed out, a note).
-                        next += skip(h, i, h.score - skipHere, h.repairs + 1)
-                    }
+            var i = start
+            while (true) {
+                val added = edits.added[i]?.drop(if (i == start) skipAdded else 0).orEmpty()
+                if (added.isNotEmpty()) {
+                    val played = beam.mapNotNull { playAdded(it, added, i) }
+                    if (played.isEmpty()) { if (main) unfitAdded += i } else beam = played
                 }
-                // Nothing fits this box well: perhaps a move before it was not written down. Try adding
-                // one move, then reading the box as the move after it (from the best few games only).
-                if (forced == null && bestFit < -3.0) for (h in beam.take(4)) {
-                    if (h.repairs >= maxRepairs || h.parent == null) continue
-                    for (a in candidates(h)) {
-                        val added = child(h, a, null, h.score - addCost + prior(h, a), i, h.repairs + 1)
-                        for (c in candidates(added)) {
-                            val f = fit(i, c)
-                            if (f > -2.0) next += child(added, c, i, added.score + f + prior(added, c), i + 1, added.repairs)
-                        }
-                    }
+                if (i >= end) break
+                var next = step(beam, i, edits.boxes[i], addAtStart || i > start)
+                if (next.isEmpty() && edits.boxes[i] != null) {
+                    if (main) unfit += i
+                    next = step(beam, i, null, addAtStart || i > start)
                 }
                 beam = prune(next, width)
                 if (beam.isEmpty()) return null
+                i++
             }
             return beam.firstOrNull()
+        }
+
+        private fun step(beam: List<Hyp>, i: Int, forced: String?, mayAdd: Boolean): List<Hyp> {
+            val next = ArrayList<Hyp>()
+            var bestFit = Double.NEGATIVE_INFINITY
+            // A box with little on it costs less to pass over than a full move.
+            val skipHere = skipCost * (cells[i].text.length / 3.0).coerceIn(0.34, 1.0)
+            for (h in beam) {
+                if (forced == NO_MOVE) {
+                    next += skip(h, i, h.score, h.repairs); continue
+                }
+                val cands = candidates(h)
+                if (cands.isEmpty()) {
+                    // The game is over (mate or stalemate): what follows is a closing mark or a note.
+                    if (forced == null) next += skip(h, i, h.score - skipHere, h.repairs)
+                    continue
+                }
+                for (c in cands) {
+                    if (forced != null && !matches(c, forced)) continue
+                    val f = if (forced != null) 0.0 else fit(i, c)
+                    bestFit = max(bestFit, f)
+                    next += child(h, c, i, h.score + f + prior(h, c), i + 1, h.repairs)
+                }
+                if (forced == null && h.repairs < maxRepairs) {
+                    // The box holds no move (crossed out, a note).
+                    next += skip(h, i, h.score - skipHere, h.repairs + 1)
+                }
+            }
+            // Nothing fits this box well: perhaps a move before it was not written down. Try adding
+            // one move, then reading the box as the move after it (from the best few games only).
+            if (forced == null && bestFit < -3.0 && mayAdd && i !in edits.noAdd) for (h in beam.take(4)) {
+                if (h.repairs >= maxRepairs) continue
+                for (a in candidates(h)) {
+                    val added = child(h, a, null, h.score - addCost + prior(h, a), i, h.repairs + 1)
+                    for (c in candidates(added)) {
+                        val f = fit(i, c)
+                        if (f > -2.0) next += child(added, c, i, added.score + f + prior(added, c), i + 1, added.repairs)
+                    }
+                }
+            }
+            return next
         }
     }
 
     /**
-     * Decodes [cells] (in the order of play: 1. White, 1. Black, 2. White ...) from [initialFen].
-     * [fixed] holds boxes the person fixed: box index to a UCI move, or [NO_MOVE].
+     * Decodes [cells] (in the order of play: 1. White, 1. Black, 2. White ...) from [initialFen],
+     * keeping to [edits]. With [prefix], those moves are kept as they are (with [prefixSkipped],
+     * the boxes before [from] that hold no move), and only the boxes from [from] on are decoded:
+     * after a correction, the moves before it stay and the ones after it are read again.
      */
-    fun decode(cells: List<CellReading>, initialFen: String = START_FEN, fixed: Map<Int, String> = emptyMap()): DecodedGame {
-        val used = cells.subList(0, cells.indexOfLast { !it.empty } + 1)
-        val run = Run(used, fixed)
-        val startBoard = Board().apply { loadFromFen(initialFen) }
-        val root = Hyp(startBoard.fen, startBoard.incrementalHashKey, 0, 0.0, null, null, null, null, null, 0, null, false)
-        val best = run.search(root, 0, used.size) ?: return DecodedGame(initialFen, emptyList(), emptyList(), 0.0)
+    fun decode(
+        cells: List<CellReading>, initialFen: String = START_FEN, edits: SheetEdits = SheetEdits(),
+        prefix: List<DecodedMove> = emptyList(), prefixSkipped: List<Int> = emptyList(), from: Int = 0,
+    ): DecodedGame {
+        val used = cells.subList(0, minOf(cells.size, max(cells.indexOfLast { !it.empty } + 1, from)))
+        val run = Run(used, edits)
+        val board = Board().apply { loadFromFen(initialFen) }
+        for (m in prefix) board.doMove(Move(m.uci, board.sideToMove))
+        val last = prefix.lastOrNull()
+        val rootFen = board.fen
+        val root = Hyp(rootFen, positionKey(rootFen), from, 0.0, null, null, null, null, null, 0,
+            last?.uci?.substring(2, 4), last?.san?.contains('x') == true, false)
+        val already = prefix.count { it.cell == null && it.byHand && it.at == from }
+        val best = run.search(root, from, used.size, skipAdded = already, addAtStart = prefix.isNotEmpty(), main = true)
+            ?: return DecodedGame(initialFen, prefix, prefixSkipped, 0.0, used.size, run.unfit.toList(), run.unfitAdded.toList())
         val chain = generateSequence(best) { it.parent }.toList().asReversed()
-        val moves = ArrayList<DecodedMove>(); val skipped = ArrayList<Int>()
+        val moves = ArrayList(prefix); val skipped = ArrayList(prefixSkipped)
         for (k in 1 until chain.size) {
             val h = chain[k]; val before = chain[k - 1]
             if (h.uci == null) { h.skipped?.let { skipped += it }; continue }
             val cell = h.fromCell
             val options = candidates(before)
+            val pinned = cell != null && edits.boxes[cell]?.let { p -> p == h.uci || p == h.san } == true
             val local = options.map { c -> c to (if (cell == null) 0.0 else run.fit(cell, c)) + prior(before, c) }
                 .sortedByDescending { it.second }
             // Score each strong option by the best game that follows it for a few boxes, so a move the
             // rest of the game contradicts loses its weight.
             val localTop = local.first().second
             val localShare = exp(local.first { it.first.uci == h.uci }.second - localTop) / local.sumOf { exp(it.second - localTop) }
-            val scored = if (cell == null || cell in fixed || localShare > 0.9) local else {
+            val scored = if (cell == null || pinned || localShare > 0.9) local else {
                 val end = minOf(used.size, cell + 1 + lookahead)
                 val chosenTail = chain.lastOrNull { it.cell <= end && it.cell >= cell + 1 }
                 val chosenScore = (chosenTail?.score ?: h.score) - before.score
@@ -460,7 +536,7 @@ class ScoresheetDecoder(
                     else if (n >= 3 || s < top - 5.0) c to s - 50.0
                     else {
                         val after = run.child(before, c, cell, before.score + s, cell + 1, before.repairs)
-                        val tail = run.search(after, cell + 1, chosenTail?.cell ?: (cell + 1), width = 6)
+                        val tail = run.search(after, cell + 1, chosenTail?.cell ?: (cell + 1), width = 6, addAtStart = true)
                         // The chosen move won over the whole game; an option that only does better over
                         // the next few boxes is a close call, not a better move.
                         c to minOf((tail?.score ?: Double.NEGATIVE_INFINITY) - before.score, chosenScore)
@@ -473,15 +549,26 @@ class ScoresheetDecoder(
             val ranked = weights.map { (c, w) -> MoveOption(c.san, c.uci, w / total) }
             val chosen = ranked.first { it.uci == h.uci }
             val kind = when {
-                cell == null -> DecodedKind.ADDED
-                fixed[cell] != null -> DecodedKind.CHOSEN
+                cell == null -> if (h.hand) DecodedKind.CHOSEN else DecodedKind.ADDED
+                pinned -> DecodedKind.CHOSEN
                 run.fit(cell, options.first { it.uci == h.uci }) < guessBelow -> DecodedKind.GUESSED
                 else -> DecodedKind.READ
             }
             moves += DecodedMove(moves.size, cell, h.san!!, h.uci, kind,
-                if (kind == DecodedKind.CHOSEN) 1.0 else chosen.probability, ranked.take(6))
+                if (kind == DecodedKind.CHOSEN) 1.0 else chosen.probability, ranked.take(6), cell ?: h.cell)
         }
-        return DecodedGame(initialFen, moves, skipped, best.score)
+        return DecodedGame(initialFen, moves, skipped, best.score, used.size, run.unfit.toList(), run.unfitAdded.toList())
+    }
+
+    /** The legal moves on [fen] that best fit [reading], most likely first (for a box read as no move). */
+    fun optionsFor(reading: CellReading, fen: String, count: Int = 5): List<MoveOption> {
+        val scored = candidates(fen).map { c ->
+            c to synchronized(forms) { forms.getOrPut(c.id) { writtenForms(c.san, c.uci.substring(0, 2), c.to) } }.maxOf { (form, cost) -> reading.fit(form) - cost }
+        }.sortedByDescending { it.second }
+        if (scored.isEmpty()) return emptyList()
+        val top = scored.first().second
+        val total = scored.sumOf { exp(it.second - top) }
+        return scored.take(count).map { (c, s) -> MoveOption(c.san, c.uci, exp(s - top) / total) }
     }
 
     private companion object {
@@ -489,12 +576,12 @@ class ScoresheetDecoder(
         val SCRATCH: ThreadLocal<Board> = ThreadLocal.withInitial { Board() }
     }
 
+    /** The best game for each position, best first; equal scores keep the order they came in. */
     private fun prune(hyps: List<Hyp>, width: Int): List<Hyp> {
-        val byPosition = HashMap<Long, Hyp>()
+        val byPosition = LinkedHashMap<String, Hyp>()
         for (h in hyps) {
-            val k = h.key
-            val old = byPosition[k]
-            if (old == null || old.score < h.score) byPosition[k] = h
+            val old = byPosition[h.key]
+            if (old == null || old.score < h.score) byPosition[h.key] = h
         }
         return byPosition.values.sortedByDescending { it.score }.take(width)
     }
@@ -506,5 +593,5 @@ fun DecodedGame.result(): String {
     return position.automaticResult() ?: "*"
 }
 
-/** Average confidence, for a summary line. */
+/** Moves worth a look. */
 fun DecodedGame.doubtfulCount(): Int = moves.count { it.doubtful }

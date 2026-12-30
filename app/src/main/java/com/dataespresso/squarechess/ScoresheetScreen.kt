@@ -138,7 +138,7 @@ private fun moveLabel(ply: Int, initialFen: String): String {
         val s = scan ?: return
         fixed = newFixed; deciding = true
         scope.launch {
-            decoded = withContext(Dispatchers.Default) { decoder.decode(s.readings, fixed = newFixed) }
+            decoded = withContext(Dispatchers.Default) { decoder.decode(s.readings, edits = SheetEdits(boxes = newFixed)) }
             deciding = false
         }
     }

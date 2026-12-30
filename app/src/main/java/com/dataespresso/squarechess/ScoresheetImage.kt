@@ -29,14 +29,23 @@ class GreyImage(val width: Int, val height: Int, val px: FloatArray) {
     init { require(px.size == width * height) }
 }
 
-/** One box on the sheet: [ink] in 0..1 (1 is ink), and where it is on the levelled page. */
-class SheetBox(val ink: GreyImage, val x: Int, val y: Int, val column: Int, val row: Int, val black: Boolean) {
+/**
+ * One box on the sheet: [ink] in 0..1 (1 is ink), and where it is on the levelled page. [struck]: the
+ * box had writing crossed out, which [ink] leaves out (what is left is the move written instead).
+ */
+class SheetBox(val ink: GreyImage, val x: Int, val y: Int, val column: Int, val row: Int, val black: Boolean, val struck: Boolean = false) {
     /** Total ink, in pixels' worth. */
     val amount: Float = ink.px.sum()
 }
 
-/** What was found on one page: the boxes in reading order (row by row, White then Black, columns left to right). */
-class SheetPage(val boxes: List<SheetBox>, val page: GreyImage, val angle: Double, val rowHeight: Float) {
+/** A part of the levelled page. */
+class PageArea(val x: Int, val y: Int, val width: Int, val height: Int)
+
+/**
+ * What was found on one page: the boxes in reading order (row by row, White then Black, columns left to
+ * right). [header] is the part above the move boxes, where the players' names usually are.
+ */
+class SheetPage(val boxes: List<SheetBox>, val page: GreyImage, val angle: Double, val rowHeight: Float, val header: PageArea? = null) {
     /** Rows found (each with a White and a Black box). */
     val rows: Int get() = boxes.size / 2
 }
@@ -47,6 +56,8 @@ object ScoresheetImage {
     const val BOX_H = 32
     const val BOX_W = 128
     private const val INK = 0.35f
+    /** How far above the move boxes the header is looked for, in rows. */
+    private const val HEADER_ROWS = 6
 
     /** The image turned a quarter clockwise. */
     fun rotateQuarter(img: GreyImage): GreyImage {
@@ -307,6 +318,7 @@ object ScoresheetImage {
         val vm = runsV(b, w, h, 10, 20)
         val boxes = ArrayList<SheetBox>()
         var spacing = 0f
+        var gridTop = Int.MAX_VALUE; var gridLeft = w; var gridRight = 0
         for ((ci, col0) in columns(segments(hm, w, h), w).withIndex()) {
             val x0 = median(col0.map { it.x0.toDouble() }).toInt(); val x1 = median(col0.map { it.x1.toDouble() }).toInt()
             // All lines of a column are drawn alike: a solid line among dotted ones is a diagram's edge.
@@ -322,6 +334,7 @@ object ScoresheetImage {
             val ys = col.map { it.y }
             val sp = median(ys.zipWithNext { a, c -> c - a }).toFloat()
             spacing = max(spacing, sp)
+            gridTop = min(gridTop, (ys[0] - sp).toInt()); gridLeft = min(gridLeft, x0); gridRight = max(gridRight, x1)
             val sx = divider(vm, w, ys, x0, x1)
             // Clear the ruled lines and the divider, so they do not join the writing.
             val clean = d.px.copyOf()
@@ -339,11 +352,144 @@ object ScoresheetImage {
                     val cy0 = max(0, (yPrev - 0.2 * sp).toInt()); val cy1 = min(h, (yLine + 0.25 * sp).toInt())
                     if (cx1 - cx0 < 4 || cy1 - cy0 < 4) continue
                     val ink = boxInk(clean, w, cx0, cy0, cx1, cy1, yPrev, yLine, sp.toDouble(), side == 1)
-                    boxes += SheetBox(ink, cx0, cy0, ci, r, side == 1)
+                    val struck = strikeOut(ink, sp.toDouble(), listOf(yPrev - cy0, yLine - cy0))
+                    boxes += SheetBox(struck.ink, cx0, cy0, ci, r, side == 1, struck.struck)
                 }
             }
         }
-        return SheetPage(boxes, d, angle, spacing)
+        return SheetPage(boxes, d, angle, spacing, if (boxes.isEmpty()) null else header(d, gridTop, gridLeft, gridRight, spacing))
+    }
+
+    /**
+     * The part of the page above the move boxes (at most [HEADER_ROWS] rows' height), trimmed to its
+     * ink: the players' names are written there on most sheets. Null when there is no room or no ink.
+     */
+    fun header(d: GreyImage, gridTop: Int, gridLeft: Int, gridRight: Int, sp: Float): PageArea? {
+        val bottom = gridTop - (0.15 * sp).toInt()
+        val top = max(0, bottom - (HEADER_ROWS * sp).toInt())
+        val margin = (0.5 * sp).toInt()
+        val left = max(0, gridLeft - margin); val right = min(d.width, gridRight + margin)
+        if (bottom - top < sp || right - left < 4 * sp) return null
+        var minX = right; var maxX = -1; var minY = bottom; var maxY = -1
+        for (y in top until bottom) for (x in left until right) if (d[x, y] > INK) {
+            minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+        }
+        if (maxX < 0) return null
+        val pad = (0.2 * sp).toInt()
+        val x0 = max(left, minX - pad); val y0 = max(top, minY - pad)
+        return PageArea(x0, y0, min(right, maxX + pad + 1) - x0, min(bottom, maxY + pad + 1) - y0)
+    }
+
+    /** What is left of a box once crossed-out writing is taken away; [struck] when there was some. */
+    class Struck(val ink: GreyImage, val struck: Boolean)
+
+    /**
+     * Crossed-out writing in a box: a player who wrote a wrong move strikes it through (or scribbles over
+     * it) and writes the right one beside it or above it. The struck writing is taken away, so the box
+     * reads as what was written instead; a box with nothing else in it becomes empty.
+     *
+     * A strike-through is a long level stroke through the middle of a piece of writing that crosses at
+     * least three other strokes (the crossbar of an H or an E crosses fewer, and so does a dash or an
+     * equals sign). A scribble is a wide piece of ink that fills most of its outline. One struck letter
+     * is not found this way; the decoder copes with an extra letter.
+     */
+    fun strikeOut(ink: GreyImage, sp: Double, lines: List<Double> = emptyList()): Struck {
+        val w = ink.width; val h = ink.height
+        val b = BooleanArray(w * h) { ink.px[it] > INK }
+        // Pieces of ink (8-connected), with their outlines.
+        val label = IntArray(w * h)
+        val stack = IntArray(w * h)
+        val minXs = ArrayList<Int>(); val maxXs = ArrayList<Int>(); val minYs = ArrayList<Int>(); val maxYs = ArrayList<Int>(); val areas = ArrayList<Int>()
+        for (start in b.indices) {
+            if (!b[start] || label[start] != 0) continue
+            val id = areas.size + 1
+            var n = 0; stack[n++] = start; label[start] = id
+            var x0 = w; var x1 = -1; var y0 = h; var y1 = -1; var area = 0
+            while (n > 0) {
+                val i = stack[--n]; area++
+                val x = i % w; val y = i / w
+                x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y)
+                for (dy in -1..1) for (dx in -1..1) {
+                    val nx = x + dx; val ny = y + dy
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+                    val j = ny * w + nx
+                    if (b[j] && label[j] == 0) { label[j] = id; stack[n++] = j }
+                }
+            }
+            minXs += x0; maxXs += x1; minYs += y0; maxYs += y1; areas += area
+        }
+        if (areas.isEmpty()) return Struck(ink, false)
+        // The height of the writing: the median height of the pieces as tall as a letter.
+        val heights = areas.indices.map { maxYs[it] - minYs[it] + 1 }.filter { it >= 0.25 * sp }.sorted()
+        if (heights.isEmpty()) return Struck(ink, false)
+        val textH = heights[heights.size / 2].toDouble()
+        // A pen stroke is unbroken; a dotted ruled line is not.
+        val gap = 1
+        val struck = BooleanArray(areas.size)
+        for (y in 0 until h) {
+            var x = 0
+            while (x < w) {
+                if (!b[y * w + x]) { x++; continue }
+                // A level run of ink, bridging small gaps.
+                val start = x; var last = x
+                while (x < w && (b[y * w + x] || x - last <= gap)) { if (b[y * w + x]) last = x; x++ }
+                val len = last - start + 1
+                if (len < 1.8 * textH) continue
+                // Not what is left of a ruled line where the writing crosses it.
+                if (lines.any { abs(y - it) < 0.15 * sp }) continue
+                val id = label[y * w + start] - 1
+                // In the middle of its piece of writing, not a line under or over it.
+                val ph = maxYs[id] - minYs[id] + 1
+                if (ph < 0.5 * textH || y < minYs[id] + 0.2 * ph || y > maxYs[id] - 0.2 * ph) continue
+                // Strokes it crosses: columns with ink well above and well below the run.
+                val near = (0.2 * textH).toInt(); val far = (0.5 * textH).toInt()
+                var crossings = 0; var inCrossing = false; var lastCross = -10
+                for (cx in start..last) {
+                    fun inkIn(ya: Int, yb: Int): Boolean {
+                        for (yy in max(0, ya)..min(h - 1, yb)) for (xx in max(0, cx - 1)..min(w - 1, cx + 1)) if (b[yy * w + xx]) return true
+                        return false
+                    }
+                    val crossing = inkIn(y - far, y - near) && inkIn(y + near, y + far)
+                    if (crossing) {
+                        if (!inCrossing && cx - lastCross > gap + 1) crossings++
+                        inCrossing = true; lastCross = cx
+                    } else inCrossing = false
+                }
+                if (crossings < 3) continue
+                // Struck: every piece the run touches, and pieces the run passes through.
+                for (cx in start..last) { val l = label[y * w + cx]; if (l > 0) struck[l - 1] = true }
+                for (k in areas.indices) {
+                    val mid = (minXs[k] + maxXs[k]) / 2
+                    if (mid in start..last && y in minYs[k]..maxYs[k]) struck[k] = true
+                }
+            }
+        }
+        // Scribbles: wide pieces that fill most of their outline.
+        for (k in areas.indices) {
+            val bw = maxXs[k] - minXs[k] + 1; val bh = maxYs[k] - minYs[k] + 1
+            if (bw >= 1.0 * textH && bh >= 0.5 * textH && areas[k] >= 0.5 * bw * bh) struck[k] = true
+        }
+        if (struck.none { it }) return Struck(ink, false)
+        val out = FloatArray(w * h)
+        for (i in out.indices) {
+            // Keep a kept piece's soft edge (the pixels around it below the ink level) too.
+            val l = label[i]
+            if (l > 0) { if (!struck[l - 1]) out[i] = ink.px[i]; continue }
+            if (ink.px[i] <= 0f) continue
+            val x = i % w; val y = i / w
+            var keep = false; var touched = false
+            for (dy in -1..1) for (dx in -1..1) {
+                val nx = x + dx; val ny = y + dy
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+                val nl = label[ny * w + nx]
+                if (nl > 0) { touched = true; if (!struck[nl - 1]) keep = true }
+            }
+            if (keep || !touched) out[i] = ink.px[i]
+        }
+        // What is left is too little to be a move: the box only held struck writing.
+        val left = (0 until areas.size).filter { !struck[it] }.sumOf { areas[it] }
+        if (left < 0.01 * sp * sp) return Struck(GreyImage(w, h, FloatArray(w * h)), true)
+        return Struck(GreyImage(w, h, out), true)
     }
 
     /** The writing in one box: pieces of ink centred in the row, without specks, line dots or divider dashes. */
