@@ -27,7 +27,10 @@
     <string name="scan_board_hint">Jouez le coup qui a été joué ici.</string>
     <string name="scan_not_a_move">Cette case n’est pas un coup</string>
     <string name="scan_added_note">Aucune case ne contient ce coup : les coups autour n’ont de sens qu’avec un coup ici.</string>
-    <string name="scan_skipped">%1$d cases n’ont pas été lues comme des coups.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d case n’a pas été lue comme un coup.</item>
+        <item quantity="other">%1$d cases n’ont pas été lues comme des coups.</item>
+    </plurals>
     <string name="scan_white_name">Joueur avec les blancs</string>
     <string name="scan_black_name">Joueur avec les noirs</string>
     <string name="scan_result">Résultat</string>

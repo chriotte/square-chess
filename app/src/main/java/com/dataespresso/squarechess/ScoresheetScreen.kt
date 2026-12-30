@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -252,7 +253,10 @@ private fun moveLabel(ply: Int, initialFen: String): String {
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 16.dp)) {
-                if (game.skippedCells.isNotEmpty()) Text(stringResource(R.string.scan_skipped, game.skippedCells.size), fontSize = 13.sp, color = palette.muted)
+                // Ink below the last move (a result, a signature) is not worth a mention.
+                val lastCell = game.moves.lastOrNull { it.cell != null }?.cell ?: -1
+                val skipped = game.skippedCells.count { it < lastCell }
+                if (skipped > 0) Text(pluralStringResource(R.plurals.scan_skipped, skipped, skipped), fontSize = 13.sp, color = palette.muted)
                 OutlinedTextField(whiteName, { whiteName = it.take(60) }, singleLine = true, label = { Text(stringResource(R.string.scan_white_name)) }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(blackName, { blackName = it.take(60) }, singleLine = true, label = { Text(stringResource(R.string.scan_black_name)) }, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.scan_result), fontWeight = FontWeight.SemiBold)

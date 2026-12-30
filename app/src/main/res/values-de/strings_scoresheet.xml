@@ -27,7 +27,10 @@
     <string name="scan_board_hint">Spiele den Zug, der hier gemacht wurde.</string>
     <string name="scan_not_a_move">Dieses Feld ist kein Zug</string>
     <string name="scan_added_note">Kein Feld enthält diesen Zug: Die Züge davor und danach passen nur mit einem Zug hier.</string>
-    <string name="scan_skipped">%1$d Felder wurden nicht als Züge gelesen.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d Feld wurde nicht als Zug gelesen.</item>
+        <item quantity="other">%1$d Felder wurden nicht als Züge gelesen.</item>
+    </plurals>
     <string name="scan_white_name">Weiß</string>
     <string name="scan_black_name">Schwarz</string>
     <string name="scan_result">Ergebnis</string>

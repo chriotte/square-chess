@@ -27,7 +27,10 @@
     <string name="scan_board_hint">Juega la jugada que se hizo aquí.</string>
     <string name="scan_not_a_move">Esta casilla no es una jugada</string>
     <string name="scan_added_note">Ninguna casilla tiene esta jugada: las jugadas de alrededor solo tienen sentido con una jugada aquí.</string>
-    <string name="scan_skipped">%1$d casillas no se leyeron como jugadas.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d casilla no se leyó como jugada.</item>
+        <item quantity="other">%1$d casillas no se leyeron como jugadas.</item>
+    </plurals>
     <string name="scan_white_name">Jugador con blancas</string>
     <string name="scan_black_name">Jugador con negras</string>
     <string name="scan_result">Resultado</string>

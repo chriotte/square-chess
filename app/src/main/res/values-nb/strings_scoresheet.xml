@@ -27,7 +27,10 @@
     <string name="scan_board_hint">Spill trekket som ble gjort her.</string>
     <string name="scan_not_a_move">Dette feltet er ikke et trekk</string>
     <string name="scan_added_note">Ingen felt har dette trekket: trekkene rundt gir bare mening med et trekk her.</string>
-    <string name="scan_skipped">%1$d felt ble ikke lest som trekk.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d felt ble ikke lest som trekk.</item>
+        <item quantity="other">%1$d felt ble ikke lest som trekk.</item>
+    </plurals>
     <string name="scan_white_name">Spiller med hvit</string>
     <string name="scan_black_name">Spiller med svart</string>
     <string name="scan_result">Resultat</string>

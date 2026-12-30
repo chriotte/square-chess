@@ -27,7 +27,10 @@
     <string name="scan_board_hint">Play the move that was made here.</string>
     <string name="scan_not_a_move">This box is not a move</string>
     <string name="scan_added_note">No box holds this move: the moves around it only make sense with a move here.</string>
-    <string name="scan_skipped">%1$d boxes were not read as moves.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d box was not read as a move.</item>
+        <item quantity="other">%1$d boxes were not read as moves.</item>
+    </plurals>
     <string name="scan_white_name">White player</string>
     <string name="scan_black_name">Black player</string>
     <string name="scan_result">Result</string>
