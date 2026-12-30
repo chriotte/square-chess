@@ -185,6 +185,7 @@
     <string name="pieces_title">棋子</string>
     <string name="pieces_classic">经典</string>
     <string name="pieces_buddies">小伙伴</string>
+    <string name="pieces_food">香蕉对煎饼</string>
     <string name="item_pet_pancake">小煎饼</string>
     <string name="item_pet_mining_robot">挖矿机器人</string>
     <string name="buddy_pet_colour">宠物颜色</string>
@@ -209,6 +210,7 @@
     <string name="slot_body">上衣</string>
     <string name="item_beard">胡子</string>
     <string name="item_clown_nose">小丑鼻子</string>
+    <string name="item_tongue_out">吐舌头</string>
     <string name="item_googly_eyes">晃晃眼</string>
     <string name="item_round_glasses">圆眼镜</string>
     <string name="item_eye_patch">眼罩</string>

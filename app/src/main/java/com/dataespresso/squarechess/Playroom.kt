@@ -133,6 +133,7 @@ enum class Item(val slot: Slot, @StringRes val label: Int, val sticker: Sticker?
     MOUSTACHE(Slot.FACE, R.string.item_moustache, Sticker.FIRST_GAME),
     BEARD(Slot.FACE, R.string.item_beard, Sticker.FIRST_GAME),
     CLOWN_NOSE(Slot.FACE, R.string.item_clown_nose, Sticker.LEVEL_2),
+    TONGUE_OUT(Slot.FACE, R.string.item_tongue_out, Sticker.FIRST_GAME),
     GOOGLY_EYES(Slot.FACE, R.string.item_googly_eyes, Sticker.PUZZLES_50),
     ROUND_GLASSES(Slot.FACE, R.string.item_round_glasses, Sticker.PUZZLES_10),
     EYE_PATCH(Slot.FACE, R.string.item_eye_patch, Sticker.ADMIRAL),

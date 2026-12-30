@@ -26,7 +26,7 @@ import com.github.bhlangonijr.chesslib.Piece
 
 /* Small pieces shared by the screens: headers, list options, cards, pieces. */
 
-@Composable internal fun GameHeader(content: @Composable () -> Unit) {
+@Composable internal fun GameHeader(slim: Boolean = false, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val view = LocalView.current
     // Reading Compose's inset also triggers recomposition after inset/rotation changes.
@@ -46,8 +46,9 @@ import com.github.bhlangonijr.chesslib.Piece
         val leftPadding = if (topPadding > 0.dp) 12.dp else with(density) { leftEdge.toDp() } + 12.dp
         val rightPadding = if (topPadding > 0.dp || rightEdge == null) 12.dp
             else with(density) { (widthPx - rightEdge).toDp() } + 12.dp
-        val rowHeight = if (topPadding > 0.dp) 56.dp
-            else maxOf(56.dp, with(density) { topInset.toDp() } + 4.dp)
+        val minHeight = if (slim) SLIM_GAME_HEADER_HEIGHT else GAME_HEADER_HEIGHT
+        val rowHeight = if (topPadding > 0.dp) minHeight
+            else maxOf(minHeight, with(density) { topInset.toDp() } + 4.dp)
         Row(
             Modifier.fillMaxWidth().padding(top = topPadding).heightIn(min=rowHeight)
                 .padding(start = leftPadding, end = rightPadding),
@@ -136,6 +137,7 @@ val LocalPieceSet = androidx.compose.runtime.staticCompositionLocalOf { PieceSet
 fun pieceDrawable(piece: Piece, set: PieceSet, eink: Boolean): Int = when (set) {
     PieceSet.CHESSNUT -> pieceDrawable(piece)
     PieceSet.BUDDY -> buddyDrawable(piece, eink)
+    PieceSet.FOOD -> foodDrawable(piece, eink)
 }
 
 

@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 
@@ -93,6 +94,10 @@ fun headerText(move: String, status: String, difficulty: String, quality: String
 /** Review arrows shown in the header when no review bar fits below the board. */
 class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNext: ()->Unit, val onLast: ()->Unit)
 
+/** The slim header's text: two 13 sp lines of 17 sp fit its 40 dp; a larger font gets one line. */
+val SLIM_HEADER_TEXT=13.sp
+val SLIM_HEADER_LINE=17.sp
+
 /** One-line button label: a longer translation must not wrap, or the header (and so the board) would change size. */
 @Composable private fun ButtonLabel(text: String) = Text(text,maxLines=1,softWrap=false,overflow=TextOverflow.Ellipsis)
 
@@ -102,9 +107,14 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
     onReview: ()->Unit, onReturn: ()->Unit, onUndo: ()->Unit, onMenu: ()->Unit, onRedo: ()->Unit = {},
     onPauseClock: ()->Unit = {}, onResumeClock: ()->Unit = {}, onClockExpired: ()->Unit = {},
     reviewNav: HeaderReviewNav? = null, lastMove: String? = null,
-    onHint: ()->Unit = {}, onHideHint: ()->Unit = {}
+    onHint: ()->Unit = {}, onHideHint: ()->Unit = {}, slim: Boolean = false
 ) {
+    // Slim header (square screens): one status line and 36 dp buttons, so the board can be larger.
+    val buttonHeight=if(slim) SLIM_GAME_HEADER_HEIGHT-4.dp else 48.dp
+    val slimOneLine=slim && LocalDensity.current.fontScale>1f
     val res=appResources()
+    // Material keeps a 48 dp touch area round each button; the slim header's are 36 dp, the same as they look.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides if(slim) buttonHeight else LocalMinimumInteractiveComponentSize.current) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val hints=reviewPly==null && s.hintsAvailable() && s.game?.result=="*"
         val layout=toolbarLayout(maxWidth.value,LocalDensity.current.fontScale,hints)
@@ -150,13 +160,14 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                             status==GameStatus.GAME_OVER && s.game!=null -> resultLine(res,s.game)
                             else -> stringResource(statusText(status))
                         },
-                        difficulty,quality,lead,opening,oneLine=clock!=null,statusFirst=statusFirst,review=reviewPly!=null)
+                        difficulty,quality,lead,opening,oneLine=clock!=null || slimOneLine,statusFirst=statusFirst,review=reviewPly!=null)
                     hint.san.isEmpty() -> hint.detail
                     else -> stringResource(R.string.hint_line,hint.san,hint.detail)
                 }
                 // With a clock the header already holds two rows; one status line keeps its height unchanged.
-                Text(text,fontSize=14.sp,fontWeight=FontWeight.Medium,
-                    maxLines=if(clock!=null) 1 else 2,overflow=TextOverflow.Ellipsis,
+                Text(text,fontSize=if(slim) SLIM_HEADER_TEXT else 14.sp,lineHeight=if(slim) SLIM_HEADER_LINE else TextUnit.Unspecified,
+                    fontWeight=FontWeight.Medium,
+                    maxLines=if(clock!=null || slimOneLine) 1 else 2,overflow=TextOverflow.Ellipsis,
                     modifier=if(hint!=null) Modifier.semantics { contentDescription=hint.spoken } else Modifier)
                 if(clock!=null) ClockReadout(
                     clock,onPauseClock,onResumeClock,onClockExpired,
@@ -168,7 +179,7 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 val edges=layout.undo
                 @Composable fun Arrow(label: String, description: String, enabled: Boolean, onClick: ()->Unit) =
                     TextButton(onClick=onClick,enabled=enabled,
-                        modifier=Modifier.sizeIn(minWidth=40.dp,minHeight=48.dp).semantics { contentDescription=description },
+                        modifier=Modifier.sizeIn(minWidth=40.dp,minHeight=buttonHeight).semantics { contentDescription=description },
                         contentPadding=PaddingValues(horizontal=4.dp)) { Text(label,fontSize=18.sp) }
                 if(edges) Arrow("|‹",stringResource(R.string.first_position),reviewPly>0,reviewNav.onFirst)
                 Arrow("‹",stringResource(R.string.previous_move),reviewPly>0,reviewNav.onPrevious)
@@ -180,34 +191,35 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
                 val description=stringResource(if(shown) R.string.hide_hint else R.string.show_hint)
                 FilledTonalButton(onClick=if(shown) onHideHint else onHint,
                     enabled=shown || (s.canEnterMove() && !s.hintBusy),
-                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=48.dp)
+                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=buttonHeight)
                         .semantics { contentDescription=description },
                     contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(if(shown) R.string.hide else R.string.hint)) }
             }
             if(reviewPly!=null) {
                 val description=stringResource(R.string.return_to_game)
                 FilledTonalButton(onClick=onReturn,
-                    modifier=Modifier.heightIn(min=48.dp).semantics { contentDescription=description },
+                    modifier=Modifier.heightIn(min=buttonHeight).semantics { contentDescription=description },
                     contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.return_action)) }
             }
             else if(layout.review) FilledTonalButton(onClick=onReview,enabled=!s.busy,
-                modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.review)) }
+                modifier=Modifier.heightIn(min=buttonHeight),contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.review)) }
             if(layout.undo && reviewPly==null && s.game?.result=="*" && s.position.moves.isNotEmpty()) {
                 val description=stringResource(R.string.undo_description)
                 FilledTonalButton(onClick=onUndo,enabled=!s.busy,
-                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=48.dp).semantics { contentDescription=description },
+                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=buttonHeight).semantics { contentDescription=description },
                     contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.undo)) }
             }
             if(layout.redo && reviewPly==null && s.undoneMoves().isNotEmpty()) {
                 val description=stringResource(R.string.redo_description)
                 FilledTonalButton(onClick=onRedo,enabled=!s.busy,
-                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=48.dp).semantics { contentDescription=description },
+                    modifier=Modifier.sizeIn(minWidth=64.dp,minHeight=buttonHeight).semantics { contentDescription=description },
                     contentPadding=PaddingValues(horizontal=10.dp)) { ButtonLabel(stringResource(R.string.redo)) }
             }
             val menuDescription=stringResource(R.string.menu_description)
-            Button(onClick=onMenu,modifier=Modifier.heightIn(min=48.dp).semantics { contentDescription=menuDescription },
+            Button(onClick=onMenu,modifier=Modifier.heightIn(min=buttonHeight).semantics { contentDescription=menuDescription },
                 contentPadding=PaddingValues(horizontal=12.dp)) { ButtonLabel(stringResource(R.string.menu)) }
         }
+    }
     }
 }
 

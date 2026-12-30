@@ -104,7 +104,10 @@ enum class BubbleTail { LEFT, BOTTOM }
     val name = stringResource(settings.buddy.label)
     val outfit = settings.outfit.allowed(settings.wearable(earned))
     val pose = buddyPose(settings.buddy, moment)
-    val semantics = Modifier.clearAndSetSemantics { contentDescription = listOfNotNull("$name: $line", extra).joinToString(". ") }
+    // A line that already ends a sentence ("…grandmonkey.") isn't given a second full stop.
+    val spoken = "$name: $line"
+    val joined = if (extra == null) spoken else if (spoken.trimEnd().last() in ".!?。！？…") "$spoken $extra" else "$spoken. $extra"
+    val semantics = Modifier.clearAndSetSemantics { contentDescription = joined }
     if (large) Column(modifier.then(semantics), horizontalAlignment = Alignment.CenterHorizontally) {
         SpeechBubble(line, extra, BubbleTail.BOTTOM, bubbleColor, Modifier.fillMaxWidth(), large = true)
         // Width first, then the height left under the bubble, so the figure never runs off the screen.

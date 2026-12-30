@@ -185,6 +185,7 @@
     <string name="pieces_title">Brikker</string>
     <string name="pieces_classic">Klassisk</string>
     <string name="pieces_buddies">Kompiser</string>
+    <string name="pieces_food">Bananer mot pannekaker</string>
     <string name="item_pet_pancake">Lille pannekake</string>
     <string name="item_pet_mining_robot">Gruverobot</string>
     <string name="buddy_pet_colour">Farge på kjæledyret</string>
@@ -209,6 +210,7 @@
     <string name="slot_body">Overdel</string>
     <string name="item_beard">Skjegg</string>
     <string name="item_clown_nose">Klovnenese</string>
+    <string name="item_tongue_out">Tunga ut</string>
     <string name="item_googly_eyes">Rulleøyne</string>
     <string name="item_round_glasses">Runde briller</string>
     <string name="item_eye_patch">Øyelapp</string>

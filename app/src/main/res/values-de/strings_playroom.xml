@@ -185,6 +185,7 @@
     <string name="pieces_title">Figuren</string>
     <string name="pieces_classic">Klassisch</string>
     <string name="pieces_buddies">Kumpel</string>
+    <string name="pieces_food">Bananen gegen Pfannkuchen</string>
     <string name="item_pet_pancake">Kleiner Pfannkuchen</string>
     <string name="item_pet_mining_robot">Grabroboter</string>
     <string name="buddy_pet_colour">Farbe des Haustiers</string>
@@ -209,6 +210,7 @@
     <string name="slot_body">Oberteil</string>
     <string name="item_beard">Bart</string>
     <string name="item_clown_nose">Clownsnase</string>
+    <string name="item_tongue_out">Zunge raus</string>
     <string name="item_googly_eyes">Wackelaugen</string>
     <string name="item_round_glasses">Runde Brille</string>
     <string name="item_eye_patch">Augenklappe</string>

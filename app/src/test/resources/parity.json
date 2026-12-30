@@ -730,6 +730,10 @@
    "slot": "FACE",
    "sticker": "LEVEL_2"
   },
+  "TONGUE_OUT": {
+   "slot": "FACE",
+   "sticker": "FIRST_GAME"
+  },
   "GOOGLY_EYES": {
    "slot": "FACE",
    "sticker": "PUZZLES_50"

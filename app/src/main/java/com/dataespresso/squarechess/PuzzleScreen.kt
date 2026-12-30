@@ -148,8 +148,13 @@ import androidx.compose.ui.unit.sp
     val canRemove=solved && record!=null && record.onList && ui.mode==PuzzleMode.REVIEW
     // Room for a note beside or below the board; without it the explanation takes the header's line.
     var noteRoom by remember { mutableStateOf(true) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Square screens: a slim header (as in a game), so the board is larger.
+    val slim=slimGameHeader(maxWidth,maxHeight,false)
+    val buttonHeight=if(slim) SLIM_GAME_HEADER_HEIGHT-4.dp else 48.dp
     Column(Modifier.fillMaxSize()) {
-        GameHeader {
+        GameHeader(slim) {
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides if(slim) buttonHeight else LocalMinimumInteractiveComponentSize.current) {
             Column(Modifier.weight(1f).padding(end=4.dp)) {
                 val hint=if(ui.hintShown) session.expectedMove?.let { hintMove(session.position,it) }?.let { hintText(res,it) } else null
                 val first=when {
@@ -187,7 +192,7 @@ import androidx.compose.ui.unit.sp
                 }
                 // Two 14 sp lines fit the 56 dp header below font scale 1.25 (measured on the Titan); from
                 // that only the first line shows, so a larger font never makes the board smaller.
-                val oneLine=LocalDensity.current.fontScale>=1.25f
+                val oneLine=LocalDensity.current.fontScale>=(if(slim) 1.01f else 1.25f)
                 // The outcome of a move is the line to notice: solved and wrong stand out from the plain status.
                 val outcome=hint==null && (session.state==PuzzleState.SOLVED || ui.feedback==PuzzleFeedback.WRONG)
                 val shown=buildAnnotatedString {
@@ -196,7 +201,8 @@ import androidx.compose.ui.unit.sp
                 }
                 // "−9" is read as "minus 9": the real minus sign becomes a plain one for speech.
                 val spokenHeader=shown.text.replace('−','-')
-                Text(shown,fontSize=14.sp,fontWeight=FontWeight.Medium,
+                Text(shown,fontSize=if(slim) SLIM_HEADER_TEXT else 14.sp,lineHeight=if(slim) SLIM_HEADER_LINE else androidx.compose.ui.unit.TextUnit.Unspecified,
+                    fontWeight=FontWeight.Medium,
                     maxLines=if(oneLine) 1 else 2,overflow=TextOverflow.Ellipsis,
                     modifier=Modifier.semantics {
                         liveRegion=LiveRegionMode.Polite
@@ -204,11 +210,11 @@ import androidx.compose.ui.unit.sp
                     })
             }
             if(solved) {
-                Button(onClick=onNext,modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=12.dp)) {
+                Button(onClick=onNext,modifier=Modifier.heightIn(min=buttonHeight),contentPadding=PaddingValues(horizontal=12.dp)) {
                     Text(stringResource(nextLabel),maxLines=1)
                 }
             } else if(ui.solution) {
-                Button(onClick=onSolutionStep,modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=12.dp)) {
+                Button(onClick=onSolutionStep,modifier=Modifier.heightIn(min=buttonHeight),contentPadding=PaddingValues(horizontal=12.dp)) {
                     Text(stringResource(R.string.pz_next_move),maxLines=1)
                 }
             } else {
@@ -217,7 +223,7 @@ import androidx.compose.ui.unit.sp
                 var confirm by remember { mutableStateOf(false) }
                 FilledTonalButton(onClick={ if(!shown) onHint() else if(ui.mode?.rated==true && ui.retry!=session.puzzle.id && record==null) confirm=true else onSolution() },
                     enabled=session.state==PuzzleState.SOLVING || shown,
-                    modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=10.dp)) {
+                    modifier=Modifier.heightIn(min=buttonHeight),contentPadding=PaddingValues(horizontal=10.dp)) {
                     Text(stringResource(if(shown) R.string.pz_show_solution else R.string.hint),maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
                 if(confirm) AppAlertDialog(onDismissRequest={ confirm=false },
@@ -227,8 +233,9 @@ import androidx.compose.ui.unit.sp
                     dismissButton={ TextButton(onClick={ confirm=false }) { Text(stringResource(R.string.cancel)) } })
             }
             Spacer(Modifier.width(4.dp))
-            FilledTonalButton(onClick=onExit,modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=10.dp)) {
+            FilledTonalButton(onClick=onExit,modifier=Modifier.heightIn(min=buttonHeight),contentPadding=PaddingValues(horizontal=10.dp)) {
                 Text(stringResource(R.string.puzzle_exit),maxLines=1)
+            }
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
@@ -331,7 +338,8 @@ import androidx.compose.ui.unit.sp
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if(slim) 2.dp else 8.dp))
+    }
     }
 }
 

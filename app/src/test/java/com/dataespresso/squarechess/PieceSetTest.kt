@@ -4,21 +4,26 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PieceSetTest {
-    @Test fun aReleaseBuildAlwaysShowsClassicPieces() {
-        // Unit tests build without -Pdev=true, like a release: a Buddy choice saved by the dev app is ignored.
-        assertFalse(BuildConfig.DEV_BUILD)
-        assertEquals(PieceSet.CHESSNUT, AppSettings(pieceSet = PieceSet.BUDDY).shownPieceSet)
+    @Test fun theExtraSetsFollowPlayfulExtras() {
         assertEquals(PieceSet.CHESSNUT, AppSettings().shownPieceSet)
+        for (set in listOf(PieceSet.BUDDY, PieceSet.FOOD)) {
+            // With Playful extras off the board shows Chessnut, and the choice is kept for when they come back on.
+            val off = AppSettings(pieceSet = set, playful = false)
+            assertEquals(PieceSet.CHESSNUT, off.shownPieceSet)
+            assertEquals(set, off.pieceSet)
+            // The open source build has no buddy art, so it never shows the extra sets.
+            assertEquals(if (BUDDY_ART) set else PieceSet.CHESSNUT, AppSettings(pieceSet = set, playful = true).shownPieceSet)
+        }
     }
 
     @Test fun everyPieceHasAPictureInEverySet() {
         val pieces = com.github.bhlangonijr.chesslib.Piece.entries.filter { it != com.github.bhlangonijr.chesslib.Piece.NONE }
         // The open source build has no Buddy pictures: the set falls back to Chessnut.
         if (!BUDDY_ART) { assertEquals(pieces.map(::pieceDrawable), pieces.map { pieceDrawable(it, PieceSet.BUDDY, false) }); return }
-        for (eink in listOf(false, true)) {
-            val buddy = pieces.map { pieceDrawable(it, PieceSet.BUDDY, eink) }
-            assertEquals("Twelve different Buddy pictures (e-ink $eink)", 12, buddy.toSet().size)
-            assertTrue(buddy.none { it in pieces.map(::pieceDrawable) })
+        for (set in listOf(PieceSet.BUDDY, PieceSet.FOOD)) for (eink in listOf(false, true)) {
+            val pictures = pieces.map { pieceDrawable(it, set, eink) }
+            assertEquals("Twelve different $set pictures (e-ink $eink)", 12, pictures.toSet().size)
+            assertTrue(pictures.none { it in pieces.map(::pieceDrawable) })
         }
         assertEquals(pieces.map(::pieceDrawable), pieces.map { pieceDrawable(it, PieceSet.CHESSNUT, false) })
     }

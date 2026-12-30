@@ -185,6 +185,7 @@
     <string name="pieces_title">Pièces</string>
     <string name="pieces_classic">Classiques</string>
     <string name="pieces_buddies">Compagnons</string>
+    <string name="pieces_food">Bananes contre crêpes</string>
     <string name="item_pet_pancake">Petite crêpe</string>
     <string name="item_pet_mining_robot">Robot mineur</string>
     <string name="buddy_pet_colour">Couleur de l\'animal</string>
@@ -209,6 +210,7 @@
     <string name="slot_body">Haut</string>
     <string name="item_beard">Barbe</string>
     <string name="item_clown_nose">Nez de clown</string>
+    <string name="item_tongue_out">Langue tirée</string>
     <string name="item_googly_eyes">Yeux rigolos</string>
     <string name="item_round_glasses">Lunettes rondes</string>
     <string name="item_eye_patch">Bandeau sur l’œil</string>

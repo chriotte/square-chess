@@ -16,3 +16,6 @@ import com.github.bhlangonijr.chesslib.Piece
 
 @Suppress("UNUSED_PARAMETER")
 fun buddyDrawable(piece: Piece, eink: Boolean): Int = pieceDrawable(piece)
+
+@Suppress("UNUSED_PARAMETER")
+fun foodDrawable(piece: Piece, eink: Boolean): Int = pieceDrawable(piece)

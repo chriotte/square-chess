@@ -30,6 +30,10 @@ import androidx.compose.ui.res.stringResource
     val res=appResources()
     // Whether the review bar fits below the board; otherwise its buttons are in the header.
     var reviewBarBelow by remember { mutableStateOf(false) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Square and short landscape screens: the header's height comes off the board's size, so the
+    // header is one slim line and there is no gap below the board.
+    val slim=slimGameHeader(maxWidth,maxHeight,prefs.textMode)
     Column(Modifier.fillMaxSize()) {
         // Back clears a typed move first (the BackHandler above), then leaves the review,
         // then saves the game and goes home, as Menu → Save & home does.
@@ -53,8 +57,8 @@ import androidx.compose.ui.res.stringResource
         }
         var moveStripShown by remember { mutableStateOf(false) }
         val stepReview={ ply: Int -> onReviewPly(ply.coerceIn(0,line.size)) }
-        GameHeader {
-            GameToolbar(s,reviewPly,
+        GameHeader(slim) {
+            GameToolbar(s,reviewPly,slim=slim,
                 clock=s.clock,
                 onReview=onStartReview,
                 onReturn=onEndReview,
@@ -81,7 +85,11 @@ import androidx.compose.ui.res.stringResource
         } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
             // The board size is decided first and never depends on the optional
             // rows: they only use height or width the square board cannot use.
-            val side=minOf(maxWidth-4.dp,maxHeight)
+            val fullSide=minOf(maxWidth-4.dp,maxHeight)
+            // A slim header can leave the gutters just too narrow for the captured pieces: the
+            // board then gives up a few dp so they stay in view.
+            val side=if(slim && (maxWidth-fullSide)/2<CAPTURED_GUTTER_MIN && fullSide-(maxWidth-CAPTURED_GUTTER_MIN*2)<=8.dp)
+                maxWidth-CAPTURED_GUTTER_MIN*2 else fullSide
             val spareBelow=maxHeight-side
             val gutter=(maxWidth-side)/2
             val barBelow=spareBelow>=REVIEW_BAR_HEIGHT
@@ -159,6 +167,19 @@ import androidx.compose.ui.res.stringResource
             }
             if(buddyBeside) GameBuddy(s,prefs,earned,Modifier.align(Alignment.TopEnd).padding(end=8.dp).width(gutter-16.dp),large=true)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(if(slim) 2.dp else 8.dp))
+    }
     }
 }
+
+/** The header's usual minimum height, and the slim one on screens where height is short. */
+val GAME_HEADER_HEIGHT=56.dp
+val SLIM_GAME_HEADER_HEIGHT=40.dp
+
+/**
+ * A slim game header: the board is limited by the screen's height (a square or landscape
+ * screen) and that height is short, so every dp of header is a dp off the board's width.
+ * Tall phones, where the width limits the board, and large tablets keep the usual header.
+ */
+fun slimGameHeader(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, textMode: Boolean): Boolean =
+    !textMode && height<600.dp && width-4.dp>height-GAME_HEADER_HEIGHT-8.dp

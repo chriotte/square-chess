@@ -30,7 +30,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.annotation.StringRes
 
 /** The chess piece pictures. Buddies is shown only in the dev app while it is being tried out. */
-enum class PieceSet(@StringRes val label: Int) { CHESSNUT(R.string.pieces_classic), BUDDY(R.string.pieces_buddies) }
+/** FOOD: bananas (White) against chocolate pancakes (Black). */
+enum class PieceSet(@StringRes val label: Int) { CHESSNUT(R.string.pieces_classic), BUDDY(R.string.pieces_buddies), FOOD(R.string.pieces_food) }
 
 enum class BoardTheme(@StringRes val label: Int, val light: Color, val dark: Color) {
     GREEN(R.string.theme_green, Color(0xFFF2E7CF), Color(0xFF526D62)),
@@ -75,11 +76,12 @@ data class AppSettings(
 fun AppSettings.wearable(earned: Set<Sticker>): Set<Sticker> = if (unlockAll) Sticker.entries.toSet() else earned
 
 /** The board's square colours: the world's own, or the chosen board colours in Classic. */
-/** The set the board uses: a release build always shows Chessnut, whatever a dev build saved on the device. */
 /** The Playroom (buddy, stickers) is shown: chosen, and the buddies' artwork is in this build. The saved
  *  choice itself is kept as it is, so a synced account keeps it for the Play Store app. */
 val AppSettings.showPlayroom: Boolean get() = playful && BUDDY_ART
-val AppSettings.shownPieceSet: PieceSet get() = if (BuildConfig.DEV_BUILD && BUDDY_ART) pieceSet else PieceSet.CHESSNUT
+/** The set the board uses: the extra sets only with Playful extras on;
+ *  otherwise Chessnut, while the saved choice is kept for when Playful extras are turned back on. */
+val AppSettings.shownPieceSet: PieceSet get() = if (showPlayroom) pieceSet else PieceSet.CHESSNUT
 val AppSettings.lightSquare: Color get() = if (world == World.CLASSIC) boardTheme.light else world.light
 val AppSettings.darkSquare: Color get() = if (world == World.CLASSIC) boardTheme.dark else world.dark
 
@@ -196,8 +198,8 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
                 }
             }
         }
-        // The Buddy pieces are tried out in the dev app first.
-        if (BuildConfig.DEV_BUILD && BUDDY_ART) {
+        // The Buddy and the bananas vs pancakes pieces are Playful extras.
+        if (settings.showPlayroom) {
             Text(stringResource(R.string.pieces_title), fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
             Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PieceSet.entries.forEach { set ->
