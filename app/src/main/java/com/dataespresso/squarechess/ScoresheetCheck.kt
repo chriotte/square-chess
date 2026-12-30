@@ -50,8 +50,8 @@ fun readTypedMove(text: String, fen: String): TypedMove {
     val noX = 'x' !in plain
     val exact = legal.filter { (uci, san) -> strict(san) == plain || (noX && strict(san).replace("x", "") == plain) || uci == asUci }
     if (exact.size == 1) return TypedMove.Found(exact[0].first, exact[0].second)
-    // Leniently: in capitals, the ways players write moves.
-    val folded = foldScoresheetText(typed)
+    // Leniently: in capitals, the ways players write moves (typed letters are what they are: b is B, not 6).
+    val folded = foldScoresheetText(typed.uppercase())
     if (folded.isEmpty()) return TypedMove.Unreadable
     val costs = legal.mapNotNull { (uci, san) ->
         writtenForms(san, uci.substring(0, 2), uci.substring(2, 4)).filter { it.first == folded }.minOfOrNull { it.second }
