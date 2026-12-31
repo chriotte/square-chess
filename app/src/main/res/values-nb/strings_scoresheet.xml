@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Partihistorikk</string>
+    <string name="scan_action">Skann skjema</string>
+    <string name="scan_title">Skann et partiskjema</string>
+    <string name="scan_intro">Ta et bilde av hver side av et håndskrevet partiskjema, eller velg bilder du allerede har. Trekkene leses på denne enheten; ingenting sendes noe sted.</string>
+    <string name="scan_tips">Legg arket flatt i godt lys og ta bildet rett ovenfra, med alle trekkfeltene synlige. Legg til sidene i rekkefølge.</string>
+    <string name="scan_take_photo">Ta bilde</string>
+    <string name="scan_choose_image">Velg bilde</string>
+    <string name="scan_page">Side %1$d</string>
+    <string name="scan_remove_page">Fjern</string>
+    <string name="scan_move_page_up">Flytt opp</string>
+    <string name="scan_read">Les trekkene</string>
+    <string name="scan_reading">Leser skjemaet …</string>
+    <string name="scan_no_boxes">Fant ingen trekkfelt på side %1$d. Ta bildet rett ovenfra, med hele arket synlig og i godt lys.</string>
+    <string name="scan_image_failed">Bildet kunne ikke åpnes.</string>
+    <string name="scan_summary">%1$d trekk lest. %2$d å sjekke: de er merket.</string>
+    <string name="scan_check_hint">Trykk på et trekk for å endre det, sette inn et trekk foran det eller ta det ut. Trykk på et felt som ikke ble lest som trekk, for å lese det som et trekk.</string>
+    <string name="scan_kind_guessed">Ikke lovlig slik det står: beste gjetning</string>
+    <string name="scan_kind_added">Mangler på arket: lagt til</string>
+    <string name="scan_kind_unclear">Vanskelig å lese</string>
+    <string name="scan_kind_chosen">Valgt av deg</string>
+    <string name="scan_read_as">Lest som: %1$s</string>
+    <string name="scan_other_moves">Andre trekk som passer</string>
+    <string name="scan_on_board">Skriv inn på brettet</string>
+    <string name="scan_board_hint">Spill trekket som ble gjort her.</string>
+    <string name="scan_added_note">Ingen felt har dette trekket: trekkene rundt gir bare mening med et trekk her.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d felt ble ikke lest som trekk.</item>
+        <item quantity="other">%1$d felt ble ikke lest som trekk.</item>
+    </plurals>
+    <string name="scan_result">Resultat</string>
+    <string name="scan_result_unknown">Ukjent</string>
+    <string name="scan_save">Lagre og gå gjennom</string>
+    <string name="scan_start_again">Begynn på nytt</string>
+    <string name="scan_no_moves">Ingen trekk kunne leses. Prøv et skarpere bilde, rett ovenfra.</string>
+    <string name="scan_move_label">Trekk %1$s</string>
+    <string name="scan_undo">Angre siste endring</string>
+    <string name="scan_unfit">En endring du gjorde tidligere, passer ikke lenger med trekkene før den, så den ble utelatt. Sjekk trekkene etter den siste endringen din.</string>
+    <string name="scan_now">Nå: %1$s</string>
+    <string name="scan_type_label">Skriv trekket</string>
+    <string name="scan_type_use">Bruk</string>
+    <string name="scan_type_not_legal">%1$s er ikke et lovlig trekk her.</string>
+    <string name="scan_type_unreadable">%1$s kan ikke leses som et trekk. Skriv det som Nf3, exd5 eller O-O.</string>
+    <string name="scan_type_several">%1$s passer med mer enn ett trekk. Hvilket?</string>
+    <string name="scan_insert_before">Sett inn et trekk før dette</string>
+    <string name="scan_insert_end">Sett inn et trekk etter det siste</string>
+    <string name="scan_insert_title">Sett inn et trekk som %1$s</string>
+    <string name="scan_insert_hint">Et trekk som ble spilt, men som ikke står på arket. Trekkene etter det leses på nytt.</string>
+    <string name="scan_delete_move">Ta ut dette trekket</string>
+    <string name="scan_read_box_as">Les dette feltet som et trekk</string>
+    <string name="scan_box_move">Det ville vært trekk %1$s.</string>
+    <string name="scan_box_skipped">Ikke lest som trekk</string>
+    <string name="scan_box_taken_out">Tatt ut av deg</string>
+    <string name="scan_kind_updated">Endret for å passe med endringen din</string>
+    <string name="scan_kind_crossed">Strøket over på arket: det som står ved siden av eller over, ble lest</string>
+    <string name="scan_not_legal">Dette partiet har et trekk som ikke er lovlig, så det kan ikke lagres. Endre det merkede trekket først.</string>
+    <string name="scan_game_title">Tittel</string>
+    <string name="scan_title_default">Skannet parti, %1$s</string>
+</resources>

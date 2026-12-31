@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Historial de partidas</string>
+    <string name="scan_action">Escanear planilla</string>
+    <string name="scan_title">Escanear una planilla</string>
+    <string name="scan_intro">Haz una foto de cada página de una planilla escrita a mano o elige imágenes que ya tengas. Las jugadas se leen en este dispositivo; no se envía nada.</string>
+    <string name="scan_tips">Pon la hoja plana con buena luz y haz la foto de frente, con todas las casillas de jugadas a la vista. Añade las páginas en orden.</string>
+    <string name="scan_take_photo">Hacer foto</string>
+    <string name="scan_choose_image">Elegir imagen</string>
+    <string name="scan_page">Página %1$d</string>
+    <string name="scan_remove_page">Quitar</string>
+    <string name="scan_move_page_up">Subir</string>
+    <string name="scan_read">Leer las jugadas</string>
+    <string name="scan_reading">Leyendo la planilla…</string>
+    <string name="scan_no_boxes">No se encontraron casillas de jugadas en la página %1$d. Haz la foto de frente, con toda la hoja a la vista y buena luz.</string>
+    <string name="scan_image_failed">No se pudo abrir la imagen.</string>
+    <string name="scan_summary">%1$d jugadas leídas. %2$d por revisar: están marcadas.</string>
+    <string name="scan_check_hint">Toca cualquier jugada para cambiarla, poner una jugada antes o quitarla. Toca una casilla que no se leyó como jugada para leerla como una.</string>
+    <string name="scan_kind_guessed">No es legal tal como está escrita: mejor suposición</string>
+    <string name="scan_kind_added">No está en la planilla: añadida</string>
+    <string name="scan_kind_unclear">Difícil de leer</string>
+    <string name="scan_kind_chosen">Elegida por ti</string>
+    <string name="scan_read_as">Leída como: %1$s</string>
+    <string name="scan_other_moves">Otras jugadas que encajan</string>
+    <string name="scan_on_board">Introducir en el tablero</string>
+    <string name="scan_board_hint">Juega la jugada que se hizo aquí.</string>
+    <string name="scan_added_note">Ninguna casilla tiene esta jugada: las jugadas de alrededor solo tienen sentido con una jugada aquí.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d casilla no se leyó como jugada.</item>
+        <item quantity="other">%1$d casillas no se leyeron como jugadas.</item>
+    </plurals>
+    <string name="scan_result">Resultado</string>
+    <string name="scan_result_unknown">Desconocido</string>
+    <string name="scan_save">Guardar y revisar</string>
+    <string name="scan_start_again">Empezar de nuevo</string>
+    <string name="scan_no_moves">No se pudo leer ninguna jugada. Prueba con una foto más nítida y de frente.</string>
+    <string name="scan_move_label">Jugada %1$s</string>
+    <string name="scan_undo">Deshacer el último cambio</string>
+    <string name="scan_unfit">Un cambio que hiciste antes ya no encaja con las jugadas anteriores, así que se ha dejado fuera. Revisa las jugadas después de tu último cambio.</string>
+    <string name="scan_now">Ahora: %1$s</string>
+    <string name="scan_type_label">Escribe la jugada</string>
+    <string name="scan_type_use">Usar</string>
+    <string name="scan_type_not_legal">%1$s no es una jugada legal aquí.</string>
+    <string name="scan_type_unreadable">%1$s no se lee como una jugada. Escríbela como Nf3, exd5 u O-O.</string>
+    <string name="scan_type_several">%1$s encaja con más de una jugada. ¿Cuál es?</string>
+    <string name="scan_insert_before">Poner una jugada antes de esta</string>
+    <string name="scan_insert_end">Poner una jugada después de la última</string>
+    <string name="scan_insert_title">Poner una jugada como %1$s</string>
+    <string name="scan_insert_hint">Una jugada que se hizo pero no está en la planilla. Las jugadas siguientes se vuelven a leer.</string>
+    <string name="scan_delete_move">Quitar esta jugada</string>
+    <string name="scan_read_box_as">Leer esta casilla como jugada</string>
+    <string name="scan_box_move">Sería la jugada %1$s.</string>
+    <string name="scan_box_skipped">No se leyó como jugada</string>
+    <string name="scan_box_taken_out">Quitada por ti</string>
+    <string name="scan_kind_updated">Cambiada para encajar con tu cambio</string>
+    <string name="scan_kind_crossed">Tachada en la planilla: se leyó lo escrito al lado o encima</string>
+    <string name="scan_not_legal">Esta partida tiene una jugada que no es legal, así que no se puede guardar. Cambia primero la jugada marcada.</string>
+    <string name="scan_game_title">Título</string>
+    <string name="scan_title_default">Partida escaneada, %1$s</string>
+</resources>

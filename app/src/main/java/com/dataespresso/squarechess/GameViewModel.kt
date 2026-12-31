@@ -402,6 +402,8 @@ class GameViewModel private constructor(
         fresh.forEach { db.games().save(it) }
         ImportSummary(fresh.size, parsed.games.size - fresh.size, parsed.failures)
     }
+    /** Adds a finished game made elsewhere (a scanned scoresheet) to the history. */
+    suspend fun saveGame(game: SavedGame) = withContext(Dispatchers.IO) { db.games().save(game) }
     suspend fun gamesForExport(mode: ExportModeFilter, period: ExportPeriod) =
         selectForExport(db.games().allOldestFirst(), mode, period)
     fun delete(game: SavedGame) = viewModelScope.launch { commitLock.withLock {

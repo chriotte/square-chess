@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ 对局记录</string>
+    <string name="scan_action">扫描记录纸</string>
+    <string name="scan_title">扫描棋谱记录纸</string>
+    <string name="scan_intro">为手写记录纸的每一页拍照，或选择已有的图片。着法在本设备上识别，不会发送到任何地方。</string>
+    <string name="scan_tips">把记录纸平放在光线充足的地方，正对着拍照，让所有着法格都在画面内。按顺序添加各页。</string>
+    <string name="scan_take_photo">拍照</string>
+    <string name="scan_choose_image">选择图片</string>
+    <string name="scan_page">第 %1$d 页</string>
+    <string name="scan_remove_page">移除</string>
+    <string name="scan_move_page_up">上移</string>
+    <string name="scan_read">识别着法</string>
+    <string name="scan_reading">正在识别记录纸…</string>
+    <string name="scan_no_boxes">第 %1$d 页没有找到着法格。请正对着拍照，让整张纸都在画面内，并保证光线充足。</string>
+    <string name="scan_image_failed">无法打开这张图片。</string>
+    <string name="scan_summary">已识别 %1$d 步着法，其中 %2$d 步需要检查，已标出。</string>
+    <string name="scan_check_hint">点按任意一步即可修改它、在它前面补一步或删去它。点按未被识别为着法的格子，可以把它识别为一步着法。</string>
+    <string name="scan_kind_guessed">按所写不合规则：最佳猜测</string>
+    <string name="scan_kind_added">记录纸上没有：已补上</string>
+    <string name="scan_kind_unclear">难以辨认</string>
+    <string name="scan_kind_chosen">由你设定</string>
+    <string name="scan_read_as">识别为：%1$s</string>
+    <string name="scan_other_moves">其他可能的着法</string>
+    <string name="scan_on_board">在棋盘上输入</string>
+    <string name="scan_board_hint">走出这里实际下的那步棋。</string>
+    <string name="scan_added_note">没有哪一格写着这步棋：只有在这里补上一步，前后的着法才说得通。</string>
+    <plurals name="scan_skipped">
+        <item quantity="other">有 %1$d 格未被识别为着法。</item>
+    </plurals>
+    <string name="scan_result">结果</string>
+    <string name="scan_result_unknown">未知</string>
+    <string name="scan_save">保存并复盘</string>
+    <string name="scan_start_again">重新开始</string>
+    <string name="scan_no_moves">没有识别出任何着法。请正对着拍一张更清晰的照片。</string>
+    <string name="scan_move_label">第 %1$s 步</string>
+    <string name="scan_undo">撤销上一次修改</string>
+    <string name="scan_unfit">你之前做的一处修改与前面的着法不再相符，已被略去。请检查你最后一次修改之后的着法。</string>
+    <string name="scan_now">当前：%1$s</string>
+    <string name="scan_type_label">输入着法</string>
+    <string name="scan_type_use">使用</string>
+    <string name="scan_type_not_legal">%1$s 在这里不是合规的着法。</string>
+    <string name="scan_type_unreadable">无法把 %1$s 识别为着法。请按 Nf3、exd5 或 O-O 这样的格式输入。</string>
+    <string name="scan_type_several">%1$s 对应不止一步着法。是哪一步？</string>
+    <string name="scan_insert_before">在这步之前补一步</string>
+    <string name="scan_insert_end">在最后一步之后补一步</string>
+    <string name="scan_insert_title">补一步作为 %1$s</string>
+    <string name="scan_insert_hint">实际下了、但记录纸上没有的一步。之后的着法会重新识别。</string>
+    <string name="scan_delete_move">删去这一步</string>
+    <string name="scan_read_box_as">把这一格识别为着法</string>
+    <string name="scan_box_move">它将是第 %1$s 步。</string>
+    <string name="scan_box_skipped">未识别为着法</string>
+    <string name="scan_box_taken_out">由你删去</string>
+    <string name="scan_kind_updated">已随你的修改而改变</string>
+    <string name="scan_kind_crossed">记录纸上已划掉：识别的是旁边或上方写的内容</string>
+    <string name="scan_not_legal">这盘棋有一步不合规则，因此无法保存。请先修改标出的那一步。</string>
+    <string name="scan_game_title">标题</string>
+    <string name="scan_title_default">扫描的对局，%1$s</string>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Historique des parties</string>
+    <string name="scan_action">Scanner une feuille</string>
+    <string name="scan_title">Scanner une feuille de partie</string>
+    <string name="scan_intro">Photographiez chaque page d’une feuille de partie manuscrite, ou choisissez des images que vous avez déjà. Les coups sont lus sur cet appareil ; rien n’est envoyé.</string>
+    <string name="scan_tips">Posez la feuille à plat sous une bonne lumière et prenez la photo bien de face, avec toutes les cases de coups visibles. Ajoutez les pages dans l’ordre.</string>
+    <string name="scan_take_photo">Prendre une photo</string>
+    <string name="scan_choose_image">Choisir une image</string>
+    <string name="scan_page">Page %1$d</string>
+    <string name="scan_remove_page">Retirer</string>
+    <string name="scan_move_page_up">Monter</string>
+    <string name="scan_read">Lire les coups</string>
+    <string name="scan_reading">Lecture de la feuille…</string>
+    <string name="scan_no_boxes">Aucune case de coup trouvée sur la page %1$d. Prenez la photo bien de face, avec toute la feuille visible et une bonne lumière.</string>
+    <string name="scan_image_failed">L’image n’a pas pu être ouverte.</string>
+    <string name="scan_summary">%1$d coups lus. %2$d à vérifier : ils sont marqués.</string>
+    <string name="scan_check_hint">Touchez un coup pour le changer, mettre un coup avant lui ou le retirer. Touchez une case qui n’a pas été lue comme un coup pour la lire comme un coup.</string>
+    <string name="scan_kind_guessed">Pas légal tel qu’écrit : meilleure supposition</string>
+    <string name="scan_kind_added">Absent de la feuille : ajouté</string>
+    <string name="scan_kind_unclear">Difficile à lire</string>
+    <string name="scan_kind_chosen">Choisi par vous</string>
+    <string name="scan_read_as">Lu comme : %1$s</string>
+    <string name="scan_other_moves">Autres coups possibles</string>
+    <string name="scan_on_board">Jouer sur l’échiquier</string>
+    <string name="scan_board_hint">Jouez le coup qui a été joué ici.</string>
+    <string name="scan_added_note">Aucune case ne contient ce coup : les coups autour n’ont de sens qu’avec un coup ici.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d case n’a pas été lue comme un coup.</item>
+        <item quantity="other">%1$d cases n’ont pas été lues comme des coups.</item>
+    </plurals>
+    <string name="scan_result">Résultat</string>
+    <string name="scan_result_unknown">Inconnu</string>
+    <string name="scan_save">Enregistrer et revoir</string>
+    <string name="scan_start_again">Recommencer</string>
+    <string name="scan_no_moves">Aucun coup n’a pu être lu. Essayez une photo plus nette, bien de face.</string>
+    <string name="scan_move_label">Coup %1$s</string>
+    <string name="scan_undo">Annuler le dernier changement</string>
+    <string name="scan_unfit">Un changement fait plus tôt ne correspond plus aux coups qui le précèdent, il a donc été laissé de côté. Vérifiez les coups après votre dernier changement.</string>
+    <string name="scan_now">Maintenant : %1$s</string>
+    <string name="scan_type_label">Tapez le coup</string>
+    <string name="scan_type_use">Utiliser</string>
+    <string name="scan_type_not_legal">%1$s n’est pas un coup légal ici.</string>
+    <string name="scan_type_unreadable">%1$s ne se lit pas comme un coup. Écrivez-le comme Nf3, exd5 ou O-O.</string>
+    <string name="scan_type_several">%1$s correspond à plusieurs coups. Lequel ?</string>
+    <string name="scan_insert_before">Mettre un coup avant celui-ci</string>
+    <string name="scan_insert_end">Mettre un coup après le dernier</string>
+    <string name="scan_insert_title">Mettre un coup en %1$s</string>
+    <string name="scan_insert_hint">Un coup joué mais absent de la feuille. Les coups suivants sont relus.</string>
+    <string name="scan_delete_move">Retirer ce coup</string>
+    <string name="scan_read_box_as">Lire cette case comme un coup</string>
+    <string name="scan_box_move">Ce serait le coup %1$s.</string>
+    <string name="scan_box_skipped">Pas lu comme un coup</string>
+    <string name="scan_box_taken_out">Retiré par vous</string>
+    <string name="scan_kind_updated">Changé pour suivre votre changement</string>
+    <string name="scan_kind_crossed">Barré sur la feuille : ce qui est écrit à côté ou au-dessus a été lu</string>
+    <string name="scan_not_legal">Cette partie contient un coup illégal, elle ne peut donc pas être enregistrée. Changez d’abord le coup marqué.</string>
+    <string name="scan_game_title">Titre</string>
+    <string name="scan_title_default">Partie scannée, %1$s</string>
+</resources>

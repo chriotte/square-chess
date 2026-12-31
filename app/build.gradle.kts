@@ -102,7 +102,8 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
     if (r8Test) sourceSets.getByName("androidTest").java.setSrcDirs(listOf("src/r8Test/java"))
     sourceSets.getByName("main") {
-        if (devBuild) res.srcDir("src/dev/res")
+        // The dev build also carries what only it uses so far (the scoresheet recogniser, src/dev/assets).
+        if (devBuild) { res.srcDir("src/dev/res"); assets.srcDir("src/dev/assets") }
         if (buddyArt) {
             java.srcDir(privateCopy.resolve("java")); res.srcDir(privateCopy.resolve("res")); assets.srcDir(privateCopy.resolve("assets"))
         } else {

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan a scoresheet (ScoresheetScreen.kt). -->
+<resources>
+    <string name="scan_back">‹ Partieverlauf</string>
+    <string name="scan_action">Bogen scannen</string>
+    <string name="scan_title">Partieformular scannen</string>
+    <string name="scan_intro">Fotografiere jede Seite eines handgeschriebenen Partieformulars oder wähle vorhandene Bilder. Die Züge werden auf diesem Gerät gelesen; nichts wird verschickt.</string>
+    <string name="scan_tips">Lege das Blatt flach hin, sorge für gutes Licht und fotografiere gerade von oben, mit allen Zugfeldern im Bild. Füge die Seiten der Reihe nach hinzu.</string>
+    <string name="scan_take_photo">Foto aufnehmen</string>
+    <string name="scan_choose_image">Bild wählen</string>
+    <string name="scan_page">Seite %1$d</string>
+    <string name="scan_remove_page">Entfernen</string>
+    <string name="scan_move_page_up">Nach oben</string>
+    <string name="scan_read">Züge lesen</string>
+    <string name="scan_reading">Formular wird gelesen …</string>
+    <string name="scan_no_boxes">Auf Seite %1$d wurden keine Zugfelder gefunden. Fotografiere gerade von oben, mit dem ganzen Blatt im Bild und bei gutem Licht.</string>
+    <string name="scan_image_failed">Das Bild konnte nicht geöffnet werden.</string>
+    <string name="scan_summary">%1$d Züge gelesen. %2$d zum Prüfen: Sie sind markiert.</string>
+    <string name="scan_check_hint">Tippe auf einen Zug, um ihn zu ändern, davor einen Zug einzufügen oder ihn herauszunehmen. Tippe auf ein Feld, das nicht als Zug gelesen wurde, um es als Zug zu lesen.</string>
+    <string name="scan_kind_guessed">So nicht regelgerecht: beste Schätzung</string>
+    <string name="scan_kind_added">Fehlt auf dem Blatt: ergänzt</string>
+    <string name="scan_kind_unclear">Schwer lesbar</string>
+    <string name="scan_kind_chosen">Von dir gewählt</string>
+    <string name="scan_read_as">Gelesen als: %1$s</string>
+    <string name="scan_other_moves">Andere passende Züge</string>
+    <string name="scan_on_board">Auf dem Brett eingeben</string>
+    <string name="scan_board_hint">Spiele den Zug, der hier gemacht wurde.</string>
+    <string name="scan_added_note">Kein Feld enthält diesen Zug: Die Züge davor und danach passen nur mit einem Zug hier.</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d Feld wurde nicht als Zug gelesen.</item>
+        <item quantity="other">%1$d Felder wurden nicht als Züge gelesen.</item>
+    </plurals>
+    <string name="scan_result">Ergebnis</string>
+    <string name="scan_result_unknown">Unbekannt</string>
+    <string name="scan_save">Speichern und ansehen</string>
+    <string name="scan_start_again">Neu beginnen</string>
+    <string name="scan_no_moves">Es konnten keine Züge gelesen werden. Versuche ein schärferes Foto, gerade von oben.</string>
+    <string name="scan_move_label">Zug %1$s</string>
+    <string name="scan_undo">Letzte Änderung rückgängig</string>
+    <string name="scan_unfit">Eine frühere Änderung passt nicht mehr zu den Zügen davor und wurde weggelassen. Prüfe die Züge nach deiner letzten Änderung.</string>
+    <string name="scan_now">Jetzt: %1$s</string>
+    <string name="scan_type_label">Zug eintippen</string>
+    <string name="scan_type_use">Übernehmen</string>
+    <string name="scan_type_not_legal">%1$s ist hier kein regelgerechter Zug.</string>
+    <string name="scan_type_unreadable">%1$s lässt sich nicht als Zug lesen. Schreibe ihn wie Nf3, exd5 oder O-O.</string>
+    <string name="scan_type_several">%1$s passt zu mehr als einem Zug. Welcher ist es?</string>
+    <string name="scan_insert_before">Davor einen Zug einfügen</string>
+    <string name="scan_insert_end">Nach dem letzten Zug einen Zug einfügen</string>
+    <string name="scan_insert_title">Zug einfügen als %1$s</string>
+    <string name="scan_insert_hint">Ein Zug, der gespielt wurde, aber nicht auf dem Blatt steht. Die Züge danach werden neu gelesen.</string>
+    <string name="scan_delete_move">Diesen Zug herausnehmen</string>
+    <string name="scan_read_box_as">Dieses Feld als Zug lesen</string>
+    <string name="scan_box_move">Es wäre Zug %1$s.</string>
+    <string name="scan_box_skipped">Nicht als Zug gelesen</string>
+    <string name="scan_box_taken_out">Von dir herausgenommen</string>
+    <string name="scan_kind_updated">Passend zu deiner Änderung geändert</string>
+    <string name="scan_kind_crossed">Auf dem Blatt durchgestrichen: gelesen wurde, was daneben oder darüber steht</string>
+    <string name="scan_not_legal">Diese Partie enthält einen Zug, der nicht regelgerecht ist, und kann nicht gespeichert werden. Ändere zuerst den markierten Zug.</string>
+    <string name="scan_game_title">Titel</string>
+    <string name="scan_title_default">Eingescannte Partie, %1$s</string>
+</resources>
