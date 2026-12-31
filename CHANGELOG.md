@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0 — January 2027
+- Computer takes its time (Settings, off by default): the computer waits a second or few before each move, like a person thinking, instead of answering the moment you let go of a piece. A move it is forced to play comes quickly, and timed games get no delay.
+- A slightly smaller download: unused resources are now removed more thoroughly.
+
 ## 1.12.0 — December 2026
 - Chess960: choose Chess960 as the start position in New game. The back row is shown as pieces with its number (0–959), and Another position draws a new one. To castle, move the king onto its own rook. The computer, hints and evaluation play by Chess960 rules; such games are unrated. PGN files say Chess960 and are read back as Chess960, also when another site writes the castling rights as KQkq.
 - Board only (game menu or Settings): only the board, as large as the screen allows, with whose move it is above it where there is room. It stays on until you switch it off; Back or a tap on that line shows the buttons until your next move. Timed games, reviews and finished games keep the usual screen.

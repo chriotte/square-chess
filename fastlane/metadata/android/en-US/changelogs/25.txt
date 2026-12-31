@@ -1,0 +1,1 @@
+New setting, Computer takes its time: the computer waits a second or few before each move, like a person thinking. It is off by default, and timed games stay quick. Also a slightly smaller download.
