@@ -30,8 +30,6 @@
         <item quantity="one">%1$d case n’a pas été lue comme un coup.</item>
         <item quantity="other">%1$d cases n’ont pas été lues comme des coups.</item>
     </plurals>
-    <string name="scan_white_name">Joueur avec les blancs</string>
-    <string name="scan_black_name">Joueur avec les noirs</string>
     <string name="scan_result">Résultat</string>
     <string name="scan_result_unknown">Inconnu</string>
     <string name="scan_save">Enregistrer et revoir</string>
@@ -57,8 +55,7 @@
     <string name="scan_box_taken_out">Retiré par vous</string>
     <string name="scan_kind_updated">Changé pour suivre votre changement</string>
     <string name="scan_kind_crossed">Barré sur la feuille : ce qui est écrit à côté ou au-dessus a été lu</string>
-    <string name="scan_players">Joueurs</string>
-    <string name="scan_header_hint">Le haut de la feuille, où sont en général les noms</string>
-    <string name="scan_names_private">Les noms restent sur cet appareil.</string>
     <string name="scan_not_legal">Cette partie contient un coup illégal, elle ne peut donc pas être enregistrée. Changez d’abord le coup marqué.</string>
+    <string name="scan_game_title">Titre</string>
+    <string name="scan_title_default">Partie scannée, %1$s</string>
 </resources>

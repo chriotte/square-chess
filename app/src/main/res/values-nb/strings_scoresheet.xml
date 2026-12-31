@@ -30,8 +30,6 @@
         <item quantity="one">%1$d felt ble ikke lest som trekk.</item>
         <item quantity="other">%1$d felt ble ikke lest som trekk.</item>
     </plurals>
-    <string name="scan_white_name">Spiller med hvit</string>
-    <string name="scan_black_name">Spiller med svart</string>
     <string name="scan_result">Resultat</string>
     <string name="scan_result_unknown">Ukjent</string>
     <string name="scan_save">Lagre og gå gjennom</string>
@@ -57,8 +55,7 @@
     <string name="scan_box_taken_out">Tatt ut av deg</string>
     <string name="scan_kind_updated">Endret for å passe med endringen din</string>
     <string name="scan_kind_crossed">Strøket over på arket: det som står ved siden av eller over, ble lest</string>
-    <string name="scan_players">Spillere</string>
-    <string name="scan_header_hint">Toppen av arket, der navnene som regel står</string>
-    <string name="scan_names_private">Navnene blir på denne enheten.</string>
     <string name="scan_not_legal">Dette partiet har et trekk som ikke er lovlig, så det kan ikke lagres. Endre det merkede trekket først.</string>
+    <string name="scan_game_title">Tittel</string>
+    <string name="scan_title_default">Skannet parti, %1$s</string>
 </resources>

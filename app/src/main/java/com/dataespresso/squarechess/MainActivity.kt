@@ -342,7 +342,6 @@ class MainActivity: ComponentActivity() {
                                 // Scan a scoresheet is tried out in the dev app first.
                                 onScan=if(BuildConfig.DEV_BUILD) { { screen="scan" } } else null)
                             "scan" -> if(BuildConfig.DEV_BUILD) ScoresheetScreen(prefs,
-                                knownNames=remember(allGames) { scanNameSuggestions(Players.all(this@MainActivity).map { it.name },allGames) },
                                 onExit={screen="history"},
                                 onSave={ g -> lifecycleScope.launch { vm.saveGame(g); openGame(g) } })
                                 else LaunchedEffect(Unit) { screen="history" }

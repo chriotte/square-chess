@@ -105,30 +105,7 @@ private fun moveLabel(ply: Int, initialFen: String): String {
     return if (index % 2 == 0) "$number." else "$number…"
 }
 
-/** A part of the levelled page as the player sees it (the header with the names). */
-private fun areaPicture(page: SheetPage, area: PageArea): ImageBitmap {
-    val colours = IntArray(area.width * area.height) { i ->
-        val x = area.x + i % area.width; val y = area.y + i / area.width
-        val ink = if (x < page.page.width && y < page.page.height) page.page[x, y] else 0f
-        val v = (255 * (1 - ink)).toInt().coerceIn(0, 255)
-        (0xFF shl 24) or (v shl 16) or (v shl 8) or v
-    }
-    return Bitmap.createBitmap(colours, area.width, area.height, Bitmap.Config.ARGB_8888).asImageBitmap()
-}
-
-/**
- * Names to offer for the players of a scanned game: the players on this device, then the names in
- * the game history (most used first). The names are never read from the photo, and stay on the device.
- */
-fun scanNameSuggestions(players: List<String>, games: List<SavedGame>): List<String> {
-    val fromGames = games.flatMap { listOf(it.white, it.black) }
-        .map { it.trim() }
-        .filter { it.isNotEmpty() && it != "White" && it != "Black" && !it.startsWith("Computer") }
-        .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
-    return (players.map { it.trim() }.filter { it.isNotEmpty() } + fromGames).distinctBy { it.lowercase() }.take(12)
-}
-
-@Composable fun ScoresheetScreen(prefs: AppSettings, knownNames: List<String>, onExit: () -> Unit, onSave: (SavedGame) -> Unit) {
+@Composable fun ScoresheetScreen(prefs: AppSettings, onExit: () -> Unit, onSave: (SavedGame) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val palette = LocalPalette.current
@@ -195,7 +172,7 @@ fun scanNameSuggestions(players: List<String>, games: List<SavedGame>): List<Str
 
     val sheet = scan; val c = check; val state = states.lastOrNull()
     if (sheet != null && c != null && state != null) {
-        CheckScreen(sheet, c, state, canUndo = states.size > 1, deciding, prefs, knownNames,
+        CheckScreen(sheet, c, state, canUndo = states.size > 1, deciding, prefs,
             onCorrect = ::correct, onUndo = { if (!deciding && states.size > 1) states.removeAt(states.lastIndex) },
             onStartAgain = { clear(); photos.clear() }, onSave = onSave, onExit = onExit)
         return
@@ -257,18 +234,18 @@ private enum class BoardUse { CHANGE, PUT_IN, READ_BOX }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable private fun CheckScreen(scan: ScoresheetScan, check: ScoresheetCheck, state: CheckState, canUndo: Boolean, deciding: Boolean,
-                                    prefs: AppSettings, knownNames: List<String>,
+                                    prefs: AppSettings,
                                     onCorrect: ((ScoresheetCheck, CheckState) -> CheckState) -> Unit, onUndo: () -> Unit,
                                     onStartAgain: () -> Unit, onSave: (SavedGame) -> Unit, onExit: () -> Unit) {
     val palette = LocalPalette.current
     val game = state.game
     val pictures = remember(scan) { HashMap<Int, ImageBitmap>() }
     fun picture(cell: Int): ImageBitmap = pictures.getOrPut(cell) { scan.boxes[cell].let { b -> boxPicture(scan.pages[b.page], b.box) } }
-    val header = remember(scan) { scan.pages.firstOrNull()?.let { p -> p.header?.let { areaPicture(p, it) } } }
     var dialog by remember { mutableStateOf<CheckDialog?>(null) }
     val white = stringResource(R.string.white); val black = stringResource(R.string.black)
-    var whiteName by remember { mutableStateOf("") }
-    var blackName by remember { mutableStateOf("") }
+    // A title for the game, as Save for later gives one; no names are asked for.
+    val defaultTitle = stringResource(R.string.scan_title_default, historyDate(System.currentTimeMillis()))
+    var title by remember { mutableStateOf(defaultTitle) }
     val automatic = remember(game) { game.result() }
     var result by remember(game) { mutableStateOf(automatic) }
     var saveError by remember { mutableStateOf(false) }
@@ -311,15 +288,8 @@ private enum class BoardUse { CHANGE, PUT_IN, READ_BOX }
                 }
                 val skipped = game.skippedCells.count { it < lastCell }
                 if (skipped > 0) Text(pluralStringResource(R.plurals.scan_skipped, skipped, skipped), fontSize = 13.sp, color = palette.muted)
-                Text(stringResource(R.string.scan_players), fontWeight = FontWeight.SemiBold)
-                if (header != null) {
-                    Text(stringResource(R.string.scan_header_hint), fontSize = 13.sp, color = palette.muted)
-                    Image(header, contentDescription = stringResource(R.string.scan_header_hint), contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp).background(androidx.compose.ui.graphics.Color.White))
-                }
-                NameField(whiteName, stringResource(R.string.scan_white_name), knownNames) { whiteName = it }
-                NameField(blackName, stringResource(R.string.scan_black_name), knownNames) { blackName = it }
-                Text(stringResource(R.string.scan_names_private), fontSize = 12.sp, color = palette.muted)
+                OutlinedTextField(title, { title = it.take(SAVED_NAME_MAX) }, singleLine = true,
+                    label = { Text(stringResource(R.string.scan_game_title)) }, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.scan_result), fontWeight = FontWeight.SemiBold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (r in listOf("1-0", "0-1", "1/2-1/2", "*")) FilterChip(selected = result == r, onClick = { result = r },
@@ -332,7 +302,7 @@ private enum class BoardUse { CHANGE, PUT_IN, READ_BOX }
                     if (moves == null) { saveError = true; return@Button }
                     val reason = if (result == automatic && result != "*") ChessPosition(game.initialFen, moves).automaticResultReason().orEmpty() else ""
                     onSave(SavedGame(id = UUID.randomUUID().toString(), mode = GameMode.PHYSICAL_BOARD_RECORDING.name, initialFen = game.initialFen,
-                        moves = moves.joinToString(" "), white = whiteName.trim().ifEmpty { white }, black = blackName.trim().ifEmpty { black },
+                        moves = moves.joinToString(" "), white = white, black = black, savedName = title.trim().take(SAVED_NAME_MAX).ifEmpty { defaultTitle },
                         result = result, resultReason = reason, unrated = true))
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.scan_save)) }
                 TextButton(onClick = onStartAgain) { Text(stringResource(R.string.scan_start_again)) }
@@ -495,17 +465,6 @@ private enum class BoardUse { CHANGE, PUT_IN, READ_BOX }
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { use() }), modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
         Button(enabled = text.isNotBlank(), onClick = ::use) { Text(stringResource(R.string.scan_type_use)) }
-    }
-}
-
-/** A name field with the names this device knows offered below it. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable private fun NameField(value: String, label: String, known: List<String>, onChange: (String) -> Unit) {
-    OutlinedTextField(value, { onChange(it.take(60)) }, singleLine = true, label = { Text(label) }, modifier = Modifier.fillMaxWidth())
-    val typed = value.trim()
-    val offered = known.filter { it != typed && (typed.isEmpty() || it.contains(typed, ignoreCase = true)) }.take(6)
-    if (offered.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (n in offered) SuggestionChip(onClick = { onChange(n) }, label = { Text(n) })
     }
 }
 

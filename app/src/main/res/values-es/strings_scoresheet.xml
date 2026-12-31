@@ -30,8 +30,6 @@
         <item quantity="one">%1$d casilla no se leyó como jugada.</item>
         <item quantity="other">%1$d casillas no se leyeron como jugadas.</item>
     </plurals>
-    <string name="scan_white_name">Jugador con blancas</string>
-    <string name="scan_black_name">Jugador con negras</string>
     <string name="scan_result">Resultado</string>
     <string name="scan_result_unknown">Desconocido</string>
     <string name="scan_save">Guardar y revisar</string>
@@ -57,8 +55,7 @@
     <string name="scan_box_taken_out">Quitada por ti</string>
     <string name="scan_kind_updated">Cambiada para encajar con tu cambio</string>
     <string name="scan_kind_crossed">Tachada en la planilla: se leyó lo escrito al lado o encima</string>
-    <string name="scan_players">Jugadores</string>
-    <string name="scan_header_hint">La parte de arriba de la planilla, donde suelen estar los nombres</string>
-    <string name="scan_names_private">Los nombres se quedan en este dispositivo.</string>
     <string name="scan_not_legal">Esta partida tiene una jugada que no es legal, así que no se puede guardar. Cambia primero la jugada marcada.</string>
+    <string name="scan_game_title">Título</string>
+    <string name="scan_title_default">Partida escaneada, %1$s</string>
 </resources>

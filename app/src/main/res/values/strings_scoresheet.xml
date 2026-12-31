@@ -30,8 +30,6 @@
         <item quantity="one">%1$d box was not read as a move.</item>
         <item quantity="other">%1$d boxes were not read as moves.</item>
     </plurals>
-    <string name="scan_white_name">White player</string>
-    <string name="scan_black_name">Black player</string>
     <string name="scan_result">Result</string>
     <string name="scan_result_unknown">Not known</string>
     <string name="scan_save">Save and review</string>
@@ -57,8 +55,7 @@
     <string name="scan_box_taken_out">Taken out by you</string>
     <string name="scan_kind_updated">Changed to fit your change</string>
     <string name="scan_kind_crossed">Crossed out on the sheet: the writing beside or above it was read</string>
-    <string name="scan_players">Players</string>
-    <string name="scan_header_hint">The top of the sheet, where the names usually are</string>
-    <string name="scan_names_private">Names stay on this device.</string>
     <string name="scan_not_legal">This game has a move that is not legal, so it cannot be saved. Change the marked move first.</string>
+    <string name="scan_game_title">Title</string>
+    <string name="scan_title_default">Scanned game, %1$s</string>
 </resources>

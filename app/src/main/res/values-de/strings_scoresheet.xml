@@ -30,8 +30,6 @@
         <item quantity="one">%1$d Feld wurde nicht als Zug gelesen.</item>
         <item quantity="other">%1$d Felder wurden nicht als Züge gelesen.</item>
     </plurals>
-    <string name="scan_white_name">Weiß</string>
-    <string name="scan_black_name">Schwarz</string>
     <string name="scan_result">Ergebnis</string>
     <string name="scan_result_unknown">Unbekannt</string>
     <string name="scan_save">Speichern und ansehen</string>
@@ -57,8 +55,7 @@
     <string name="scan_box_taken_out">Von dir herausgenommen</string>
     <string name="scan_kind_updated">Passend zu deiner Änderung geändert</string>
     <string name="scan_kind_crossed">Auf dem Blatt durchgestrichen: gelesen wurde, was daneben oder darüber steht</string>
-    <string name="scan_players">Spieler</string>
-    <string name="scan_header_hint">Der Kopf des Blattes, wo meist die Namen stehen</string>
-    <string name="scan_names_private">Die Namen bleiben auf diesem Gerät.</string>
     <string name="scan_not_legal">Diese Partie enthält einen Zug, der nicht regelgerecht ist, und kann nicht gespeichert werden. Ändere zuerst den markierten Zug.</string>
+    <string name="scan_game_title">Titel</string>
+    <string name="scan_title_default">Eingescannte Partie, %1$s</string>
 </resources>
