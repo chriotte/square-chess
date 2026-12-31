@@ -48,11 +48,11 @@ class ScoresheetStrikeTest {
         }
 
         /** Writes [text] with letters [size] high, the top left at ([x], [y]); returns the x after it. */
-        fun write(px: FloatArray, w: Int, text: String, x: Double, y: Double, size: Double, thick: Double = 4.0): Double {
+        fun write(px: FloatArray, w: Int, text: String, x: Double, y: Double, size: Double, thick: Double = 4.0, advance: Double = 0.85): Double {
             var cx = x
             for (c in text) {
                 for (s in LETTERS.getValue(c)) line(px, w, cx + s[0] * size, y + s[1] * size, cx + s[2] * size, y + s[3] * size, thick)
-                cx += 0.85 * size
+                cx += advance * size
             }
             return cx
         }
@@ -135,6 +135,14 @@ class ScoresheetStrikeTest {
             val s = ScoresheetImage.strikeOut(img, SP, LINES)
             assertFalse(text, s.struck)
             assertTrue(text, s.ink.px.contentEquals(img.px))
+        }
+    }
+
+    @Test fun touchingLettersInThickInkAreNotAScribble() {
+        // (Three letters whose middle bars all touch make one long level stroke, and do read as struck.)
+        for (text in listOf("QE3", "NE5", "KX4")) {
+            val img = box { px -> write(px, BW, text, 6.0, TOP, SIZE, thick = 6.0, advance = 0.62) }
+            assertFalse(text, ScoresheetImage.strikeOut(img, SP, LINES).struck)
         }
     }
 

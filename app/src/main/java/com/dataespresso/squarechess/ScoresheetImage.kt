@@ -390,7 +390,7 @@ object ScoresheetImage {
      *
      * A strike-through is a long level stroke through the middle of a piece of writing that crosses at
      * least three other strokes (the crossbar of an H or an E crosses fewer, and so does a dash or an
-     * equals sign). A scribble is a wide piece of ink that fills most of its outline. One struck letter
+     * equals sign). A scribble is a wide piece of ink that fills two thirds of its outline or more (letters that touch, written with a thick pen, fill about half). One struck letter
      * is not found this way; the decoder copes with an extra letter.
      */
     fun strikeOut(ink: GreyImage, sp: Double, lines: List<Double> = emptyList()): Struck {
@@ -467,7 +467,7 @@ object ScoresheetImage {
         // Scribbles: wide pieces that fill most of their outline.
         for (k in areas.indices) {
             val bw = maxXs[k] - minXs[k] + 1; val bh = maxYs[k] - minYs[k] + 1
-            if (bw >= 1.0 * textH && bh >= 0.5 * textH && areas[k] >= 0.5 * bw * bh) struck[k] = true
+            if (bw >= 1.0 * textH && bh >= 0.5 * textH && areas[k] >= 0.65 * bw * bh) struck[k] = true
         }
         if (struck.none { it }) return Struck(ink, false)
         val out = FloatArray(w * h)
