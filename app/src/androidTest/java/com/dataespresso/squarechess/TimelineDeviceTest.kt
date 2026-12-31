@@ -218,7 +218,7 @@ class TimelineDeviceTest {
                 assertEquals("b8c6 f1c4",db.games().latest()!!.undone)
 
                 // Back to the board.
-                tap("Menu"); tap("Show the board")
+                tap("Menu"); tap("Text mode")  // the switch, now on: off again shows the board
                 waitNode("e4, white pawn")
                 assertFalse(SettingsStore(context).load().textMode)
             }

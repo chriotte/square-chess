@@ -165,9 +165,9 @@ val HEADER_LINE=20.sp
                 val opening=remember(table,line,shownPly) {
                     table?.let { openingAt(it,s.position.initialFen,line,shownPly) }
                 }?.let { stringResource(R.string.opening_line,it.eco,it.name) }
-                    // A Chess960 game has no opening names: the second line says which position it is.
-                    ?: remember(s.position.initialFen) { chess960Number(s.position.initialFen) }?.let { stringResource(R.string.chess960_line,it) }
-                    .let { name ->
+                // A Chess960 game has no opening names: the second line says which position it is.
+                val c960=remember(s.position.initialFen) { chess960Number(s.position.initialFen) }
+                val second=(opening ?: c960?.let { stringResource(R.string.chess960_line,it) }).let { name ->
                     // While a game against the computer is going on, the second line starts with whether it is rated.
                     val g=s.game
                     val rated=if(g?.mode==GameMode.COMPUTER.name && g.result=="*" && reviewPly==null)
@@ -185,7 +185,7 @@ val HEADER_LINE=20.sp
                             status==GameStatus.GAME_OVER && s.game!=null -> resultLine(res,s.game)
                             else -> stringResource(statusText(status))
                         },
-                        difficulty,quality,lead,opening,oneLine=clock!=null || slimOneLine,statusFirst=statusFirst,review=reviewPly!=null)
+                        difficulty,quality,lead,second,oneLine=clock!=null || slimOneLine,statusFirst=statusFirst,review=reviewPly!=null)
                     hint.san.isEmpty() -> hint.detail
                     else -> stringResource(R.string.hint_line,hint.san,hint.detail)
                 }

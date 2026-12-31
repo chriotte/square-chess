@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.0 — December 2026
+- Chess960: choose Chess960 as the start position in New game. The back row is shown as pieces with its number (0–959), and Another position draws a new one. To castle, move the king onto its own rook. The computer, hints and evaluation play by Chess960 rules; such games are unrated. PGN files say Chess960 and are read back as Chess960, also when another site writes the castling rights as KQkq.
+- Board only (game menu or Settings): only the board, as large as the screen allows, with whose move it is above it where there is room. It stays on until you switch it off; Back or a tap on that line shows the buttons until your next move. Timed games, reviews and finished games keep the usual screen.
+- Gamepads and handhelds: the d-pad moves a cursor over the board, A picks a piece up and puts it down, B puts it back, Start opens the menu, Select switches Board only, X asks for a hint, Y flips the board, and L1/R1 step through the game.
+- Square and near-square screens (RG Rotate, Titan 2): a slim header, and the board reaches the screen edges, also with a large font. The board no longer moves when the header gets a second line or after the first move.
+- New game is tidier: level and side, start position (Standard, Chess960, From a file), time control, then switches for hints and evaluation. More options is gone.
+- The game menu in four groups: the game (Resign or End game last, in red), review, the board (switches for Board only, face-to-face pieces and text mode) and keep and share.
+- Home: the four tiles share one height at any font size.
+- A new icon: the board fills the whole tile, so it looks right on launchers that show square icons.
+- Play Store app: Sloth calls himself a grandmonkey and sings while he thinks, a tongue-out face for your first game, and, with Playful extras on, the Buddy and bananas-vs-pancakes piece sets.
+
 ## 1.11.0 — December 2026
 - In the course, the buddy teaches: it gives the chapter's tip and explains a wrong move, with Show me under it (before, the tip card took the buddy's place).
 - Text mode on short screens: the move field stays above the on-screen keyboard.
