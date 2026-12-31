@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.13.0 — January 2027
+## 1.13.0 — December 2026
 - Computer takes its time (Settings, off by default): the computer waits a second or few before each move, like a person thinking, instead of answering the moment you let go of a piece. A move it is forced to play comes quickly, and timed games get no delay.
 - A slightly smaller download: unused resources are now removed more thoroughly.
 
