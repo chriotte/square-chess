@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +67,9 @@ import androidx.compose.ui.res.stringResource
             val announcement=stringResource(R.string.move_announcement,
                 stringResource(if(whiteMoved) R.string.white else R.string.black),
                 spokenMove(res,s.position,last,prefs.spokenMovesInWords))
-            Box(Modifier.size(1.dp).semantics { liveRegion=LiveRegionMode.Polite; contentDescription=announcement })
+            // It takes no room: a 1 dp box here pushed the header and board down after the first move.
+            Box(Modifier.layout { m,_ -> val p=m.measure(androidx.compose.ui.unit.Constraints.fixed(1,1)); layout(0,0) { p.place(0,0) } }
+                .semantics { liveRegion=LiveRegionMode.Polite; contentDescription=announcement })
         }
         var moveStripShown by remember { mutableStateOf(false) }
         val stepReview={ ply: Int -> onReviewPly(ply.coerceIn(0,line.size)) }

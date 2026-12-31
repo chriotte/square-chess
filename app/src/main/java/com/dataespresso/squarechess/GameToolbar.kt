@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,8 +113,10 @@ val HEADER_LINE=20.sp
 @Composable fun HeaderStatusText(text: androidx.compose.ui.text.AnnotatedString, lines: Int, fontSize: TextUnit, lineHeight: TextUnit, modifier: Modifier = Modifier) {
     // [modifier] goes on the text itself, so a screen reader finds one element, as before.
     Box(contentAlignment=Alignment.CenterStart) {
-        Text("",fontSize=fontSize,lineHeight=lineHeight,fontWeight=FontWeight.Medium,minLines=lines,
-            modifier=Modifier.clearAndSetSemantics {})
+        // Measured with real letters (tall and descending), not an empty text: an empty line came out
+        // 2 px shorter than "B00 King's Pawn Game" on a Titan 2 at 150%, so the board still moved.
+        Text(List(lines) { "ÅgjÉ" }.joinToString("\n"),fontSize=fontSize,lineHeight=lineHeight,fontWeight=FontWeight.Medium,
+            maxLines=lines,modifier=Modifier.alpha(0f).clearAndSetSemantics {})
         Text(text,fontSize=fontSize,lineHeight=lineHeight,fontWeight=FontWeight.Medium,maxLines=lines,overflow=TextOverflow.Ellipsis,modifier=modifier)
     }
 }
