@@ -150,7 +150,9 @@ import androidx.compose.ui.unit.sp
     var noteRoom by remember { mutableStateOf(true) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // Square screens: a slim header (as in a game), so the board is larger.
-    val slim=slimGameHeader(maxWidth,maxHeight,false)
+    val fontScale=LocalDensity.current.fontScale
+    val slim=slimGameHeader(maxWidth,maxHeight,false,fontScale)
+    val slimTwoLines=slimHeaderTwoLines(maxWidth,maxHeight,fontScale)
     val buttonHeight=if(slim) SLIM_GAME_HEADER_HEIGHT-4.dp else 48.dp
     Column(Modifier.fillMaxSize()) {
         GameHeader(slim) {
@@ -192,7 +194,7 @@ import androidx.compose.ui.unit.sp
                 }
                 // Two 14 sp lines fit the 56 dp header below font scale 1.25 (measured on the Titan); from
                 // that only the first line shows, so a larger font never makes the board smaller.
-                val oneLine=LocalDensity.current.fontScale>=(if(slim) 1.01f else 1.25f)
+                val oneLine=if(slim) !slimTwoLines else LocalDensity.current.fontScale>=1.25f
                 // The outcome of a move is the line to notice: solved and wrong stand out from the plain status.
                 val outcome=hint==null && (session.state==PuzzleState.SOLVED || ui.feedback==PuzzleFeedback.WRONG)
                 val shown=buildAnnotatedString {
@@ -201,9 +203,8 @@ import androidx.compose.ui.unit.sp
                 }
                 // "−9" is read as "minus 9": the real minus sign becomes a plain one for speech.
                 val spokenHeader=shown.text.replace('−','-')
-                Text(shown,fontSize=if(slim) SLIM_HEADER_TEXT else 14.sp,lineHeight=if(slim) SLIM_HEADER_LINE else androidx.compose.ui.unit.TextUnit.Unspecified,
-                    fontWeight=FontWeight.Medium,
-                    maxLines=if(oneLine) 1 else 2,overflow=TextOverflow.Ellipsis,
+                HeaderStatusText(shown,lines=if(oneLine) 1 else 2,
+                    fontSize=if(slim) SLIM_HEADER_TEXT else 14.sp,lineHeight=if(slim) SLIM_HEADER_LINE else HEADER_LINE,
                     modifier=Modifier.semantics {
                         liveRegion=LiveRegionMode.Polite
                         contentDescription=if(hint!=null) hint.spoken else spokenHeader
@@ -239,7 +240,7 @@ import androidx.compose.ui.unit.sp
             }
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
-            val side=minOf(maxWidth-4.dp,maxHeight)
+            val side=minOf(maxWidth,maxHeight)
             Box(Modifier.size(side)) {
                 if(preview && refute!=null) {
                     // "Show me": the wrong move and the engine's answer, with no moves allowed.
@@ -338,7 +339,7 @@ import androidx.compose.ui.unit.sp
                 }
             }
         }
-        Spacer(Modifier.height(if(slim) 2.dp else 8.dp))
+        Spacer(Modifier.height(if(slim) 0.dp else 8.dp))
     }
     }
 }

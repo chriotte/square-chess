@@ -168,7 +168,7 @@
     <string name="rating_rated">计分对局</string>
     <string name="rating_unrated">不计分对局</string>
     <string name="rating_setup_rated">计分：这局棋会计入你的对局等级分（当前 %1$s）。悔棋或使用提示后将不再计分。</string>
-    <string name="rating_setup_unrated">不计分：开启评估或从导入局面开始的对局不计入等级分。</string>
+    <string name="rating_setup_unrated">不计分：只有从标准局面开始、且不显示评估的对局才计入你的等级分。</string>
     <string name="rating_level">等级分 %1$d</string>
     <string name="rating_undo_note">这局棋将不再计入你的等级分。</string>
     <string name="rating_title">等级分</string>

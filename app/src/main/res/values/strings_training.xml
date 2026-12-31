@@ -168,7 +168,7 @@
     <string name="rating_rated">Rated game</string>
     <string name="rating_unrated">Unrated game</string>
     <string name="rating_setup_rated">Rated: this game counts towards your game rating (now %1$s). Taking back a move or using a hint makes it unrated.</string>
-    <string name="rating_setup_unrated">Unrated: games with the evaluation on, or from an imported position, don\'t count towards your rating.</string>
+    <string name="rating_setup_unrated">Unrated: only games from the standard position, without the evaluation, count towards your rating.</string>
     <string name="rating_level">rated %1$d</string>
     <string name="rating_undo_note">This game will no longer count towards your rating.</string>
     <string name="rating_title">Ratings</string>

@@ -77,7 +77,7 @@ object Backup {
     fun deviceSettingsJson(s: AppSettings): JSONObject = JSONObject()
         .put("sound", s.sound).put("haptics", s.haptics).put("coordinates", s.coordinates).put("legalMoves", s.legalMoves)
         .put("boardTheme", s.boardTheme.name).put("eink", s.eink).put("einkGreySquares", s.einkGreySquares)
-        .put("faceToFace", s.faceToFace).put("spokenMovesInWords", s.spokenMovesInWords).put("textMode", s.textMode).put("playful", s.playful)
+        .put("faceToFace", s.faceToFace).put("spokenMovesInWords", s.spokenMovesInWords).put("textMode", s.textMode).put("boardOnly", s.boardOnly).put("playful", s.playful)
 
     fun deviceSettingsFrom(v: JSONObject, s: AppSettings): AppSettings = s.copy(
         sound = v.optBoolean("sound", s.sound), haptics = v.optBoolean("haptics", s.haptics),
@@ -87,6 +87,7 @@ object Backup {
         faceToFace = v.optBoolean("faceToFace", s.faceToFace),
         spokenMovesInWords = v.optBoolean("spokenMovesInWords", s.spokenMovesInWords),
         textMode = v.optBoolean("textMode", s.textMode),
+        boardOnly = v.optBoolean("boardOnly", s.boardOnly),
         playful = v.optBoolean("playful", s.playful)
     )
 

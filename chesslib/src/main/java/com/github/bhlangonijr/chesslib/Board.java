@@ -1499,8 +1499,8 @@ public class Board implements Cloneable, BoardEvent {
                         Move rookOO = context.getRookoo(side);
                         Move rookOOO = context.getRookooo(side);
                         Piece expectedRook = Piece.make(side, PieceType.ROOK);
-                        rookOnSquareOO = rookOO != null && getPiece(rookOO.getFrom()) == expectedRook;
-                        rookOnSquareOOO = rookOOO != null && getPiece(rookOOO.getFrom()) == expectedRook;
+                        rookOnSquareOO = rookOO != null && move.getTo().equals(rookOO.getFrom()) && getPiece(rookOO.getFrom()) == expectedRook;
+                        rookOnSquareOOO = rookOOO != null && move.getTo().equals(rookOOO.getFrom()) && getPiece(rookOOO.getFrom()) == expectedRook;
                     }
                 }
 
@@ -1852,15 +1852,7 @@ public class Board implements Cloneable, BoardEvent {
      * @return the UCI string representation of the move
      */
     public String toUci(Move move) {
-        if (context.getVariationType() == VariationType.CHESS960 && context.isCastleMove(move)) {
-            Side side = getSideToMove();
-            Move rookMove = context.isKingSideCastle(move)
-                    ? context.getRookoo(side)
-                    : context.getRookooo(side);
-            if (rookMove != null) {
-                return move.getFrom().toString().toLowerCase() + rookMove.getFrom().toString().toLowerCase();
-            }
-        }
+        // Chess960 castles are already the king onto its rook (see MoveGenerator.castleMove).
         String uci = move.getFrom().toString().toLowerCase() + move.getTo().toString().toLowerCase();
         if (move.getPromotion() != Piece.NONE) {
             uci += move.getPromotion().getFenSymbol().toLowerCase();
@@ -1876,21 +1868,7 @@ public class Board implements Cloneable, BoardEvent {
      * @return the parsed Move
      */
     public Move fromUci(String uci) {
-        if (uci.length() >= 4 && context.getVariationType() == VariationType.CHESS960) {
-            Square from = Square.valueOf(uci.substring(0, 2).toUpperCase());
-            Square to = Square.valueOf(uci.substring(2, 4).toUpperCase());
-            Piece fromPiece = getPiece(from);
-            Piece toPiece = getPiece(to);
-            // King moving to own rook = castling in UCI Chess960
-            if (fromPiece.getPieceType() == PieceType.KING && toPiece.getPieceType() == PieceType.ROOK
-                    && fromPiece.getPieceSide() == toPiece.getPieceSide()) {
-                int fromFile = from.getFile().ordinal();
-                int toFile = to.getFile().ordinal();
-                return toFile > fromFile
-                        ? context.getoo(getSideToMove())
-                        : context.getooo(getSideToMove());
-            }
-        }
+        // Chess960 castles are the king onto its rook in UCI and in this library alike: no conversion.
         Piece promotion = Piece.NONE;
         if (uci.length() == 5) {
             promotion = Piece.fromFenSymbol(
@@ -2170,21 +2148,19 @@ public class Board implements Cloneable, BoardEvent {
      * @param side the side of the moving king
      * @return {@code true} if the move is a genuine Chess960 castle
      */
-    boolean isChess960Castle(Move move, Side side) {
+    public boolean isChess960Castle(Move move, Side side) {
         if (!context.isCastleMove(move) || getCastleRight(side) == CastleRight.NONE) {
             return false;
         }
-        if (move.getFrom() == move.getTo()) {
-            return true; // King already on final square — always a castle
-        }
-        Piece destPiece = getPiece(move.getTo());
-        if (destPiece != Piece.NONE && !destPiece.getPieceSide().equals(side)) {
-            return false; // Destination has enemy piece — this is a capture, not a castle
-        }
+        // A Chess960 castle is written as the king onto its own rook (UCI Chess960). A king move to g1 or c1
+        // is an ordinary move, even where the castled king would stand there.
         CastleRight c = context.isKingSideCastle(move) ? CastleRight.KING_SIDE : CastleRight.QUEEN_SIDE;
+        if (!getCastleRight(side).equals(CastleRight.KING_AND_QUEEN_SIDE) && !getCastleRight(side).equals(c)) {
+            return false;
+        }
         Move rookMove = context.getRookCastleMove(side, c);
         Piece expectedRook = Piece.make(side, PieceType.ROOK);
-        return rookMove != null && getPiece(rookMove.getFrom()) == expectedRook;
+        return rookMove != null && move.getTo().equals(rookMove.getFrom()) && getPiece(rookMove.getFrom()) == expectedRook;
     }
 
     private boolean pawnCanBeCapturedEnPassant() {

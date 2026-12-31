@@ -22,4 +22,17 @@
     <string name="pieces_black">Noirs : %1$s</string>
     <string name="text_last_move">Dernier coup : %1$s</string>
     <string name="text_waiting">Attends ton tour</string>
+    <string name="board_only">Échiquier seul</string>
+    <string name="board_only_help">Les parties n’affichent que l’échiquier, aussi grand que possible. Retour réaffiche l’en-tête et les boutons. Les parties à la pendule et les revues restent comme d’habitude.</string>
+    <string name="board_only_back">Échiquier seul : appuyez sur Retour pour réafficher les boutons</string>
+    <string name="board_only_show">Afficher les boutons</string>
+    <string name="chess960">Chess960</string>
+    <string name="chess960_help">Première rangée mélangée, la même pour les deux camps. Pour roquer, posez le roi sur sa propre tour.</string>
+    <string name="chess960_position">Position %1$d sur 960</string>
+    <string name="chess960_another">Autre position</string>
+    <string name="chess960_line">Chess960 · n°%1$d</string>
+    <string name="start_position">Position de départ</string>
+    <string name="standard_position">Normale</string>
+    <string name="time_control_title">Cadence</string>
+    <string name="start_from_file">Depuis un fichier</string>
 </resources>

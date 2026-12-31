@@ -29,6 +29,8 @@ fun SavedGame.toPgn(): String {
         "Black" to black,
         "Result" to result
     )
+    // Chess960 games say so, as Lichess and chess.com expect; the FEN names the castling rooks by file.
+    if (isChess960Fen(initialFen)) tags += "Variant" to "Chess960"
     if (initialFen != START_FEN) {
         tags += "SetUp" to "1"
         tags += "FEN" to initialFen

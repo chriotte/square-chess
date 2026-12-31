@@ -168,7 +168,7 @@
     <string name="rating_rated">Partida puntuada</string>
     <string name="rating_unrated">Partida sin puntuar</string>
     <string name="rating_setup_rated">Puntuada: esta partida cuenta para tu puntuación de partidas (ahora %1$s). Deshacer una jugada o usar una pista hace que no puntúe.</string>
-    <string name="rating_setup_unrated">Sin puntuar: las partidas con la evaluación activada, o desde una posición importada, no cuentan para tu puntuación.</string>
+    <string name="rating_setup_unrated">Sin puntuar: solo cuentan para tu puntuación las partidas desde la posición normal y sin la evaluación.</string>
     <string name="rating_level">puntuación %1$d</string>
     <string name="rating_undo_note">Esta partida dejará de contar para tu puntuación.</string>
     <string name="rating_title">Puntuaciones</string>

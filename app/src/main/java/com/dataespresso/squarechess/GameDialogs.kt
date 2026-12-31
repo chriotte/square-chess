@@ -3,6 +3,7 @@ package com.dataespresso.squarechess
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,6 +11,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.github.bhlangonijr.chesslib.Piece
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -89,6 +103,37 @@ import kotlin.math.roundToInt
     }
 }
 
+/** A heading inside the New game dialog. */
+@Composable private fun SetupLabel(text: String) =
+    Text(text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp, bottom = 2.dp))
+
+/** An on/off choice in the New game dialog: its name and a switch, on one line. */
+@Composable private fun SetupSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null)
+    }
+}
+
+/**
+ * A Chess960 starting position as the player sees it: White's back row, a to h, in the chosen
+ * piece set, so the number means something. Black's row is the same, mirrored.
+ */
+@Composable private fun Chess960Row(rank: String) {
+    val pieces = rank.map { Piece.fromFenSymbol(it.toString()) }
+    val res = appResources()
+    val description = pieces.joinToString(", ") { res.getString(squarePieceName(it)) }
+    Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(6.dp)).semantics { contentDescription = description }) {
+        pieces.forEachIndexed { i, piece ->
+            Box(Modifier.size(32.dp).background(if (i % 2 == 0) Color(0xFF526D62) else Color(0xFFF2E7CF)), contentAlignment = Alignment.Center) {
+                Image(piecePainter(piece), contentDescription = null, modifier = Modifier.fillMaxSize().padding(2.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun NewGameDialog(setup: NewGameSetup, ratingPrefs: TrainingPrefs, onPickFen: () -> Unit, onStart: () -> Unit, onDismiss: () -> Unit) {
     val palette = LocalPalette.current
     var clockPresetMenu by remember { mutableStateOf(false) }
@@ -99,6 +144,8 @@ import kotlin.math.roundToInt
             else -> stringResource(R.string.record_physical_game)
         })
     }, text = {
+        // In order: the opponent (level and side), the start position, the clock, then the switches;
+        // the rare things (a position from a file) behind More options, and the rating note last.
         Column(Modifier.verticalScroll(rememberScrollState())) {
             if (setup.mode == GameMode.COMPUTER) {
                 val shownLevel = setup.level.coerceIn(1, ENGINE_LEVELS.size)
@@ -111,7 +158,7 @@ import kotlin.math.roundToInt
                     Text(stringResource(R.string.easier), fontSize = 12.sp, color = palette.muted)
                     Text(stringResource(R.string.stronger), fontSize = 12.sp, color = palette.muted)
                 }
-                Text(stringResource(R.string.choose_side), fontWeight = FontWeight.SemiBold)
+                SetupLabel(stringResource(R.string.choose_side))
                 SideSelectionButtons(
                     selectedWhite = setup.white,
                     whiteDescription = stringResource(R.string.play_as_white),
@@ -119,45 +166,64 @@ import kotlin.math.roundToInt
                     onWhiteSelected = { setup.white = true },
                     onBlackSelected = { setup.white = false }
                 )
-                OptionCheckbox(setup.hints, { setup.hints = it }, stringResource(R.string.allow_hints), stringResource(R.string.allow_hints_help))
-            } else Text(stringResource(if (setup.mode == GameMode.PHYSICAL_BOARD_RECORDING) R.string.recording_help else R.string.over_board_help))
+            } else Text(stringResource(if (setup.mode == GameMode.PHYSICAL_BOARD_RECORDING) R.string.recording_help else R.string.over_board_help),
+                fontSize = 13.sp, color = palette.muted)
+
+            // The start position: standard, Chess960 (Chess960.kt), or one from a .fen file or the editor.
+            val chess960 = setup.fen?.let(::isChess960Fen) == true
+            val ownPosition = setup.fen != null && !chess960
+            SetupLabel(stringResource(R.string.start_position))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = setup.fen == null, onClick = { setup.fen = null; setup.fromEditor = false; setup.fenError = null },
+                    label = { Text(stringResource(R.string.standard_position)) })
+                FilterChip(selected = chess960, onClick = {
+                    if (!chess960) { setup.fen = chess960Fen(randomChess960()); setup.fromEditor = false; setup.fenError = null }
+                }, label = { Text(stringResource(R.string.chess960)) })
+                FilterChip(selected = ownPosition, enabled = !setup.fenReading, onClick = onPickFen,
+                    label = { Text(stringResource(R.string.start_from_file)) })
+            }
+            if (chess960) {
+                Chess960Row(chess960BackRank(chess960Number(setup.fen!!) ?: CHESS960_STANDARD))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.chess960_position, chess960Number(setup.fen!!) ?: 0), fontSize = 12.sp,
+                        color = palette.muted, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { setup.fen = chess960Fen(randomChess960()) }) { Text(stringResource(R.string.chess960_another)) }
+                }
+                Text(stringResource(R.string.chess960_help), fontSize = 12.sp, color = palette.muted)
+            }
+            if (setup.fenReading) Text(stringResource(R.string.importing_position), fontSize = 13.sp)
+            if (ownPosition) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(if (setup.fromEditor) R.string.starting_from_setup else R.string.starting_from_imported),
+                    fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                TextButton(onClick = onPickFen, enabled = !setup.fenReading) { Text(stringResource(R.string.replace_position)) }
+            }
+            setup.fenError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+
+            if (setup.mode != GameMode.PHYSICAL_BOARD_RECORDING) Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.time_control_title), fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Box {
+                    val presetName = presetText(setup.clockPreset)
+                    val presetDescription = stringResource(R.string.time_control_description, presetName)
+                    TextButton(onClick = { clockPresetMenu = true }, modifier = Modifier.semantics { contentDescription = presetDescription }) {
+                        Text("$presetName ▾")
+                    }
+                    DropdownMenu(expanded = clockPresetMenu, onDismissRequest = { clockPresetMenu = false }, border = menuBorder()) {
+                        CLOCK_PRESETS.forEach { preset ->
+                            DropdownMenuItem(text = { Text(presetText(preset.label)) }, onClick = { setup.clockPreset = preset.label; clockPresetMenu = false })
+                        }
+                    }
+                }
+            }
+            if (setup.mode == GameMode.COMPUTER) SetupSwitch(stringResource(R.string.allow_hints), setup.hints) { setup.hints = it }
             // Recording a real-board game has no engine help; see recording_help.
-            if (setup.mode != GameMode.PHYSICAL_BOARD_RECORDING)
-                OptionCheckbox(setup.evaluation, { setup.evaluation = it }, stringResource(R.string.show_evaluation), stringResource(R.string.show_evaluation_help))
+            if (setup.mode != GameMode.PHYSICAL_BOARD_RECORDING) SetupSwitch(stringResource(R.string.show_evaluation), setup.evaluation) { setup.evaluation = it }
+
             // Whether this game will count for the game rating, and why not.
             if (setup.mode == GameMode.COMPUTER) {
                 val rated = !setup.evaluation && (setup.fen == null || setup.fen == START_FEN)
                 val current = remember { ratingPrefs.gameRating }
                 Text(if (rated) stringResource(R.string.rating_setup_rated, ratingText(current.rating, current.games)) else stringResource(R.string.rating_setup_unrated),
-                    fontSize = 13.sp, color = palette.muted, modifier = Modifier.padding(top = 4.dp))
-            }
-            Spacer(Modifier.height(8.dp))
-            if (setup.mode != GameMode.PHYSICAL_BOARD_RECORDING) Box {
-                val presetName = presetText(setup.clockPreset)
-                val presetDescription = stringResource(R.string.time_control_description, presetName)
-                TextButton(onClick = { clockPresetMenu = true }, modifier = Modifier.semantics { contentDescription = presetDescription }) {
-                    Text(stringResource(R.string.time_control, presetName))
-                }
-                DropdownMenu(expanded = clockPresetMenu, onDismissRequest = { clockPresetMenu = false }, border = menuBorder()) {
-                    CLOCK_PRESETS.forEach { preset ->
-                        DropdownMenuItem(text = { Text(presetText(preset.label)) }, onClick = { setup.clockPreset = preset.label; clockPresetMenu = false })
-                    }
-                }
-            }
-            TextButton(onClick = { setup.moreOptions = !setup.moreOptions }) {
-                Text(stringResource(if (setup.moreOptions) R.string.fewer_options else R.string.more_options))
-            }
-            if (setup.moreOptions) {
-                TextButton(onClick = onPickFen, enabled = !setup.fenReading) {
-                    Text(stringResource(if (setup.fen == null) R.string.import_position else R.string.replace_position))
-                }
-                Text(stringResource(R.string.import_position_help), fontSize = 13.sp)
-            }
-            if (setup.fenReading) Text(stringResource(R.string.importing_position))
-            if (setup.fen != null) Text(stringResource(if (setup.fromEditor) R.string.starting_from_setup else R.string.starting_from_imported), fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            setup.fenError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
-            if (setup.fen != null || setup.fenError != null) {
-                TextButton(onClick = { setup.fen = null; setup.fenError = null }) { Text(stringResource(R.string.use_standard_position)) }
+                    fontSize = 12.sp, color = palette.muted, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }, confirmButton = {
@@ -170,7 +236,8 @@ import kotlin.math.roundToInt
  * other callbacks do their thing, and the menu closes after them.
  */
 @Composable fun GameMenuDialog(s: GameUi, vm: GameViewModel, reviewPly: Int?, textMode: Boolean, onDialog: (String) -> Unit,
-                               onStartReview: () -> Unit, onEndReview: () -> Unit, onTextMode: () -> Unit, onFlip: () -> Unit,
+                               onStartReview: () -> Unit, onEndReview: () -> Unit, onTextMode: () -> Unit, onBoardOnly: () -> Unit, onFlip: () -> Unit,
+                               faceToFace: Boolean, onFaceToFace: (Boolean) -> Unit,
                                onEditor: (String) -> Unit, onHome: () -> Unit, onSaveClose: () -> Unit) {
     val context = LocalContext.current
     val close = { onDialog("") }
@@ -202,6 +269,19 @@ import kotlin.math.roundToInt
             TextButton(onClick = { onDialog("history") }) { Text(stringResource(R.string.move_list)) }
             TextButton(onClick = { onTextMode(); close() }) { Text(stringResource(if (textMode) R.string.show_board else R.string.text_mode)) }
             if (!textMode) TextButton(onClick = { onFlip(); close() }) { Text(stringResource(R.string.flip_board)) }
+            // Over the board: the pieces at the top turned round for the player across the table, here
+            // rather than only in Settings. The menu stays open, so the change shows behind it.
+            if (!textMode && s.game?.mode == GameMode.LOCAL_TWO_PLAYER.name)
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .toggleable(faceToFace, role = Role.Switch, onValueChange = onFaceToFace)
+                    .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.face_to_face), color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                    Switch(faceToFace, onCheckedChange = null)
+                }
+            // Only where it takes effect: a game in play, without a clock to watch.
+            if (!textMode && reviewPly == null && s.game?.result == "*" && s.clock == null)
+                TextButton(onClick = { onBoardOnly(); close() }) { Text(stringResource(R.string.board_only)) }
             TextButton(onClick = { val fen = shown().board.fen; close(); onEditor(fen) }) { Text(stringResource(R.string.editor_from_game)) }
             if (s.game != null && s.position.moves.isNotEmpty()) TextButton(onClick = { onDialog("savelater") }) { Text(stringResource(R.string.save_for_later)) }
             s.game?.let { game ->

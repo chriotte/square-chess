@@ -168,7 +168,7 @@
     <string name="rating_rated">Partie classée</string>
     <string name="rating_unrated">Partie non classée</string>
     <string name="rating_setup_rated">Classée : cette partie compte pour votre classement parties (actuellement %1$s). Reprendre un coup ou utiliser un indice la rend non classée.</string>
-    <string name="rating_setup_unrated">Non classée : les parties avec l\'évaluation, ou depuis une position importée, ne comptent pas pour votre classement.</string>
+    <string name="rating_setup_unrated">Non classée : seules les parties depuis la position normale, sans l’évaluation, comptent pour votre classement.</string>
     <string name="rating_level">classé %1$d</string>
     <string name="rating_undo_note">Cette partie ne comptera plus pour votre classement.</string>
     <string name="rating_title">Classements</string>

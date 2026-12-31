@@ -168,7 +168,7 @@
     <string name="rating_rated">Ratet parti</string>
     <string name="rating_unrated">Uratet parti</string>
     <string name="rating_setup_rated">Ratet: dette partiet teller for partiratingen din (nå %1$s). Å ta tilbake et trekk eller bruke tips gjør det uratet.</string>
-    <string name="rating_setup_unrated">Uratet: partier med evaluering, eller fra en importert stilling, teller ikke for ratingen din.</string>
+    <string name="rating_setup_unrated">Urangert: bare partier fra vanlig startstilling, uten evaluering, teller for ratingen din.</string>
     <string name="rating_level">rating %1$d</string>
     <string name="rating_undo_note">Dette partiet teller da ikke lenger for ratingen din.</string>
     <string name="rating_title">Ratinger</string>

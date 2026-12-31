@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -83,6 +84,33 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
     }
     val currentOnMove by rememberUpdatedState(onMove)
     val currentCancelDraft by rememberUpdatedState(cancelDraft)
+    /** A tap on [square], by finger or by the gamepad's A: pick up, put down, castle or promote. */
+    fun tap(square: Square) {
+        val piece=position.board.getPiece(square)
+        val targets=legal.filter { it.from==selected && it.to==square }
+        if(cancelDraft()) selected=null
+        else if(targets.size>1) promotion=targets.map{it.toString()}
+        else if(targets.size==1) {onMove(targets[0].toString());selected=null}
+        else {
+            // A tap on the king's own rook castles, as in many chess apps.
+            val castle=selected?.let { position.castlingOntoRook(it,square) }
+            if(castle!=null) { onMove(castle.toString());selected=null }
+            else selected=if(piece!=Piece.NONE && piece.pieceSide==position.board.sideToMove && selected!=square) square else null
+        }
+    }
+    // The gamepad (Gamepad.kt): each new count of presses is a tap on the square under the cursor.
+    val cursor=LocalBoardCursor.current
+    if(cursor!=null) {
+        var pressesSeen by remember { mutableIntStateOf(cursor.presses) }
+        var cancelsSeen by remember { mutableIntStateOf(cursor.cancels) }
+        LaunchedEffect(cursor.presses) {
+            if(cursor.presses!=pressesSeen) { pressesSeen=cursor.presses; if(canInteract) tap(squareAtCell(cursor.col,cursor.row,flip)) }
+        }
+        LaunchedEffect(cursor.cancels) { if(cursor.cancels!=cancelsSeen) { cancelsSeen=cursor.cancels; selected=null } }
+        // Followed as it changes: the selection is read in the board's inner content, not here.
+        LaunchedEffect(cursor) { snapshotFlow { selected!=null }.collect { cursor.hasSelection=it } }
+        DisposableEffect(cursor) { onDispose { cursor.hasSelection=false } }
+    }
     BoxWithConstraints(modifier) {
     val cellDp=maxWidth/8
     Column(Modifier.fillMaxSize().pointerInput(canInteract,position.moves,flip) {
@@ -140,16 +168,18 @@ fun pieceTurnedRound(side: Side, flip: Boolean, faceToFace: Boolean): Boolean =
                     contentDescription=res.getString(R.string.square_description,square.name.lowercase(),res.getString(squarePieceName(piece)))+
                     (if(targets.isNotEmpty()) res.getString(R.string.square_legal_suffix) else "")+(if(check) res.getString(R.string.square_check_suffix) else "")+
                     states.joinToString("") { ", $it" } }.clickable(enabled=canInteract,role=Role.Button) {
-                    if(cancelDraft()) selected=null
-                    else if(targets.size>1) promotion=targets.map{it.toString()}
-                    else if(targets.size==1) {onMove(targets[0].toString());selected=null}
-                    else {
-                        // A tap on the king's own rook castles, as in many chess apps.
-                        val castle=selected?.let { position.castlingOntoRook(it,square) }
-                        if(castle!=null) { onMove(castle.toString());selected=null }
-                        else selected=if(piece!=Piece.NONE && piece.pieceSide==position.board.sideToMove && selected!=square) square else null
-                    }
-                },contentAlignment=Alignment.Center) {
+                    // A finger on the board puts the gamepad's cursor away until the d-pad is used again.
+                    cursor?.visible=false
+                    tap(square)
+                }.then(if(cursor!=null && cursor.visible && cursor.col==col && cursor.row==row) Modifier.drawWithContent {
+                    drawContent()
+                    // Dark outside, light inside: the cursor shows on every square colour and on e-ink.
+                    val outer=size.minDimension*0.08f; val inner=size.minDimension*0.04f
+                    drawRect(Color.Black,topLeft=Offset(outer/2,outer/2),
+                        size=androidx.compose.ui.geometry.Size(size.width-outer,size.height-outer),style=Stroke(outer))
+                    drawRect(Color.White,topLeft=Offset(outer+inner/2,outer+inner/2),
+                        size=androidx.compose.ui.geometry.Size(size.width-outer*2-inner,size.height-outer*2-inner),style=Stroke(inner))
+                } else Modifier),contentAlignment=Alignment.Center) {
                     if(piece!=Piece.NONE) {
                         // On hatched squares a white halo keeps the piece outline apart from the lines.
                         if(hatched && !lightCell) Image(

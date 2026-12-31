@@ -168,7 +168,7 @@
     <string name="rating_rated">Gewertete Partie</string>
     <string name="rating_unrated">Ungewertete Partie</string>
     <string name="rating_setup_rated">Gewertet: Diese Partie zählt für deine Partiewertung (jetzt %1$s). Ein zurückgenommener Zug oder ein Tipp macht sie ungewertet.</string>
-    <string name="rating_setup_unrated">Ungewertet: Partien mit Bewertung oder aus einer importierten Stellung zählen nicht für deine Wertung.</string>
+    <string name="rating_setup_unrated">Ohne Wertung: Nur Partien aus der Grundstellung ohne Bewertungsanzeige zählen für deine Wertung.</string>
     <string name="rating_level">Wertung %1$d</string>
     <string name="rating_undo_note">Diese Partie zählt dann nicht mehr für deine Wertung.</string>
     <string name="rating_title">Wertungen</string>

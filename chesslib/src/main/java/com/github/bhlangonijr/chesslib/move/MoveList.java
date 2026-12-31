@@ -28,6 +28,7 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Constants;
 import com.github.bhlangonijr.chesslib.File;
 import com.github.bhlangonijr.chesslib.Piece;
+import com.github.bhlangonijr.chesslib.game.VariationType;
 import com.github.bhlangonijr.chesslib.PieceType;
 import com.github.bhlangonijr.chesslib.Rank;
 import com.github.bhlangonijr.chesslib.Side;
@@ -137,7 +138,11 @@ public class MoveList extends LinkedList<Move> implements List<Move> {
         StringBuilder san = new StringBuilder();
         Piece piece = board.getPiece(move.getFrom());
         if (piece.getPieceType().equals(PieceType.KING)) {
-            if (board.getContext().isCastleMove(move)) { // Chess960-compatible castle detection
+            // Chess960: only the king onto its own rook is a castle; a king move to g1 or c1 is an ordinary move.
+            boolean castle = board.getContext().getVariationType() == VariationType.CHESS960
+                    ? board.isChess960Castle(move, board.getSideToMove())
+                    : board.getContext().isCastleMove(move);
+            if (castle) {
                 if (!board.doMove(move, true)) {
                     throw new MoveConversionException("Invalid move [" +
                             move + "] for current setup: " + board.getFen());
@@ -612,11 +617,14 @@ public class MoveList extends LinkedList<Move> implements List<Move> {
         }
 
         if (san.equals("O-O") || san.equals("O-O-O")) { // is castle
-            if (san.equals("O-O")) {
-                return board.getContext().getoo(side);
-            } else {
-                return board.getContext().getooo(side);
+            boolean kingSide = san.equals("O-O");
+            Move king = kingSide ? board.getContext().getoo(side) : board.getContext().getooo(side);
+            if (board.getContext().getVariationType() == VariationType.CHESS960) {
+                // Chess960: the king onto its own rook (UCI Chess960), as the move generator gives it.
+                Move rook = kingSide ? board.getContext().getRookoo(side) : board.getContext().getRookooo(side);
+                if (rook != null) return new Move(king.getFrom(), rook.getFrom());
             }
+            return king;
         }
 
         if (san.length() == 3 &&

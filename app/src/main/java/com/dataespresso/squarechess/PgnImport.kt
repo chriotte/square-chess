@@ -97,7 +97,11 @@ private fun movetextTokens(movetext: String): Pair<List<String>, String?> {
 }
 
 private fun toSavedGame(tags: Map<String, String>, movetext: String, now: Long): SavedGame {
-    val initialFen = tags["FEN"]?.takeIf { tags["SetUp"] != "0" }?.trim() ?: START_FEN
+    val givenFen = tags["FEN"]?.takeIf { tags["SetUp"] != "0" }?.trim() ?: START_FEN
+    // A Chess960 game may give its castling rights as KQkq; the saved game names the rooks by file
+    // (Chess960.kt), so the game stays Chess960 when it is opened.
+    val initialFen = if (tags["Variant"]?.let { it.contains("960") || it.contains("fischer", ignoreCase = true) } == true && !isChess960Fen(givenFen))
+        runCatching { com.github.bhlangonijr.chesslib.Board().apply { loadFromFen(givenFen, true) }.fen }.getOrDefault(givenFen) else givenFen
     val (sanMoves, movetextResult) = movetextTokens(movetext)
     // Continue from each position's FEN, so reading a game is linear in its length
     // (ChessPosition(initialFen, moves) replays every move). Repetition history is

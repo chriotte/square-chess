@@ -68,4 +68,18 @@ class ParityTest {
     @Test fun puzzleCodes() = list("puzzleCodes").forEach {
         assertEquals(it.toString(), it.getString("code"), puzzleCodeOf(it.getString("text")))
     }
+    @Test fun chess960() {
+        list("chess960").forEach {
+            assertEquals(it.toString(), it.getString("fen"), chess960Fen(it.getInt("number")))
+            assertEquals(it.toString(), it.getInt("number"), chess960Number(it.getString("fen")))
+        }
+        list("chess960Games").forEach {
+            val moves = it.getJSONArray("moves").let { a -> (0 until a.length()).map(a::getString) }
+            val p = ChessPosition(it.getString("fen"), moves)
+            if (it.has("kingMoves")) assertEquals(it.toString(), it.getJSONArray("kingMoves").let { a -> (0 until a.length()).map(a::getString) },
+                p.legal.map { m -> m.toString() }.filter { m -> m.startsWith("b1") }.sorted())
+            if (it.has("san")) assertEquals(it.toString(), it.getJSONArray("san").let { a -> (0 until a.length()).map(a::getString) }, p.san)
+            if (it.has("placement")) assertEquals(it.toString(), it.getString("placement"), p.board.fen.substringBefore(' '))
+        }
+    }
 }

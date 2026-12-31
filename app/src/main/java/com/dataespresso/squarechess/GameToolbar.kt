@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,8 +98,26 @@ class HeaderReviewNav(val onFirst: ()->Unit, val onPrevious: ()->Unit, val onNex
 /** The slim header's text: two 13 sp lines of 17 sp fit its 40 dp; a larger font gets one line. */
 val SLIM_HEADER_TEXT=13.sp
 val SLIM_HEADER_LINE=17.sp
+/** The usual header's line height: fixed, so one line and two lines measure the same as the space kept for them. */
+val HEADER_LINE=20.sp
 
 /** One-line button label: a longer translation must not wrap, or the header (and so the board) would change size. */
+/**
+ * The status in a game or puzzle header. It always takes the height of [lines] lines, also when the
+ * text needs fewer, so the header (and the board under it) never moves when a second line comes or goes.
+ */
+@Composable fun HeaderStatusText(text: String, lines: Int, fontSize: TextUnit, lineHeight: TextUnit, modifier: Modifier = Modifier) =
+    HeaderStatusText(androidx.compose.ui.text.AnnotatedString(text),lines,fontSize,lineHeight,modifier)
+
+@Composable fun HeaderStatusText(text: androidx.compose.ui.text.AnnotatedString, lines: Int, fontSize: TextUnit, lineHeight: TextUnit, modifier: Modifier = Modifier) {
+    // [modifier] goes on the text itself, so a screen reader finds one element, as before.
+    Box(contentAlignment=Alignment.CenterStart) {
+        Text("",fontSize=fontSize,lineHeight=lineHeight,fontWeight=FontWeight.Medium,minLines=lines,
+            modifier=Modifier.clearAndSetSemantics {})
+        Text(text,fontSize=fontSize,lineHeight=lineHeight,fontWeight=FontWeight.Medium,maxLines=lines,overflow=TextOverflow.Ellipsis,modifier=modifier)
+    }
+}
+
 @Composable private fun ButtonLabel(text: String) = Text(text,maxLines=1,softWrap=false,overflow=TextOverflow.Ellipsis)
 
 /** Cutout-safe bounds are supplied by the existing GameHeader container. */
@@ -107,11 +126,11 @@ val SLIM_HEADER_LINE=17.sp
     onReview: ()->Unit, onReturn: ()->Unit, onUndo: ()->Unit, onMenu: ()->Unit, onRedo: ()->Unit = {},
     onPauseClock: ()->Unit = {}, onResumeClock: ()->Unit = {}, onClockExpired: ()->Unit = {},
     reviewNav: HeaderReviewNav? = null, lastMove: String? = null,
-    onHint: ()->Unit = {}, onHideHint: ()->Unit = {}, slim: Boolean = false
+    onHint: ()->Unit = {}, onHideHint: ()->Unit = {}, slim: Boolean = false, slimTwoLines: Boolean = true
 ) {
     // Slim header (square screens): one status line and 36 dp buttons, so the board can be larger.
     val buttonHeight=if(slim) SLIM_GAME_HEADER_HEIGHT-4.dp else 48.dp
-    val slimOneLine=slim && LocalDensity.current.fontScale>1f
+    val slimOneLine=slim && !slimTwoLines
     val res=appResources()
     // Material keeps a 48 dp touch area round each button; the slim header's are 36 dp, the same as they look.
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides if(slim) buttonHeight else LocalMinimumInteractiveComponentSize.current) {
@@ -142,7 +161,10 @@ val SLIM_HEADER_LINE=17.sp
                 val table=Openings.table
                 val opening=remember(table,line,shownPly) {
                     table?.let { openingAt(it,s.position.initialFen,line,shownPly) }
-                }?.let { stringResource(R.string.opening_line,it.eco,it.name) }.let { name ->
+                }?.let { stringResource(R.string.opening_line,it.eco,it.name) }
+                    // A Chess960 game has no opening names: the second line says which position it is.
+                    ?: remember(s.position.initialFen) { chess960Number(s.position.initialFen) }?.let { stringResource(R.string.chess960_line,it) }
+                    .let { name ->
                     // While a game against the computer is going on, the second line starts with whether it is rated.
                     val g=s.game
                     val rated=if(g?.mode==GameMode.COMPUTER.name && g.result=="*" && reviewPly==null)
@@ -165,9 +187,8 @@ val SLIM_HEADER_LINE=17.sp
                     else -> stringResource(R.string.hint_line,hint.san,hint.detail)
                 }
                 // With a clock the header already holds two rows; one status line keeps its height unchanged.
-                Text(text,fontSize=if(slim) SLIM_HEADER_TEXT else 14.sp,lineHeight=if(slim) SLIM_HEADER_LINE else TextUnit.Unspecified,
-                    fontWeight=FontWeight.Medium,
-                    maxLines=if(clock!=null || slimOneLine) 1 else 2,overflow=TextOverflow.Ellipsis,
+                HeaderStatusText(text,lines=if(clock!=null || slimOneLine) 1 else 2,
+                    fontSize=if(slim) SLIM_HEADER_TEXT else 14.sp,lineHeight=if(slim) SLIM_HEADER_LINE else HEADER_LINE,
                     modifier=if(hint!=null) Modifier.semantics { contentDescription=hint.spoken } else Modifier)
                 if(clock!=null) ClockReadout(
                     clock,onPauseClock,onResumeClock,onClockExpired,

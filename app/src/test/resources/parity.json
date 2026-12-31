@@ -902,5 +902,60 @@
    "text": " ab cd 23 45 67",
    "code": "ABCD2345"
   }
+ ],
+ "chess960": [
+  {
+   "number": 0,
+   "fen": "bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1"
+  },
+  {
+   "number": 1,
+   "fen": "bqnbnrkr/pppppppp/8/8/8/8/PPPPPPPP/BQNBNRKR w HFhf - 0 1"
+  },
+  {
+   "number": 518,
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1"
+  },
+  {
+   "number": 614,
+   "fen": "rnbqkbrn/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBRN w GAga - 0 1"
+  },
+  {
+   "number": 959,
+   "fen": "rkrnnqbb/pppppppp/8/8/8/8/PPPPPPPP/RKRNNQBB w CAca - 0 1"
+  }
+ ],
+ "chess960Games": [
+  {
+   "fen": "rk5r/pppppppp/8/8/8/8/PPPPPPPP/RK5R w HAha - 0 1",
+   "moves": [],
+   "kingMoves": [
+    "b1a1",
+    "b1c1",
+    "b1h1"
+   ]
+  },
+  {
+   "fen": "rk5r/pppppppp/8/8/8/8/PPPPPPPP/RK5R w HAha - 0 1",
+   "moves": [
+    "b1c1"
+   ],
+   "san": [
+    "Kc1"
+   ],
+   "placement": "rk5r/pppppppp/8/8/8/8/PPPPPPPP/R1K4R"
+  },
+  {
+   "fen": "rk5r/pppppppp/8/8/8/8/PPPPPPPP/RK5R w HAha - 0 1",
+   "moves": [
+    "b1h1",
+    "b8a8"
+   ],
+   "san": [
+    "O-O",
+    "O-O-O"
+   ],
+   "placement": "2kr3r/pppppppp/8/8/8/8/PPPPPPPP/R4RK1"
+  }
  ]
 }

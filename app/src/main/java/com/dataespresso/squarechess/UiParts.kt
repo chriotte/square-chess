@@ -48,7 +48,8 @@ import com.github.bhlangonijr.chesslib.Piece
             else with(density) { (widthPx - rightEdge).toDp() } + 12.dp
         val minHeight = if (slim) SLIM_GAME_HEADER_HEIGHT else GAME_HEADER_HEIGHT
         val rowHeight = if (topPadding > 0.dp) minHeight
-            else maxOf(minHeight, with(density) { topInset.toDp() } + 4.dp)
+            // A slim header (square screens) ends right below a corner camera (Titan 2: 65 dp), so the board gets every dp.
+            else maxOf(minHeight, with(density) { topInset.toDp() } + if (slim) 0.dp else 4.dp)
         Row(
             Modifier.fillMaxWidth().padding(top = topPadding).heightIn(min=rowHeight)
                 .padding(start = leftPadding, end = rightPadding),

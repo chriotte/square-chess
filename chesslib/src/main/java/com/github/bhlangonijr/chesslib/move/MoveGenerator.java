@@ -342,6 +342,17 @@ public class MoveGenerator {
      * @param board the board from which to generate the castle moves
      * @param moves a mutable list in which to append the generated castle moves
      */
+    /**
+     * A castle move. Standard chess: the king to its destination (e1g1). Chess960: the king onto its own rook
+     * (the UCI Chess960 convention), so a castle is never the same move as an ordinary king move to g1 or c1.
+     */
+    private static Move castleMove(Board board, Side side, boolean kingSide, boolean isChess960) {
+        Move king = kingSide ? board.getContext().getoo(side) : board.getContext().getooo(side);
+        if (!isChess960) return king;
+        Move rook = kingSide ? board.getContext().getRookoo(side) : board.getContext().getRookooo(side);
+        return rook == null ? king : new Move(king.getFrom(), rook.getFrom());
+    }
+
     public static void generateCastleMoves(Board board, List<Move> moves) {
         Side side = board.getSideToMove();
         if (board.isKingAttacked()) {
@@ -362,7 +373,7 @@ public class MoveGenerator {
             }
             if ((occ & board.getContext().getooAllSquaresBb(side)) == 0L) {
                 if (!board.isSquareAttackedBy(board.getContext().getooSquares(side), side.flip())) {
-                    moves.add(board.getContext().getoo(side));
+                    moves.add(castleMove(board, side, true, isChess960));
                 }
             }
         }
@@ -379,7 +390,7 @@ public class MoveGenerator {
             }
             if ((occ & board.getContext().getoooAllSquaresBb(side)) == 0L) {
                 if (!board.isSquareAttackedBy(board.getContext().getoooSquares(side), side.flip())) {
-                    moves.add(board.getContext().getooo(side));
+                    moves.add(castleMove(board, side, false, isChess960));
                 }
             }
         }

@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -109,32 +112,32 @@ class HomeActions(
 @Composable private fun PlayColumn(game: SavedGame?, settings: AppSettings, actions: HomeActions) {
     var choosingFriend by remember { mutableStateOf(false) }
     if (game != null) ContinueCard(game, settings, actions.onContinue)
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // The four tiles share one height, the tallest one's: a title on two lines (a large font, a
+    // long language) no longer makes one tile taller than its neighbours.
+    val club = actions.club
+    TileGrid(12.dp) {
         // One accent block at a time: the game to continue, or else the computer tile.
         HomeTile(stringResource(R.string.play_against_computer), stringResource(R.string.tile_computer_sub), primary = game == null,
-            modifier = Modifier.weight(1f), onClick = actions.onComputer) { PieceIcon(Piece.BLACK_KNIGHT) }
+            modifier = Modifier, onClick = actions.onComputer) { PieceIcon(Piece.BLACK_KNIGHT) }
         HomeTile(stringResource(R.string.puzzles), stringResource(R.string.puzzles_subtitle),
-            modifier = Modifier.weight(1f), onClick = actions.onPuzzles) { PuzzleIcon() }
-    }
-    val club = actions.club
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            modifier = Modifier, onClick = actions.onPuzzles) { PuzzleIcon() }
         // Play a friend covers both ways (this device or online) where there is online play; the open-source app shares one board.
         if (actions.online) HomeTile(stringResource(R.string.web_on_play_friend),
             if (actions.onlineWaiting > 0) stringResource(R.string.online_needs_you, actions.onlineWaiting) else stringResource(R.string.home_friend_sub),
-            modifier = Modifier.weight(1f), primary = game != null && actions.onlineWaiting > 0, onClick = { choosingFriend = true }) {
+            modifier = Modifier, primary = game != null && actions.onlineWaiting > 0, onClick = { choosingFriend = true }) {
             Row { PieceIcon(Piece.WHITE_PAWN, 30.dp); PieceIcon(Piece.BLACK_PAWN, 30.dp) }
         } else HomeTile(stringResource(R.string.over_the_board), stringResource(R.string.tile_two_players_sub),
-            modifier = Modifier.weight(1f), onClick = actions.onTwoPlayers) {
+            modifier = Modifier, onClick = actions.onTwoPlayers) {
             Row { PieceIcon(Piece.WHITE_PAWN, 30.dp); PieceIcon(Piece.BLACK_PAWN, 30.dp) }
         }
         // Clubs always have a place in the Play Store app: the player's club, or a way to join or run one.
         if (actions.online) HomeTile(
             when { club == null -> stringResource(R.string.web_clubs_title); club.count > 1 -> stringResource(R.string.club_tile_several); else -> club.name },
             if (club == null) stringResource(R.string.home_clubs_sub) else club.club ?: stringResource(R.string.club_tile_sub),
-            modifier = Modifier.weight(1f), onClick = actions.onClub) {
+            modifier = Modifier, onClick = actions.onClub) {
             Row { PieceIcon(Piece.WHITE_PAWN, 26.dp); PieceIcon(Piece.WHITE_KING, 26.dp); PieceIcon(Piece.WHITE_PAWN, 26.dp) }
         } else HomeTile(stringResource(R.string.editor_title), stringResource(R.string.tile_setup_sub),
-            modifier = Modifier.weight(1f), onClick = actions.onSetUp) { PieceIcon(Piece.WHITE_ROOK) }
+            modifier = Modifier, onClick = actions.onSetUp) { PieceIcon(Piece.WHITE_ROOK) }
     }
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (actions.online) ToolTile(stringResource(R.string.editor_title), Modifier.weight(1f).fillMaxHeight(), actions.onSetUp) { PieceIcon(Piece.WHITE_ROOK, 26.dp) }
@@ -235,6 +238,23 @@ class HomeActions(
         Text(title, color = text, fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(subtitle, color = if (primary) text.copy(alpha = 0.8f) else palette.muted, fontSize = 12.sp, lineHeight = 15.sp,
             maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * Tiles two to a row, all as tall as the tallest, with [spacing] between them. The height is
+ * measured at the column's width, so it follows the font size and the language.
+ */
+@Composable private fun TileGrid(spacing: Dp, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val width = ((constraints.maxWidth - gap) / 2).coerceAtLeast(0)
+        val height = measurables.maxOfOrNull { it.maxIntrinsicHeight(width) } ?: 0
+        val placeables = measurables.map { it.measure(Constraints.fixed(width, height)) }
+        val rows = (placeables.size + 1) / 2
+        layout(constraints.maxWidth, (rows * height + (rows - 1) * gap).coerceAtLeast(0)) {
+            placeables.forEachIndexed { i, p -> p.place((i % 2) * (width + gap), (i / 2) * (height + gap)) }
+        }
     }
 }
 

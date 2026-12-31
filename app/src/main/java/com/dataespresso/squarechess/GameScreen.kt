@@ -13,6 +13,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 
 /**
@@ -25,7 +35,7 @@ import androidx.compose.ui.res.stringResource
 @Composable fun GameScreen(s: GameUi, vm: GameViewModel, prefs: AppSettings, earned: Set<Sticker>, flip: Boolean, draft: NotationDraft,
                            reviewPly: Int?, onReviewPly: (Int) -> Unit, onStartReview: () -> Unit, onEndReview: () -> Unit,
                            onDialog: (String) -> Unit, onLeave: () -> Unit, onClearDraft: () -> Unit, onPlayDraft: () -> Unit,
-                           cancelDraft: () -> Boolean) {
+                           cancelDraft: () -> Boolean, onExitBoardOnly: () -> Unit) {
     val palette=LocalPalette.current
     val res=appResources()
     // Whether the review bar fits below the board; otherwise its buttons are in the header.
@@ -33,7 +43,10 @@ import androidx.compose.ui.res.stringResource
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // Square and short landscape screens: the header's height comes off the board's size, so the
     // header is one slim line and there is no gap below the board.
-    val slim=slimGameHeader(maxWidth,maxHeight,prefs.textMode)
+    val fontScale=androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val slim=slimGameHeader(maxWidth,maxHeight,prefs.textMode,fontScale)
+    val slimTwoLines=slimHeaderTwoLines(maxWidth,maxHeight,fontScale)
+    val screenWidth=maxWidth; val screenHeight=maxHeight
     Column(Modifier.fillMaxSize()) {
         // Back clears a typed move first (the BackHandler above), then leaves the review,
         // then saves the game and goes home, as Menu → Save & home does.
@@ -57,8 +70,13 @@ import androidx.compose.ui.res.stringResource
         }
         var moveStripShown by remember { mutableStateOf(false) }
         val stepReview={ ply: Int -> onReviewPly(ply.coerceIn(0,line.size)) }
+        if(boardOnlyShown(s,prefs,reviewPly)) {
+            BoardOnly(s,vm,prefs,flip,draft,screenWidth,screenHeight,onExit=onExitBoardOnly,
+                onClearDraft=onClearDraft,onPlayDraft=onPlayDraft,cancelDraft=cancelDraft)
+            return@Column
+        }
         GameHeader(slim) {
-            GameToolbar(s,reviewPly,slim=slim,
+            GameToolbar(s,reviewPly,slim=slim,slimTwoLines=slimTwoLines,
                 clock=s.clock,
                 onReview=onStartReview,
                 onReturn=onEndReview,
@@ -85,7 +103,8 @@ import androidx.compose.ui.res.stringResource
         } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
             // The board size is decided first and never depends on the optional
             // rows: they only use height or width the square board cannot use.
-            val fullSide=minOf(maxWidth-4.dp,maxHeight)
+            // Edge to edge when the width limits the board, as in Board only.
+            val fullSide=minOf(maxWidth,maxHeight)
             // A slim header can leave the gutters just too narrow for the captured pieces: the
             // board then gives up a few dp so they stay in view.
             val side=if(slim && (maxWidth-fullSide)/2<CAPTURED_GUTTER_MIN && fullSide-(maxWidth-CAPTURED_GUTTER_MIN*2)<=8.dp)
@@ -167,10 +186,67 @@ import androidx.compose.ui.res.stringResource
             }
             if(buddyBeside) GameBuddy(s,prefs,earned,Modifier.align(Alignment.TopEnd).padding(end=8.dp).width(gutter-16.dp),large=true)
         }
-        Spacer(Modifier.height(if(slim) 2.dp else 8.dp))
+        Spacer(Modifier.height(if(slim) 0.dp else 8.dp))
     }
     }
 }
+
+/**
+ * Board only (a setting, and in the game menu): the header and buttons step aside while a game
+ * without a clock is in play. Reviewing, a clock to watch, a finished game and text mode show
+ * the usual screen, so a result or the time is never hidden.
+ */
+fun boardOnlyShown(s: GameUi, prefs: AppSettings, reviewPly: Int?): Boolean =
+    prefs.boardOnly && !prefs.textMode && reviewPly==null && s.game?.result=="*" && s.clock==null
+
+/**
+ * The board as large as the screen allows. Back (or a tap in the room beside the board) shows the
+ * header and buttons again; that room, when there is some, says whose move it is. On a tall screen
+ * it is above the board, where the header was: a camera hole in the top corner (Titan 2) then sits
+ * in it rather than over the board. A square screen has no room: only the board.
+ */
+@Composable private fun BoardOnly(s: GameUi, vm: GameViewModel, prefs: AppSettings, flip: Boolean, draft: NotationDraft,
+                                  width: Dp, height: Dp, onExit: () -> Unit, onClearDraft: () -> Unit, onPlayDraft: () -> Unit,
+                                  cancelDraft: () -> Boolean) {
+    val palette=LocalPalette.current
+    BackHandler(draft.text.isEmpty()) { onExit() }
+    val side=minOf(width,height)
+    val wide=width>height
+    val spare=(if(wide) width else height)-side
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.align(if(wide) Alignment.CenterStart else Alignment.BottomCenter).size(side)) {
+            ChessBoard(s.position,flip,s.boardInteractive(),
+                if(palette.eink) s.position.moves.lastOrNull() else s.highlightMove,
+                Modifier.fillMaxSize(),prefs,
+                faceToFace=prefs.faceToFace && s.game?.mode==GameMode.LOCAL_TWO_PLAYER.name,
+                spokenLastMove=s.position.moves.lastOrNull(),cancelDraft=cancelDraft) { move -> vm.enter(move) }
+            s.visibleHint()?.let { hint -> HintOverlay(hint.move,flip,Modifier.fillMaxSize()) }
+            if(draft.text.isNotEmpty()) MoveEntryCard(draft,onClear=onClearDraft,onPlay=onPlayDraft,modifier=Modifier.align(Alignment.TopCenter))
+        }
+        if(spare>=BOARD_ONLY_ROOM_MIN) {
+            val status=stringResource(statusText(gameStatus(s)))
+            val whiteToMove=s.position.board.sideToMove==com.github.bhlangonijr.chesslib.Side.WHITE
+            val room=if(wide) Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(spare)
+                else Modifier.align(Alignment.TopCenter).fillMaxWidth().height(spare)
+            Box(room.clickable(onClickLabel=stringResource(R.string.board_only_show)) { onExit() }
+                .semantics(mergeDescendants=true) {},contentAlignment=Alignment.Center) {
+                val dot=@Composable { Box(Modifier.size(12.dp).clip(CircleShape)
+                    .background(if(whiteToMove) Color.White else Color.Black).border(1.dp,palette.text,CircleShape)) }
+                if(wide) Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    dot()
+                    if(spare>=64.dp) Text(status,fontSize=12.sp,maxLines=3,overflow=TextOverflow.Ellipsis,
+                        textAlign=TextAlign.Center,modifier=Modifier.padding(horizontal=4.dp))
+                } else Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    dot()
+                    if(spare>=20.dp) Text(status,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/** Below this, the room beside the board in Board only is too thin to show or tap anything. */
+val BOARD_ONLY_ROOM_MIN=8.dp
 
 /** The header's usual minimum height, and the slim one on screens where height is short. */
 val GAME_HEADER_HEIGHT=56.dp
@@ -181,5 +257,14 @@ val SLIM_GAME_HEADER_HEIGHT=40.dp
  * screen) and that height is short, so every dp of header is a dp off the board's width.
  * Tall phones, where the width limits the board, and large tablets keep the usual header.
  */
-fun slimGameHeader(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, textMode: Boolean): Boolean =
-    !textMode && height<600.dp && width-4.dp>height-GAME_HEADER_HEIGHT-8.dp
+fun slimGameHeader(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, textMode: Boolean, fontScale: Float = 1f): Boolean =
+    // The usual header grows with the font size (a Titan 2 at 150%: 574 × 640 dp left a strip each side of
+    // the board). Near-square screens of any height count, so long as the usual header would cost width.
+    !textMode && width+GAME_HEADER_HEIGHT*maxOf(1f,fontScale)+8.dp>height && (height<600.dp || width-height<120.dp)
+
+/**
+ * Whether a slim header keeps both its lines at a large font: when the screen is enough taller than
+ * wide for two lines above a full-width board. At the usual font size it always has two lines.
+ */
+fun slimHeaderTwoLines(width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, fontScale: Float): Boolean =
+    fontScale<=1f || height-width-2.dp>=(SLIM_HEADER_LINE.value*2*fontScale).dp+6.dp

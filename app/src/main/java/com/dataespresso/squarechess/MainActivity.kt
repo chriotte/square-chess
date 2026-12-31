@@ -55,6 +55,9 @@ class MainActivity: ComponentActivity() {
     private var draft by mutableStateOf(NotationDraft())
     private var entryPromotions by mutableStateOf<List<String>>(emptyList())
     private var flip by mutableStateOf(false)
+    /** Gamepad play (Gamepad.kt): the cursor on the board, and what the other buttons do on the screen shown. */
+    private val boardCursor=BoardCursor()
+    private var gamepadActions=GamepadActions()
     private val settingsStore by lazy { SettingsStore(this) }
     /** Optional sign-in and sync; it does nothing on the network until the player signs in. */
     private val sync by lazy { SyncManager.get(this) }
@@ -91,7 +94,7 @@ class MainActivity: ComponentActivity() {
         }
         hideSystemBars()
         setContent {
-            SquareChessTheme(eink=settings.eink,world=settings.world) { CompositionLocalProvider(LocalPieceSet provides settings.shownPieceSet) {
+            SquareChessTheme(eink=settings.eink,world=settings.world) { CompositionLocalProvider(LocalPieceSet provides settings.shownPieceSet,LocalBoardCursor provides boardCursor) {
                 val palette=LocalPalette.current
                 val world=LocalWorld.current
                 val s by vm.state.collectAsState()
@@ -240,6 +243,24 @@ class MainActivity: ComponentActivity() {
                 // Review: the board steps through the game while the game itself waits.
                 val startReview={ beginReview(); draft=NotationDraft(); reviewPly=s.position.moves.size; vm.pauseForReview(); Unit }
                 val endReviewHere={ endReview(); reviewPly=null; vm.foreground() }
+                SideEffect {
+                    gamepadActions=GamepadActions(
+                        menu={ if(screen=="game") dialog="menu" },
+                        boardOnly={
+                            if(boardOnlyShown(s,prefs,reviewPly)) saveSettings(settings.copy(boardOnly=false))
+                            else if(!prefs.textMode && reviewPly==null && s.game?.result=="*" && s.clock==null) saveSettings(settings.copy(boardOnly=true))
+                        },
+                        hint={ if(s.hintsAvailable() && s.canEnterMove()) { if(s.visibleHint()!=null) vm.clearHint() else vm.requestHint() } },
+                        flip={ flip=!flip; vm.setOrientation(flip) },
+                        // L1 from the live game starts a review one move back; the d-pad's up and down
+                        // (±1000) go to the start and the end.
+                        step={ delta ->
+                            val moves=s.timelineMoves().size
+                            val ply=reviewPly
+                            if(ply==null) { if(delta<0 && s.position.moves.isNotEmpty() && !s.busy) { startReview(); reviewPly=(s.position.moves.size-1).coerceAtLeast(0) } }
+                            else reviewPly=(ply+delta).coerceIn(0,moves)
+                        })
+                }
                 // Home on colour screens (tiles) and on e-ink (a plain list) does the same things.
                 val homeActions=HomeActions(
                     onContinue={ flip=defaultFlipFor(s.game); reviewPly=null; screen="game"; vm.foreground() },
@@ -394,7 +415,8 @@ class MainActivity: ComponentActivity() {
                             else -> GameScreen(s,vm,prefs,earned,flip,draft,reviewPly,onReviewPly={reviewPly=it},
                                 onStartReview=startReview,onEndReview=endReviewHere,onDialog={dialog=it},
                                 onLeave={ screen="home"; dialog=""; vm.pauseForNavigation() },
-                                onClearDraft={draft=NotationDraft()},onPlayDraft={submitDraft()},cancelDraft=::cancelDraft)
+                                onClearDraft={draft=NotationDraft()},onPlayDraft={submitDraft()},cancelDraft=::cancelDraft,
+                                onExitBoardOnly={ saveSettings(settings.copy(boardOnly=false)) })
                         }
                     }
                 }
@@ -413,6 +435,11 @@ class MainActivity: ComponentActivity() {
                     })
                     "menu" -> GameMenuDialog(s,vm,reviewPly,prefs.textMode,onDialog={dialog=it},onStartReview=startReview,onEndReview=endReviewHere,
                         onTextMode={ saveSettings(settings.copy(textMode=!settings.textMode)) },
+                        faceToFace=settings.faceToFace,onFaceToFace={ saveSettings(settings.copy(faceToFace=it)) },
+                        onBoardOnly={
+                            saveSettings(settings.copy(boardOnly=true))
+                            android.widget.Toast.makeText(this,R.string.board_only_back,android.widget.Toast.LENGTH_LONG).show()
+                        },
                         onFlip={ flip=!flip; vm.setOrientation(flip) },
                         onEditor={ fen -> editorFen=fen; if(reviewPly!=null) { endReview(); reviewPly=null }; vm.pauseForNavigation(); editorReturn="home"; screen="editor" },
                         onHome={ screen="home"; dialog=""; vm.pauseForNavigation() },
@@ -484,6 +511,12 @@ class MainActivity: ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // A captured key's UP must not reach a focused button and activate it.
         if(event.action==KeyEvent.ACTION_UP && consumedKeys.remove(event.keyCode)) return true
+        // A gamepad on a board screen (Gamepad.kt). Held d-pad keys repeat; the buttons do not.
+        if(boardVisible() && !modalVisible && !textModeShown && isGamepadKey(event) && event.action==KeyEvent.ACTION_DOWN) {
+            val dpad=event.keyCode in listOf(KeyEvent.KEYCODE_DPAD_UP,KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_RIGHT)
+            if(event.repeatCount>0 && !dpad) { if(event.keyCode in consumedKeys) return true }
+            else if(gamepadKey(event.keyCode,boardCursor,gamepadActions,onGame=gameVisible,reviewing=gameVisible && reviewing)) return consumeGameKey(event)
+        }
         // Holding a key replaces the letter it typed with the key's Alt character, as phone
         // keyboards do for numbers (hold E for 2 on a Titan). Keyboard apps such as PhysiBoard
         // write that character into a text field, and a game has none; the key map decides it here.

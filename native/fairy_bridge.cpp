@@ -56,6 +56,8 @@ void reader() {
     }
     std::lock_guard<std::mutex> lock(outputMutex);ended=true;outputReady.notify_all();
 }
+/** The last UCI_Chess960 value sent to the engine. */
+static bool chess960Sent=false;
 void option(const std::string& name,const std::string& value) {send("setoption name "+name+" value "+value);}
 void throwJava(JNIEnv* env,const std::exception& error) {
     env->ThrowNew(env->FindClass("java/lang/IllegalStateException"),error.what());
@@ -80,7 +82,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_dataespresso_squarechess_NativeEngine
         capabilities.clear();send("uci");readUntil("uciok",10000,&capabilities);
         if(capabilities.find("option name Skill Level type spin default 20 min -20 max 20")==std::string::npos)
             throw std::runtime_error("Unexpected Fairy Skill Level range");
-        option("UCI_Variant","chess");option("UCI_Chess960","false");
+        option("UCI_Variant","chess");option("UCI_Chess960","false");chess960Sent=false;
         option("Threads","1");option("Hash","16");option("Ponder","false");
         option("Use NNUE","false");option("UCI_LimitStrength","false");option("MultiPV","8");
         send("isready");readUntil("readyok",10000);
@@ -96,7 +98,16 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_dataespresso_squarechess_NativeEng
         option("UCI_LimitStrength","false");option("Skill Level",std::to_string(skill));
         option("MultiPV",std::to_string(multiPv));
         const auto history=text(env,moves);
-        send("position fen "+text(env,fen)+(history.empty()?"":" moves "+history));
+        const auto position=text(env,fen);
+        // Chess960 (Chess960.kt): the castling rights name rooks by file (Shredder-FEN), and castles
+        // are the king onto its rook. The option follows each position; it is sent only when it changes.
+        {
+            std::istringstream fields(position);std::string board,side,castling;fields>>board>>side>>castling;
+            bool chess960=false;
+            for(char c:castling) if((c>='A'&&c<='H')||(c>='a'&&c<='h')) chess960=true;
+            if(chess960!=chess960Sent) {option("UCI_Chess960",chess960?"true":"false");chess960Sent=chess960;}
+        }
+        send("position fen "+position+(history.empty()?"":" moves "+history));
         if(epoch!=stopEpoch.load()) return env->NewStringUTF("error:cancelled");
         // Synchronise before searching so any output left over from an earlier
         // command cannot be taken as this search's bestmove. Leftovers are kept in

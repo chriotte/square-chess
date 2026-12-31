@@ -22,4 +22,17 @@
     <string name="pieces_black">Schwarz: %1$s</string>
     <string name="text_last_move">Letzter Zug: %1$s</string>
     <string name="text_waiting">Warte, bis du dran bist</string>
+    <string name="board_only">Nur das Brett</string>
+    <string name="board_only_help">Partien zeigen nur das Brett, so groß wie möglich. Zurück zeigt Kopfzeile und Schaltflächen wieder. Partien mit Uhr und Analysen bleiben wie gewohnt.</string>
+    <string name="board_only_back">Nur das Brett: Zurück zeigt die Schaltflächen wieder</string>
+    <string name="board_only_show">Schaltflächen zeigen</string>
+    <string name="chess960">Chess960</string>
+    <string name="chess960_help">Gemischte Grundreihe, für beide Seiten gleich. Zum Rochieren den König auf den eigenen Turm ziehen.</string>
+    <string name="chess960_position">Stellung %1$d von 960</string>
+    <string name="chess960_another">Andere Stellung</string>
+    <string name="chess960_line">Chess960 · #%1$d</string>
+    <string name="start_position">Startstellung</string>
+    <string name="standard_position">Normal</string>
+    <string name="time_control_title">Bedenkzeit</string>
+    <string name="start_from_file">Aus einer Datei</string>
 </resources>
