@@ -26,6 +26,8 @@
     <string name="board_only_help">Partier viser bare brettet, så stort som skjermen tillater, til du slår det av. Tilbake viser knappene til ditt neste trekk. Partier med klokke og gjennomganger ser ut som vanlig.</string>
     <string name="board_only_back">Bare brettet er på: Tilbake viser knappene til ditt neste trekk</string>
     <string name="board_only_show">Vis knappene</string>
+    <string name="thinking_delay">Datamaskinen tar seg tid</string>
+    <string name="thinking_delay_help">Datamaskinen venter noen sekunder før hvert trekk, som en person som tenker. Partier med klokke går like raskt.</string>
     <string name="chess960">Sjakk960</string>
     <string name="chess960_help">Bakerste rad stokket, likt for begge sider. For å rokere flytter du kongen oppå sitt eget tårn.</string>
     <string name="chess960_position">Stilling %1$d av 960</string>

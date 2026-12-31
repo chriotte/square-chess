@@ -98,6 +98,7 @@ class MainActivity: ComponentActivity() {
                 val palette=LocalPalette.current
                 val world=LocalWorld.current
                 val s by vm.state.collectAsState()
+                SideEffect { vm.thinkingDelay=settings.thinkingDelay }
                 val puzzleUi by puzzles.state.collectAsState()
                 val prefs=settings
                 val allGames by vm.history.collectAsState(initial=emptyList())

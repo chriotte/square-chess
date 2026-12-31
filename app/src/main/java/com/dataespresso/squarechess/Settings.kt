@@ -62,6 +62,8 @@ data class AppSettings(
     val textMode: Boolean = false,
     /** Games show only the board: no header or buttons (handhelds with square screens). Back shows them. A device choice: not synced. */
     val boardOnly: Boolean = false,
+    /** Games against the computer: its moves take a second or few, like a person thinking ([thinkingDelayMs]). Off by default. */
+    val thinkingDelay: Boolean = false,
     /** A drawn world behind Home and the menus, with its own board colours. Classic is the app as before. */
     val world: World = World.CLASSIC,
     /** The buddy and stickers. On for new installs; Settings turns them off (the open-source app has no buddies' artwork, so none show). */
@@ -103,6 +105,7 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
         spokenMovesInWords = prefs.getBoolean("spokenMovesInWords", true),
         textMode = prefs.getBoolean("textMode", false),
         boardOnly = prefs.getBoolean("boardOnly", false),
+        thinkingDelay = prefs.getBoolean("thinkingDelay", false),
         world = World.entries.firstOrNull { it.name == prefs.getString("world", null) } ?: World.CLASSIC,
         playful = prefs.getBoolean("playful", true),
         buddy = Buddy.entries.firstOrNull { it.name == prefs.getString("buddy", null) } ?: Buddy.ROBOT,
@@ -133,6 +136,7 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
             .putBoolean("spokenMovesInWords", settings.spokenMovesInWords)
             .putBoolean("textMode", settings.textMode)
             .putBoolean("boardOnly", settings.boardOnly)
+            .putBoolean("thinkingDelay", settings.thinkingDelay)
             .putString("world", settings.world.name)
             .putBoolean("playful", settings.playful)
             .putString("buddy", settings.buddy.name)
@@ -215,6 +219,7 @@ class SettingsStore(context: Context, name: String = Players.prefsName(context, 
         SettingSwitch(stringResource(R.string.spoken_moves_words), stringResource(R.string.spoken_moves_words_help), settings.spokenMovesInWords) { onChange(settings.copy(spokenMovesInWords = it)) }
         SettingSwitch(stringResource(R.string.text_mode), stringResource(R.string.text_mode_help), settings.textMode) { onChange(settings.copy(textMode = it)) }
         SettingSwitch(stringResource(R.string.board_only), stringResource(R.string.board_only_help), settings.boardOnly) { onChange(settings.copy(boardOnly = it)) }
+        SettingSwitch(stringResource(R.string.thinking_delay), stringResource(R.string.thinking_delay_help), settings.thinkingDelay) { onChange(settings.copy(thinkingDelay = it)) }
         // Who plays on this device: each player has their own games, buddy and account.
         if (onPlayers != null) {
             Spacer(Modifier.height(12.dp))

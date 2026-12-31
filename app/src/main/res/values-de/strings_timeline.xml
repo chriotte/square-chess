@@ -26,6 +26,8 @@
     <string name="board_only_help">Partien zeigen nur das Brett, so groß wie möglich, bis du es ausschaltest. Zurück zeigt die Schaltflächen bis zu deinem nächsten Zug. Partien mit Uhr und Analysen bleiben wie gewohnt.</string>
     <string name="board_only_back">Nur das Brett ist an: Zurück zeigt die Schaltflächen bis zu deinem nächsten Zug</string>
     <string name="board_only_show">Schaltflächen zeigen</string>
+    <string name="thinking_delay">Computer lässt sich Zeit</string>
+    <string name="thinking_delay_help">Der Computer wartet vor jedem Zug ein paar Sekunden, als würde ein Mensch nachdenken. Partien mit Uhr bleiben schnell.</string>
     <string name="chess960">Chess960</string>
     <string name="chess960_help">Gemischte Grundreihe, für beide Seiten gleich. Zum Rochieren den König auf den eigenen Turm ziehen.</string>
     <string name="chess960_position">Stellung %1$d von 960</string>

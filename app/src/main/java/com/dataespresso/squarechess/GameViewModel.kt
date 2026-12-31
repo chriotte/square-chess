@@ -55,6 +55,8 @@ class GameViewModel private constructor(
     private var backgrounded = false
     /** The game is paused for review: analysis of a finished game carries on (other screens stop it). */
     private var reviewing = false
+    /** Settings → Computer takes its time ([thinkingDelayMs]); MainActivity keeps it in step. */
+    var thinkingDelay = false
     private var engineJob: Job? = null
     private var hintJob: Job? = null
     private var evalJob: Job? = null
@@ -208,7 +210,12 @@ class GameViewModel private constructor(
             try {
                 // The player's move is rated first, so its label shows while the computer thinks.
                 evaluation?.join()
+                val started=SystemClock.elapsedRealtime()
                 val best=engine.search(g.initialFen,s.position.moves,g.level)
+                if(thinkingDelay && s.clock==null) {
+                    val wait=thinkingDelayMs(s.position.board.legalMoves().size,Math.random())
+                    delay(wait-(SystemClock.elapsedRealtime()-started))
+                }
                 commitLock.withLock { if(token==revision && foreground) commit(best) }
                 maybeEvaluate()
             } catch(e: CancellationException) { throw e }

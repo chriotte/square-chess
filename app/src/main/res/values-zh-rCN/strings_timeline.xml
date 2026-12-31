@@ -26,6 +26,8 @@
     <string name="board_only_help">对局时只显示棋盘并尽可能放大，直到你关闭此项。按返回键会显示按钮，直到你走下一步。计时对局和复盘保持原样。</string>
     <string name="board_only_back">已开启仅显示棋盘：按返回键会显示按钮，直到你走下一步</string>
     <string name="board_only_show">显示按钮</string>
+    <string name="thinking_delay">电脑慢慢思考</string>
+    <string name="thinking_delay_help">电脑每步棋前会等几秒，像人在思考一样。计时对局不受影响。</string>
     <string name="chess960">960 象棋</string>
     <string name="chess960_help">底线棋子随机排列，双方相同。王车易位时，把王走到己方的车上。</string>
     <string name="chess960_position">960 个局面中的第 %1$d 号</string>

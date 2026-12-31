@@ -26,6 +26,8 @@
     <string name="board_only_help">Les parties n’affichent que l’échiquier, aussi grand que possible, jusqu’à ce que vous le désactiviez. Retour affiche les boutons jusqu’à votre prochain coup. Les parties à la pendule et les revues restent comme d’habitude.</string>
     <string name="board_only_back">Échiquier seul activé : Retour affiche les boutons jusqu’à votre prochain coup</string>
     <string name="board_only_show">Afficher les boutons</string>
+    <string name="thinking_delay">L’ordinateur prend son temps</string>
+    <string name="thinking_delay_help">L’ordinateur attend quelques secondes avant chaque coup, comme une personne qui réfléchit. Les parties à la pendule restent rapides.</string>
     <string name="chess960">Chess960</string>
     <string name="chess960_help">Première rangée mélangée, la même pour les deux camps. Pour roquer, posez le roi sur sa propre tour.</string>
     <string name="chess960_position">Position %1$d sur 960</string>

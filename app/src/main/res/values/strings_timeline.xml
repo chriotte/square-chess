@@ -26,6 +26,8 @@
     <string name="board_only_help">Games show only the board, as large as the screen allows, until you turn this off. Back shows the buttons until your next move. Timed games and reviews keep the usual screen.</string>
     <string name="board_only_back">Board only is on: Back shows the buttons until your next move</string>
     <string name="board_only_show">Show the buttons</string>
+    <string name="thinking_delay">Computer takes its time</string>
+    <string name="thinking_delay_help">The computer waits a second or few before each move, like a person thinking. Timed games stay quick.</string>
     <string name="chess960">Chess960</string>
     <string name="chess960_help">Shuffled back row, the same for both sides. To castle, move the king onto its own rook.</string>
     <string name="chess960_position">Position %1$d of 960</string>
