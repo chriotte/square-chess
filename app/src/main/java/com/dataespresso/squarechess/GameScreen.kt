@@ -36,7 +36,7 @@ import androidx.compose.ui.res.stringResource
 @Composable fun GameScreen(s: GameUi, vm: GameViewModel, prefs: AppSettings, earned: Set<Sticker>, flip: Boolean, draft: NotationDraft,
                            reviewPly: Int?, onReviewPly: (Int) -> Unit, onStartReview: () -> Unit, onEndReview: () -> Unit,
                            onDialog: (String) -> Unit, onLeave: () -> Unit, onClearDraft: () -> Unit, onPlayDraft: () -> Unit,
-                           cancelDraft: () -> Boolean, onExitBoardOnly: () -> Unit) {
+                           cancelDraft: () -> Boolean, boardOnlyPeek: Boolean, onExitBoardOnly: () -> Unit) {
     val palette=LocalPalette.current
     val res=appResources()
     // Whether the review bar fits below the board; otherwise its buttons are in the header.
@@ -73,7 +73,7 @@ import androidx.compose.ui.res.stringResource
         }
         var moveStripShown by remember { mutableStateOf(false) }
         val stepReview={ ply: Int -> onReviewPly(ply.coerceIn(0,line.size)) }
-        if(boardOnlyShown(s,prefs,reviewPly)) {
+        if(boardOnlyShown(s,prefs,reviewPly) && !boardOnlyPeek) {
             BoardOnly(s,vm,prefs,flip,draft,screenWidth,screenHeight,onExit=onExitBoardOnly,
                 onClearDraft=onClearDraft,onPlayDraft=onPlayDraft,cancelDraft=cancelDraft)
             return@Column

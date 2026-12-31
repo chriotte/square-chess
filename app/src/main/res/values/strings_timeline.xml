@@ -23,8 +23,8 @@
     <string name="text_last_move">Last move: %1$s</string>
     <string name="text_waiting">Wait for your turn</string>
     <string name="board_only">Board only</string>
-    <string name="board_only_help">Games show only the board, as large as the screen allows. Back shows the header and buttons again. Timed games and reviews keep the usual screen.</string>
-    <string name="board_only_back">Board only: press Back to show the buttons again</string>
+    <string name="board_only_help">Games show only the board, as large as the screen allows, until you turn this off. Back shows the buttons until your next move. Timed games and reviews keep the usual screen.</string>
+    <string name="board_only_back">Board only is on: Back shows the buttons until your next move</string>
     <string name="board_only_show">Show the buttons</string>
     <string name="chess960">Chess960</string>
     <string name="chess960_help">Shuffled back row, the same for both sides. To castle, move the king onto its own rook.</string>
@@ -35,4 +35,7 @@
     <string name="standard_position">Standard</string>
     <string name="time_control_title">Time control</string>
     <string name="start_from_file">From a file</string>
+    <string name="section_review">Review</string>
+    <string name="section_board">Board</string>
+    <string name="section_keep">Keep and share</string>
 </resources>

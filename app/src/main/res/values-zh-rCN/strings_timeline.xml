@@ -23,8 +23,8 @@
     <string name="text_last_move">上一步：%1$s</string>
     <string name="text_waiting">请等待轮到你</string>
     <string name="board_only">仅显示棋盘</string>
-    <string name="board_only_help">对局时只显示棋盘，尽可能放大。按返回键可重新显示顶栏和按钮。计时对局和复盘保持原样。</string>
-    <string name="board_only_back">仅显示棋盘：按返回键可重新显示按钮</string>
+    <string name="board_only_help">对局时只显示棋盘并尽可能放大，直到你关闭此项。按返回键会显示按钮，直到你走下一步。计时对局和复盘保持原样。</string>
+    <string name="board_only_back">已开启仅显示棋盘：按返回键会显示按钮，直到你走下一步</string>
     <string name="board_only_show">显示按钮</string>
     <string name="chess960">960 象棋</string>
     <string name="chess960_help">底线棋子随机排列，双方相同。王车易位时，把王走到己方的车上。</string>
@@ -35,4 +35,7 @@
     <string name="standard_position">标准</string>
     <string name="time_control_title">用时</string>
     <string name="start_from_file">从文件导入</string>
+    <string name="section_review">复盘</string>
+    <string name="section_board">棋盘</string>
+    <string name="section_keep">保存与分享</string>
 </resources>

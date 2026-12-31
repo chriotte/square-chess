@@ -23,8 +23,8 @@
     <string name="text_last_move">Siste trekk: %1$s</string>
     <string name="text_waiting">Vent på tur</string>
     <string name="board_only">Bare brettet</string>
-    <string name="board_only_help">Partier viser bare brettet, så stort som skjermen tillater. Tilbake viser toppfeltet og knappene igjen. Partier med klokke og gjennomganger ser ut som vanlig.</string>
-    <string name="board_only_back">Bare brettet: trykk Tilbake for å vise knappene igjen</string>
+    <string name="board_only_help">Partier viser bare brettet, så stort som skjermen tillater, til du slår det av. Tilbake viser knappene til ditt neste trekk. Partier med klokke og gjennomganger ser ut som vanlig.</string>
+    <string name="board_only_back">Bare brettet er på: Tilbake viser knappene til ditt neste trekk</string>
     <string name="board_only_show">Vis knappene</string>
     <string name="chess960">Sjakk960</string>
     <string name="chess960_help">Bakerste rad stokket, likt for begge sider. For å rokere flytter du kongen oppå sitt eget tårn.</string>
@@ -35,4 +35,7 @@
     <string name="standard_position">Vanlig</string>
     <string name="time_control_title">Tidskontroll</string>
     <string name="start_from_file">Fra en fil</string>
+    <string name="section_review">Gå gjennom</string>
+    <string name="section_board">Brett</string>
+    <string name="section_keep">Ta vare på og del</string>
 </resources>

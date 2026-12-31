@@ -23,8 +23,8 @@
     <string name="text_last_move">Última jugada: %1$s</string>
     <string name="text_waiting">Espera tu turno</string>
     <string name="board_only">Solo el tablero</string>
-    <string name="board_only_help">Las partidas muestran solo el tablero, lo más grande posible. Atrás vuelve a mostrar la cabecera y los botones. Las partidas con reloj y los repasos se ven como siempre.</string>
-    <string name="board_only_back">Solo el tablero: pulsa Atrás para volver a ver los botones</string>
+    <string name="board_only_help">Las partidas muestran solo el tablero, lo más grande posible, hasta que lo desactives. Atrás muestra los botones hasta tu próxima jugada. Las partidas con reloj y los repasos se ven como siempre.</string>
+    <string name="board_only_back">Solo el tablero está activado: Atrás muestra los botones hasta tu próxima jugada</string>
     <string name="board_only_show">Mostrar los botones</string>
     <string name="chess960">Chess960</string>
     <string name="chess960_help">Primera fila mezclada, igual para los dos bandos. Para enrocar, mueve el rey sobre su propia torre.</string>
@@ -35,4 +35,7 @@
     <string name="standard_position">Normal</string>
     <string name="time_control_title">Control de tiempo</string>
     <string name="start_from_file">Desde un archivo</string>
+    <string name="section_review">Repasar</string>
+    <string name="section_board">Tablero</string>
+    <string name="section_keep">Guardar y compartir</string>
 </resources>

@@ -215,6 +215,9 @@ class MainActivity: ComponentActivity() {
                     }
                 }
                 var reviewPly by rememberSaveable(s.game?.id) { mutableStateOf<Int?>(null) }
+                // Board only stays on (a setting); Back or a tap on its line shows the buttons until the next move.
+                var boardOnlyPeek by remember(s.game?.id) { mutableStateOf(false) }
+                LaunchedEffect(s.position.moves.size) { boardOnlyPeek=false }
                 var pendingDelete by remember { mutableStateOf<SavedGame?>(null) }
                 var exportMode by rememberSaveable { mutableStateOf(ExportModeFilter.ALL) }
                 var exportPeriod by rememberSaveable { mutableStateOf(ExportPeriod.ALL_TIME) }
@@ -247,8 +250,9 @@ class MainActivity: ComponentActivity() {
                     gamepadActions=GamepadActions(
                         menu={ if(screen=="game") dialog="menu" },
                         boardOnly={
-                            if(boardOnlyShown(s,prefs,reviewPly)) saveSettings(settings.copy(boardOnly=false))
-                            else if(!prefs.textMode && reviewPly==null && s.game?.result=="*" && s.clock==null) saveSettings(settings.copy(boardOnly=true))
+                            // Select: the buttons and Board only, by turns (the setting is switched on the first time).
+                            if(boardOnlyShown(s,prefs,reviewPly)) boardOnlyPeek=!boardOnlyPeek
+                            else if(!prefs.textMode && reviewPly==null && s.game?.result=="*" && s.clock==null) { saveSettings(settings.copy(boardOnly=true)); boardOnlyPeek=false }
                         },
                         hint={ if(s.hintsAvailable() && s.canEnterMove()) { if(s.visibleHint()!=null) vm.clearHint() else vm.requestHint() } },
                         flip={ flip=!flip; vm.setOrientation(flip) },
@@ -422,7 +426,7 @@ class MainActivity: ComponentActivity() {
                                 onStartReview=startReview,onEndReview=endReviewHere,onDialog={dialog=it},
                                 onLeave={ screen="home"; dialog=""; vm.pauseForNavigation() },
                                 onClearDraft={draft=NotationDraft()},onPlayDraft={submitDraft()},cancelDraft=::cancelDraft,
-                                onExitBoardOnly={ saveSettings(settings.copy(boardOnly=false)) })
+                                boardOnlyPeek=boardOnlyPeek,onExitBoardOnly={ boardOnlyPeek=true })
                         }
                     }
                 }
@@ -442,9 +446,10 @@ class MainActivity: ComponentActivity() {
                     "menu" -> GameMenuDialog(s,vm,reviewPly,prefs.textMode,onDialog={dialog=it},onStartReview=startReview,onEndReview=endReviewHere,
                         onTextMode={ saveSettings(settings.copy(textMode=!settings.textMode)) },
                         faceToFace=settings.faceToFace,onFaceToFace={ saveSettings(settings.copy(faceToFace=it)) },
-                        onBoardOnly={
-                            saveSettings(settings.copy(boardOnly=true))
-                            android.widget.Toast.makeText(this,R.string.board_only_back,android.widget.Toast.LENGTH_LONG).show()
+                        boardOnly=settings.boardOnly,
+                        onBoardOnly={ on ->
+                            saveSettings(settings.copy(boardOnly=on)); boardOnlyPeek=false
+                            if(on) android.widget.Toast.makeText(this,R.string.board_only_back,android.widget.Toast.LENGTH_LONG).show()
                         },
                         onFlip={ flip=!flip; vm.setOrientation(flip) },
                         onEditor={ fen -> editorFen=fen; if(reviewPly!=null) { endReview(); reviewPly=null }; vm.pauseForNavigation(); editorReturn="home"; screen="editor" },

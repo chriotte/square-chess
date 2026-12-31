@@ -22,6 +22,11 @@ import androidx.compose.ui.graphics.Color
 import com.github.bhlangonijr.chesslib.Piece
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
@@ -236,71 +241,88 @@ import kotlin.math.roundToInt
  * other callbacks do their thing, and the menu closes after them.
  */
 @Composable fun GameMenuDialog(s: GameUi, vm: GameViewModel, reviewPly: Int?, textMode: Boolean, onDialog: (String) -> Unit,
-                               onStartReview: () -> Unit, onEndReview: () -> Unit, onTextMode: () -> Unit, onBoardOnly: () -> Unit, onFlip: () -> Unit,
+                               onStartReview: () -> Unit, onEndReview: () -> Unit, onTextMode: () -> Unit,
+                               boardOnly: Boolean, onBoardOnly: (Boolean) -> Unit, onFlip: () -> Unit,
                                faceToFace: Boolean, onFaceToFace: (Boolean) -> Unit,
                                onEditor: (String) -> Unit, onHome: () -> Unit, onSaveClose: () -> Unit) {
     val context = LocalContext.current
     val close = { onDialog("") }
     // The position on the board: the reviewed one while reviewing.
     fun shown() = reviewPly?.let { ChessPosition(s.position.initialFen, s.timelineMoves().take(it)) } ?: s.position
+    @Composable fun Item(label: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) =
+        TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth(),
+            colors = if (danger) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors()) {
+            Text(label, modifier = Modifier.fillMaxWidth())
+        }
     AppAlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.at_the_board)) }, text = {
+        // Four groups, most used first: the game in play, going through it, how the board looks (switches
+        // that stay open so the change shows behind), and keeping or sharing it; then leaving.
         Column(Modifier.verticalScroll(rememberScrollState())) {
             val computerGame = s.game?.mode == GameMode.COMPUTER.name
-            if (s.game?.result == "*" && reviewPly == null) {
+            val inPlay = s.game?.result == "*" && reviewPly == null
+            if (inPlay) {
                 MenuSection(stringResource(R.string.section_game))
                 if (s.hintsAvailable()) {
-                    if (s.visibleHint() != null) TextButton(onClick = { vm.clearHint(); close() }) { Text(stringResource(R.string.hide_hint)) }
-                    else TextButton(enabled = s.canEnterMove() && !s.hintBusy, onClick = { vm.requestHint(); close() }) { Text(stringResource(R.string.show_hint)) }
+                    if (s.visibleHint() != null) Item(stringResource(R.string.hide_hint)) { vm.clearHint(); close() }
+                    else Item(stringResource(R.string.show_hint), enabled = s.canEnterMove() && !s.hintBusy) { vm.requestHint(); close() }
                 }
-                if (s.position.moves.isNotEmpty()) TextButton(enabled = !s.busy, onClick = { onDialog("undo") }) { Text(stringResource(R.string.undo_take_back)) }
-                if (s.undoneMoves().isNotEmpty()) TextButton(enabled = !s.busy, onClick = { vm.redo(); close() }) { Text(stringResource(R.string.redo_move)) }
-                if (s.position.canClaimDraw()) TextButton(onClick = { vm.end("1/2-1/2", "Draw claimed"); close() }) { Text(stringResource(R.string.claim_draw)) }
-                if (computerGame) TextButton(onClick = { onDialog("resign") }) { Text(stringResource(R.string.resign)) }
-                else TextButton(onClick = { onDialog("end") }) { Text(stringResource(R.string.end_game)) }
-                if (computerGame && s.engineError != null) TextButton(onClick = { vm.maybeEngine(); close() }) { Text(stringResource(R.string.retry_engine)) }
+                if (s.position.moves.isNotEmpty()) Item(stringResource(R.string.undo_take_back), enabled = !s.busy) { onDialog("undo") }
+                if (s.undoneMoves().isNotEmpty()) Item(stringResource(R.string.redo_move), enabled = !s.busy) { vm.redo(); close() }
+                if (s.position.canClaimDraw()) Item(stringResource(R.string.claim_draw)) { vm.end("1/2-1/2", "Draw claimed"); close() }
+                if (computerGame && s.engineError != null) Item(stringResource(R.string.retry_engine)) { vm.maybeEngine(); close() }
+                // Last in the group, in red: it ends the game.
+                if (computerGame) Item(stringResource(R.string.resign), danger = true) { onDialog("resign") }
+                else Item(stringResource(R.string.end_game), danger = true) { onDialog("end") }
             }
-            MenuSection(stringResource(R.string.section_view))
-            if (reviewPly == null) TextButton(enabled = !s.busy, onClick = { onStartReview(); close() }) { Text(stringResource(R.string.review_game)) }
+            MenuSection(stringResource(R.string.section_review))
+            if (reviewPly == null) Item(stringResource(R.string.review_game), enabled = !s.busy) { onStartReview(); close() }
             else {
-                TextButton(onClick = { onEndReview(); close() }) { Text(stringResource(R.string.return_to_game)) }
-                if (reviewPly != s.position.moves.size) TextButton(onClick = { onDialog("playfrom") }) { Text(stringResource(R.string.play_from_here)) }
+                Item(stringResource(R.string.return_to_game)) { onEndReview(); close() }
+                if (reviewPly != s.position.moves.size) Item(stringResource(R.string.play_from_here)) { onDialog("playfrom") }
             }
-            if (s.canAnalyse()) TextButton(onClick = { vm.analyse(); close() }) { Text(stringResource(R.string.analyse_game)) }
-            TextButton(onClick = { onDialog("history") }) { Text(stringResource(R.string.move_list)) }
-            TextButton(onClick = { onTextMode(); close() }) { Text(stringResource(if (textMode) R.string.show_board else R.string.text_mode)) }
-            if (!textMode) TextButton(onClick = { onFlip(); close() }) { Text(stringResource(R.string.flip_board)) }
-            // Over the board: the pieces at the top turned round for the player across the table, here
-            // rather than only in Settings. The menu stays open, so the change shows behind it.
-            if (!textMode && s.game?.mode == GameMode.LOCAL_TWO_PLAYER.name)
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .toggleable(faceToFace, role = Role.Switch, onValueChange = onFaceToFace)
-                    .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.face_to_face), color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                    Switch(faceToFace, onCheckedChange = null)
-                }
-            // Only where it takes effect: a game in play, without a clock to watch.
-            if (!textMode && reviewPly == null && s.game?.result == "*" && s.clock == null)
-                TextButton(onClick = { onBoardOnly(); close() }) { Text(stringResource(R.string.board_only)) }
-            TextButton(onClick = { val fen = shown().board.fen; close(); onEditor(fen) }) { Text(stringResource(R.string.editor_from_game)) }
-            if (s.game != null && s.position.moves.isNotEmpty()) TextButton(onClick = { onDialog("savelater") }) { Text(stringResource(R.string.save_for_later)) }
+            if (s.canAnalyse()) Item(stringResource(R.string.analyse_game)) { vm.analyse(); close() }
+            Item(stringResource(R.string.move_list)) { onDialog("history") }
+
+            MenuSection(stringResource(R.string.section_board))
+            // Board only stays on for every game until it is switched off; Back shows the buttons until the next move.
+            if (!textMode) MenuSwitch(stringResource(R.string.board_only), boardOnly, onBoardOnly)
+            // Over the board: the pieces at the top turned round for the player across the table.
+            if (!textMode && s.game?.mode == GameMode.LOCAL_TWO_PLAYER.name) MenuSwitch(stringResource(R.string.face_to_face), faceToFace, onFaceToFace)
+            MenuSwitch(stringResource(R.string.text_mode), textMode) { onTextMode(); close() }
+            if (!textMode) Item(stringResource(R.string.flip_board)) { onFlip(); close() }
+
+            MenuSection(stringResource(R.string.section_keep))
+            if (s.game != null && s.position.moves.isNotEmpty()) Item(stringResource(R.string.save_for_later)) { onDialog("savelater") }
+            Item(stringResource(R.string.editor_from_game)) { val fen = shown().board.fen; close(); onEditor(fen) }
             s.game?.let { game ->
-                MenuSection(stringResource(R.string.section_share))
-                TextButton(onClick = {
-                    context.startActivity(Intent.createChooser(fenShareIntent(shown()), context.getString(R.string.share_fen_chooser)))
-                    close()
-                }) { Text(stringResource(R.string.share_fen)) }
-                TextButton(onClick = {
-                    context.startActivity(Intent.createChooser(pgnShareIntent(game), context.getString(R.string.share_pgn_chooser)))
-                    close()
-                }) { Text(stringResource(R.string.share_pgn)) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        context.startActivity(Intent.createChooser(fenShareIntent(shown()), context.getString(R.string.share_fen_chooser)))
+                        close()
+                    }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.share_fen), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    OutlinedButton(onClick = {
+                        context.startActivity(Intent.createChooser(pgnShareIntent(game), context.getString(R.string.share_pgn_chooser)))
+                        close()
+                    }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.share_pgn), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
             }
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            TextButton(onClick = onHome) { Text(stringResource(R.string.save_home)) }
-            // For e-ink devices with the navigation bar hidden. The clock pause is saved before the app closes.
-            TextButton(onClick = { close(); onSaveClose() }) { Text(stringResource(R.string.save_close)) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onHome, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.save_home), textAlign = TextAlign.Center) }
+                // For e-ink devices with the navigation bar hidden. The clock pause is saved before the app closes.
+                OutlinedButton(onClick = { close(); onSaveClose() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.save_close), textAlign = TextAlign.Center) }
+            }
         }
     }, confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.back_to_board)) } })
+}
+
+/** An on/off choice in the game menu: its name and a switch on one line; the menu stays open. */
+@Composable private fun MenuSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange)
+        .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null)
+    }
 }
 
 @Composable fun SaveForLaterDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
